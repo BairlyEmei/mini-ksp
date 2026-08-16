@@ -47,6 +47,10 @@ platforms: [linux, macos, windows]
   - 2D 兼容映射 `partIdToEngineId` / `applyToLaunch`（如需要）
   - 说明手册“组装模块大全”
   - 新手教程/模块详情如需要
+- **任何新载荷/新载具类型必须同步创建主视图显示图标**：
+  - 在 `js/game.js` 的 `getVesselIconType()` 中注册类型映射。
+  - 在 `js/game.js` 的 `drawVesselIcon()` 中绘制对应图标（火箭 / 卫星 / 空间舱段 / 通用模块等）。
+  - 主视图（非地图）中非受控物体可见时使用该图标；轨道地图 / 全局地图 / 小地图中仍统一用点标记。
 
 ### 4. 2D ↔ 3D 双向同步
 - 3D 是完整设计器，2D 是简化投影。

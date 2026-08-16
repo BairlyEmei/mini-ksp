@@ -3449,6 +3449,65 @@ function drawGlobalMap() {
   ctx.fillText("🌍 全局地图（. 关闭，Z/X 缩放）", 14, 30);
 }
 
+function getVesselIconType(obj) {
+  if (!obj) return "module";
+  const t = obj.vehicleType || obj.type || "";
+  if (obj.__isSatellite || t === "satellite" || t === "probe" || t === "relay") {
+    if (t === "station") return "station";
+    return "satellite";
+  }
+  if (t === "station") return "station";
+  if (t === "satellite" || t === "probe" || t === "relay") return "satellite";
+  return "rocket";
+}
+
+function drawVesselIcon(ctx, x, y, angle, type, color, size) {
+  if (!ctx) return;
+  size = size || 10;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-(angle || Math.PI / 2));
+  ctx.fillStyle = color || "#6ec6ff";
+  ctx.strokeStyle = "rgba(255,255,255,0.75)";
+  ctx.lineWidth = 1;
+  if (type === "rocket") {
+    ctx.beginPath();
+    ctx.moveTo(size * 1.2, 0);
+    ctx.lineTo(-size * 0.7, -size * 0.7);
+    ctx.lineTo(-size * 0.4, 0);
+    ctx.lineTo(-size * 0.7, size * 0.7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (type === "satellite") {
+    ctx.fillRect(-size * 0.35, -size * 0.35, size * 0.7, size * 0.7);
+    ctx.strokeRect(-size * 0.35, -size * 0.35, size * 0.7, size * 0.7);
+    ctx.fillRect(-size * 1.4, -size * 0.15, size * 0.9, size * 0.3);
+    ctx.fillRect(size * 0.5, -size * 0.15, size * 0.9, size * 0.3);
+    ctx.strokeRect(-size * 1.4, -size * 0.15, size * 0.9, size * 0.3);
+    ctx.strokeRect(size * 0.5, -size * 0.15, size * 0.9, size * 0.3);
+  } else if (type === "station") {
+    ctx.fillRect(-size * 0.9, -size * 0.35, size * 1.8, size * 0.7);
+    ctx.strokeRect(-size * 0.9, -size * 0.35, size * 1.8, size * 0.7);
+    ctx.fillRect(-size * 1.15, -size * 0.2, size * 0.3, size * 0.4);
+    ctx.fillRect(size * 0.85, -size * 0.2, size * 0.3, size * 0.4);
+    ctx.strokeRect(-size * 1.15, -size * 0.2, size * 0.3, size * 0.4);
+    ctx.strokeRect(size * 0.85, -size * 0.2, size * 0.3, size * 0.4);
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(size, 0);
+    ctx.lineTo(size * 0.5, -size * 0.8);
+    ctx.lineTo(-size * 0.5, -size * 0.8);
+    ctx.lineTo(-size, 0);
+    ctx.lineTo(-size * 0.5, size * 0.8);
+    ctx.lineTo(size * 0.5, size * 0.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawMiniMap() {
   const cv = $("miniMap");
   if (!cv) return;
@@ -3560,16 +3619,14 @@ function draw() {
       if (settings.showAttitude) drawAttitudeIndicator(rocket);
       drawParticles(rocket);
     }
-    // 非受控物体也在轨道视图中显示为小点
+    // 非受控物体在主视图中若可见，使用对应图标显示（火箭/卫星/空间舱段等）
     const entries = getAllVesselEntries();
     for (const e of entries) {
       if (!e.data || e.data === rocket) continue;
       const sp = worldToScreen(viewR, e.data.x, e.data.y);
-      if (sp.x < -20 || sp.x > W + 20 || sp.y < -20 || sp.y > H + 20) continue;
-      ctx.fillStyle = (e.kind === "activeRocket" || e.kind === "rocket") ? "#ff9d7e" : "#6ec6ff";
-      ctx.beginPath();
-      ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2);
-      ctx.fill();
+      if (sp.x < -30 || sp.x > W + 30 || sp.y < -30 || sp.y > H + 30) continue;
+      const color = (e.kind === "activeRocket" || e.kind === "rocket") ? "#ff9d7e" : "#6ec6ff";
+      drawVesselIcon(ctx, sp.x, sp.y, e.data.angle || Math.PI / 2, getVesselIconType(e.data), color, 9);
     }
   }
 }
