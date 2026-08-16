@@ -125,34 +125,31 @@ let trajectoryPoints = [];
 
 // ===== 成就与记录 =====
 const ACHIEVEMENTS = [
+  // 核心任务线
   { id:"first_launch", name:"第一次发射", desc:"点击发射按钮", icon:"🚀" },
   { id:"atmo", name:"冲出大气层", desc:"高度达到 70 km", icon:"🌫️" },
   { id:"orbit", name:"进入轨道", desc:"近地点高于 70 km 并形成稳定轨道", icon:"🛰️" },
-  { id:"escape", name:"逃逸星球", desc:"达到逃逸轨道", icon:"🌌" },
   { id:"speed", name:"极速飞驰", desc:"速度超过 2.5 km/s", icon:"💨" },
   { id:"high", name:"高空行者", desc:"高度超过 200 km", icon:"⛰️" },
-  { id:"flights5", name:"资深指挥官", desc:"累计发射 5 次", icon:"🏅" },
-  { id:"timewarp", name:"时间旅者", desc:"使用时间加速", icon:"⏩" },
+  { id:"escape", name:"逃逸星球", desc:"达到逃逸轨道", icon:"🌌" },
   { id:"moon_flyby", name:"月球飞掠", desc:"距离 Muna 小于 200 km", icon:"🌙" },
-  { id:"designer", name:"火箭设计师", desc:"保存一次火箭设计", icon:"📐" },
-  { id:"three_stage", name:"三级火箭", desc:"启用第三级并发射", icon:"🚀" },
-  { id:"rcs_user", name:"空间机动", desc:"使用 RCS 平移", icon:"🛸" },
-  { id:"fine_user", name:"精细操控", desc:"开启精细操控模式", icon:"🎯" },
-  { id:"satellite_deploy", name:"卫星部署", desc:"在轨道上部署一颗卫星", icon:"🛰️" },
-  { id:"crewed_orbit", name:"载人入轨", desc:"载人飞船进入轨道", icon:"👨‍🚀" },
-  { id:"safe_return", name:"安全返航", desc:"从太空软着陆返回母星", icon:"🪂" },
   { id:"muna_landing", name:"登陆 Muna", desc:"在 Muna 表面软着陆", icon:"🌙" },
-  { id:"node_planner", name:"节点规划", desc:"使用机动节点规划", icon:"📌" },
+  { id:"safe_return", name:"安全返航", desc:"从太空软着陆返回母星", icon:"🪂" },
   { id:"minmus_flyby", name:"Minmus 飞掠", desc:"距离 Minmus 小于 150 km", icon:"🟢" },
   { id:"minmus_landing", name:"登陆 Minmus", desc:"在 Minmus 表面软着陆", icon:"🟢" },
+  { id:"three_stage", name:"三级火箭", desc:"启用第三级并发射", icon:"🚀" },
+  { id:"satellite_deploy", name:"卫星部署", desc:"在轨道上部署一颗卫星", icon:"🛰️" },
+  { id:"crewed_orbit", name:"载人入轨", desc:"载人飞船进入轨道", icon:"👨‍🚀" },
+  { id:"node_planner", name:"节点规划", desc:"使用机动节点规划", icon:"📌" },
+  { id:"rcs_user", name:"空间机动", desc:"使用 RCS 平移", icon:"🛸" },
+  { id:"fine_user", name:"精细操控", desc:"开启精细操控模式", icon:"🎯" },
+  { id:"autopilot_user", name:"自动驾驶", desc:"使用自动入轨辅助", icon:"🛰️" },
+  // 部件与模块使用
   { id:"booster_user", name:"固体助推", desc:"使用并分离固体助推器", icon:"🔥" },
   { id:"fairing_user", name:"空气动力学", desc:"使用整流罩发射", icon:"🧊" },
   { id:"legs_user", name:"着陆准备", desc:"携带着陆架", icon:"🦿" },
   { id:"solar_user", name:"能源系统", desc:"携带太阳能板", icon:"☀️" },
   { id:"docking_user", name:"对接准备", desc:"携带对接端口", icon:"🔗" },
-  { id:"autopilot_user", name:"自动驾驶", desc:"使用自动入轨辅助", icon:"🛰️" },
-  { id:"satellite_fleet", name:"卫星星座", desc:"累计部署 3 颗卫星", icon:"🛰️" },
-  { id:"master_builder", name:"基建狂魔", desc:"所有建筑升到满级", icon:"🏗️" },
   { id:"science_user", name:"科学探测", desc:"携带科学仪器", icon:"🔬" },
   { id:"antenna_user", name:"深空通讯", desc:"携带通讯天线", icon:"📡" },
   { id:"rcs_tank_user", name:"推进剂管理", desc:"携带 RCS 燃料箱", icon:"🧪" },
@@ -164,12 +161,18 @@ const ACHIEVEMENTS = [
   { id:"vehicle_station", name:"空间站模块", desc:"发射空间站模块", icon:"🏗️" },
   { id:"vehicle_relay", name:"中继星", desc:"发射中继星", icon:"📡" },
   { id:"relay_user", name:"中继部署", desc:"部署中继星模块", icon:"📡" },
-  { id:"dock_success", name:"交会对接", desc:"成功完成一次对接", icon:"🔗" },
-  { id:"data_exporter", name:"数据专家", desc:"导出一次统计数据", icon:"📊" },
+  { id:"satellite_fleet", name:"卫星星座", desc:"累计部署 3 颗卫星", icon:"🛰️" },
   { id:"fleet_10", name:"太空舰队", desc:"拥有 10 个在轨/地面载荷", icon:"🛰️" },
   { id:"station_3", name:"空间站群", desc:"拥有 3 个空间站模块", icon:"🏗️" },
   { id:"relay_3", name:"中继网络", desc:"拥有 3 颗中继星", icon:"📡" },
+  { id:"dock_success", name:"交会对接", desc:"成功完成一次对接", icon:"🔗" },
   { id:"dock_5", name:"对接大师", desc:"累计完成 5 次对接", icon:"🔗" },
+  // 累积与杂项
+  { id:"designer", name:"火箭设计师", desc:"保存一次火箭设计", icon:"📐" },
+  { id:"timewarp", name:"时间旅者", desc:"使用时间加速", icon:"⏩" },
+  { id:"flights5", name:"资深指挥官", desc:"累计发射 5 次", icon:"🏅" },
+  { id:"master_builder", name:"基建狂魔", desc:"所有建筑升到满级", icon:"🏗️" },
+  { id:"data_exporter", name:"数据专家", desc:"导出一次统计数据", icon:"📊" },
   { id:"rich", name:"太空大亨", desc:"资金达到 100,000", icon:"💰" },
   { id:"scientist_1000", name:"首席科学家", desc:"累计科学达到 1,000", icon:"🔬" },
 ];
@@ -265,11 +268,11 @@ function applySettingsFromUI() {
 // ===== 科技树 =====
 const TECH_KEY = "ksp_tech_v1";
 const TECH_TREE = [
-  { id: "advRocketry", name: "先进火箭技术", desc: "解锁大型发动机与第三级", cost: 100 },
-  { id: "boosters", name: "固体推进", desc: "解锁固体助推器", cost: 150 },
-  { id: "payload", name: "卫星技术", desc: "解锁卫星载荷", cost: 200 },
-  { id: "crew", name: "载人航天", desc: "解锁载人任务", cost: 300 },
-  { id: "parts", name: "先进部件", desc: "解锁整流罩 / 着陆架 / 太阳能板 / 对接端口", cost: 400 },
+  { id: "boosters", name: "固体推进", desc: "解锁固体助推器", cost: 100 },
+  { id: "advRocketry", name: "先进火箭技术", desc: "解锁大型发动机与第三级", cost: 200 },
+  { id: "payload", name: "卫星技术", desc: "解锁卫星载荷", cost: 250 },
+  { id: "crew", name: "载人航天", desc: "解锁载人任务", cost: 350 },
+  { id: "parts", name: "先进部件", desc: "解锁整流罩 / 着陆架 / 太阳能板 / 对接端口", cost: 450 },
 ];
 let unlockedTech = loadTech();
 function loadTech() {
