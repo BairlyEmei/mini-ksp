@@ -878,3 +878,36 @@ select, input[type=range] {
     border-bottom: 1px solid rgba(0,229,255,0.15);
   }
 }
+
+.preset-list {
+  display: grid;
+  gap: 6px;
+}
+.preset-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 12px;
+  background: rgba(8,18,38,0.8);
+  border: 1px solid rgba(0,229,255,0.18);
+  border-radius: 8px;
+  color: #dbe4ff;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.preset-btn:hover {
+  border-color: rgba(0,229,255,0.6);
+  background: rgba(0,229,255,0.12);
+  transform: translateY(-1px);
+}
+.preset-btn .preset-name {
+  font-weight: bold;
+  color: #e6f7ff;
+}
+.preset-btn .preset-desc {
+  color: #8fa6c8;
+  font-size: 11px;
+  margin-top: 2px;
+  line-height: 1.4;
+}

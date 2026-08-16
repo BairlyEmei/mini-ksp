@@ -162,6 +162,85 @@
   const skinTextures = {};
   let textureLoader = null;
 
+  // ===== 预制火箭参考 =====
+  const PRESETS = [
+    {
+      id: "satellite",
+      name: "🛰️ 卫星运载火箭",
+      desc: "两级火箭 + 卫星载荷，适合近地轨道部署卫星。",
+      stack: ["engineMedium", "tank", "tank", "decoupler", "engineSmall", "tank", "pod", "payload", "fairing"],
+      side: [
+        { partId: "solar", parentIndex: 6 },
+        { partId: "antenna", parentIndex: 6 },
+        { partId: "science", parentIndex: 6 }
+      ]
+    },
+    {
+      id: "crew",
+      name: "👨‍🚀 载人飞船",
+      desc: "载人指令舱 + 对接/太阳能/RCS，适合近地轨道载人任务与对接。",
+      stack: ["engineMedium", "tank", "decoupler", "engineSmall", "tank", "crewPod"],
+      side: [
+        { partId: "docking", parentIndex: 5 },
+        { partId: "solar", parentIndex: 5 },
+        { partId: "rcsTank", parentIndex: 5 },
+        { partId: "antenna", parentIndex: 5 }
+      ]
+    },
+    {
+      id: "lander",
+      name: "🦿 月球着陆器",
+      desc: "着陆架 + 科学仪器 + 太阳能/RCS，适合天体表面着陆与科研。",
+      stack: ["engineMedium", "tank", "tank", "pod"],
+      side: [
+        { partId: "legs", parentIndex: 0 },
+        { partId: "solar", parentIndex: 3 },
+        { partId: "antenna", parentIndex: 3 },
+        { partId: "science", parentIndex: 3 },
+        { partId: "rcsTank", parentIndex: 3 }
+      ]
+    },
+    {
+      id: "probe",
+      name: "📡 深空探测器/中继星",
+      desc: "化学级入轨 + 离子上面级 + 双太阳能板/天线/科学，适合深空转移与中继。",
+      stack: ["engineMedium", "tank", "decoupler", "engineIon", "tank", "tank", "pod"],
+      side: [
+        { partId: "solar", parentIndex: 6 },
+        { partId: "solar", parentIndex: 6 },
+        { partId: "antenna", parentIndex: 6 },
+        { partId: "science", parentIndex: 6 },
+        { partId: "rcsTank", parentIndex: 6 }
+      ]
+    },
+    {
+      id: "station",
+      name: "🏗️ 空间站模块运输",
+      desc: "将空间站核心模块送入轨道，带对接/科学/太阳能/中继。",
+      stack: ["engineMedium", "tank", "decoupler", "engineSmall", "tank", "pod"],
+      side: [
+        { partId: "docking", parentIndex: 5 },
+        { partId: "science", parentIndex: 5 },
+        { partId: "solar", parentIndex: 5 },
+        { partId: "solar", parentIndex: 5 },
+        { partId: "antenna", parentIndex: 5 },
+        { partId: "rcsTank", parentIndex: 5 }
+      ]
+    },
+    {
+      id: "heavy",
+      name: "🚀 重型运载火箭",
+      desc: "三级重型火箭 + 4 枚固体助推器，适合大型载荷/深空任务。",
+      stack: ["engineLarge", "tankL", "tankL", "decoupler", "engineMedium", "tank", "tank", "decoupler", "engineSmall", "tank", "pod", "payload", "fairing"],
+      side: [
+        { partId: "booster", parentIndex: 0 },
+        { partId: "booster", parentIndex: 0 },
+        { partId: "booster", parentIndex: 0 },
+        { partId: "booster", parentIndex: 0 }
+      ]
+    }
+  ];
+
   // ===== 状态 =====
   const state = {
     stack: [],          // 轴向堆叠，自下而上：[{id, partId}]
@@ -266,6 +345,38 @@
       sel.appendChild(opt);
     }
     sel.value = currentSkin;
+  }
+  function renderPresetList() {
+    const el = $("asmPresetList");
+    if (!el) return;
+    let html = "";
+    for (const p of PRESETS) {
+      html += "<button class='preset-btn' data-preset='" + p.id + "'>"
+        + "<span class='preset-name'>" + p.name + "</span>"
+        + "<div class='preset-desc'>" + p.desc + "</div>"
+        + "</button>";
+    }
+    el.innerHTML = html;
+    el.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => loadPreset(btn.dataset.preset));
+    });
+  }
+  function loadPreset(id) {
+    const p = PRESETS.find(x => x.id === id);
+    if (!p) return;
+    leaveFlightIfNeeded();
+    // 预制火箭可能包含未解锁模块，载入时自动进入沙盒模式
+    state.sandbox = true;
+    state.stack = p.stack.map(pid => ({ id: uid(), partId: pid }));
+    state.side = p.side.map(s => ({ id: uid(), partId: s.partId, parentIndex: s.parentIndex }));
+    state.selectedId = null;
+    resetTest();
+    rebuild();
+    renderPartList();
+    renderSkinSelect();
+    const sb = $("asmSandbox");
+    if (sb) sb.textContent = "🔒 退出沙盒";
+    showMsg("🚀 已载入预制火箭：" + p.name);
   }
   function $(id) {
     return document.getElementById(id);
@@ -1873,6 +1984,7 @@
     rebuild();
     renderPartList();
     renderSkinSelect();
+    renderPresetList();
     const sandboxBtn = $("asmSandbox");
     if (sandboxBtn) sandboxBtn.textContent = state.sandbox ? "🔒 退出沙盒" : "🔓 沙盒测试";
     const launchSimBtn = $("asmLaunchSim");
