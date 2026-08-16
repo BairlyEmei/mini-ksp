@@ -99,9 +99,9 @@
   const SKIN_DEFS = {
     default: { name: "原厂涂装", file: null, tint: 0xffffff },
     white:   { name: "航天白", file: "assets/textures/hull_white.png", tint: 0xffffff },
-    dark:    { name: "暗夜迷彩", file: "assets/textures/hull_dark.png", tint: 0xcccccc },
-    gray:    { name: "工程灰", file: "assets/textures/hull_gray.png", tint: 0xcccccc },
-    metal:   { name: "金属拉丝", file: "assets/textures/hull_metal.png", tint: 0xddccbb }
+    dark:    { name: "暗夜迷彩", file: "assets/textures/hull_dark.png", tint: 0xffffff },
+    gray:    { name: "工程灰", file: "assets/textures/hull_gray.png", tint: 0xffffff },
+    metal:   { name: "金属拉丝", file: "assets/textures/hull_metal.png", tint: 0xffffff }
   };
   const SKIN_IDS = Object.keys(SKIN_DEFS);
   let currentSkin = "default";
