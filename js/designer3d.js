@@ -1017,7 +1017,7 @@
     enterFlightSim();
     if (flight) {
       const speedSel = $("asmAutoSpeed");
-      const speed = speedSel ? Math.min(40, Math.max(5, parseInt(speedSel.value, 10) || 20)) : 20;
+      const speed = speedSel ? Math.min(64, Math.max(2, parseInt(speedSel.value, 10) || 8)) : 8;
       flight.timeScale = speed;
       flight.autoDemo = true;
       showMsg("🤖 自动入轨演示：时间加速 x" + speed + "，目标为稳定环绕轨道。");
@@ -2361,6 +2361,14 @@
     });
     const autoOrbitBtn = $("asmAutoOrbit");
     if (autoOrbitBtn) autoOrbitBtn.addEventListener("click", enterAutoOrbitDemo);
+    const autoSpeedSel = $("asmAutoSpeed");
+    if (autoSpeedSel) autoSpeedSel.addEventListener("change", () => {
+      if (flight && state.flightMode) {
+        const speed = Math.min(64, Math.max(2, parseInt(autoSpeedSel.value, 10) || 8));
+        flight.timeScale = speed;
+        showMsg("自动倍速：x" + speed, 800);
+      }
+    });
     const exitBtn = $("asmExitTest");
     if (exitBtn) exitBtn.addEventListener("click", () => {
       if (state.flightMode) exitFlightSim();

@@ -4285,7 +4285,7 @@ function onKeyDown(e) {
     showMsg(sasNames[sasMode], 1200);
   }
   if (e.code === "KeyE") {
-    timeWarp = Math.min(8, timeWarp * 2);
+    timeWarp = Math.min(64, timeWarp * 2);
     showMsg("时间加速 x" + timeWarp, 800);
     unlockAchievement("timewarp");
   }
