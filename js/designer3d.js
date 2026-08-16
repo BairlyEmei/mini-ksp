@@ -114,6 +114,13 @@
       combo: "搭配着陆器/载人舱，安装在底部。",
       need: "着陆任务必需；轨道任务不需要"
     },
+    parachute: {
+      name: "降落伞", cat: "side", icon: "🪂", mass: EXTRA_PARTS.parachute, fuel: 0,
+      height: 0.5, radius: 0.45, color: 0xff8866, desc: "大气减速", tech: "parts",
+      usage: "降落伞，在拥有大气层的星球着陆时提供减速，降低软着陆速度要求。",
+      combo: "搭配着陆架、反推发动机，用于返回舱/着陆器。",
+      need: "大气层星球软着陆推荐；无大气天体无效"
+    },
     solar: {
       name: "太阳能板", cat: "side", icon: "☀️", mass: EXTRA_PARTS.solar, fuel: 0,
       height: 1.0, radius: 0.08, color: 0x4488ff, desc: "发电模块", tech: "parts",
@@ -152,7 +159,7 @@
   };
 
   const AXIAL_GROUP = ["pod", "crewPod", "tank", "tankL", "engineSmall", "engineMedium", "engineLarge", "engineIon", "decoupler", "fairing", "payload"];
-  const SIDE_GROUP = ["booster", "legs", "solar", "docking", "science", "antenna", "rcsTank"];
+  const SIDE_GROUP = ["booster", "legs", "parachute", "solar", "docking", "science", "antenna", "rcsTank"];
 
   // ===== 涂装 / 皮肤 =====
   // 使用程序化 Canvas 纹理，避免本地图片在部分环境下加载失败导致黑色涂装
@@ -1788,6 +1795,15 @@
         g.add(leg); g.add(foot);
         break;
       }
+      case "parachute": {
+        const canopy = new THREE.Mesh(new THREE.SphereGeometry(def.radius, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+        canopy.scale.y = 0.6;
+        canopy.position.y = def.height * 0.35;
+        const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, def.height * 0.6, 6), darkMat);
+        riser.position.y = -def.height * 0.1;
+        g.add(canopy); g.add(riser);
+        break;
+      }
       case "solar": {
         const panel = new THREE.Mesh(new THREE.BoxGeometry(def.radius * 2.4, def.height * 0.55, 0.04), mat);
         const frame = new THREE.Mesh(new THREE.BoxGeometry(def.radius * 2.5, 0.03, 0.06), darkMat);
@@ -2102,6 +2118,7 @@
       }
     }
     if (cfg.legsEnabled) state.side.push({ id: uid(), partId: "legs", parentIndex: stage1EngineIndex });
+    if (cfg.parachuteEnabled) state.side.push({ id: uid(), partId: "parachute", parentIndex: stage1EngineIndex });
     const topIndex = state.stack.length - 1;
     if (cfg.solarEnabled) state.side.push({ id: uid(), partId: "solar", parentIndex: topIndex });
     if (cfg.dockingEnabled) state.side.push({ id: uid(), partId: "docking", parentIndex: topIndex });
@@ -2136,7 +2153,7 @@
     const tankCounts = [];
     const groupHasEngine = [];
     let hasPayload = false, hasCrew = false;
-    const extras = { fairing: false, legs: false, solar: false, docking: false, science: false, antenna: false, rcsTank: false };
+    const extras = { fairing: false, legs: false, parachute: false, solar: false, docking: false, science: false, antenna: false, rcsTank: false };
     let boosterCount = 0;
 
     for (const group of groups) {
@@ -2181,6 +2198,7 @@
     setChecked("crewedEnabled", hasCrew);
     setChecked("fairingEnabled", extras.fairing);
     setChecked("legsEnabled", extras.legs);
+    setChecked("parachuteEnabled", extras.parachute);
     setChecked("solarEnabled", extras.solar);
     setChecked("dockingEnabled", extras.docking);
     setChecked("scienceEnabled", extras.science);

@@ -18,7 +18,7 @@ const ENGINES = {
 const TANK = { dry:0.4, fuel:4.0 };
 const POD = { mass:1.2 };
 const BOOSTER = { dry:0.5, fuel:3.0, thrust:120, isp:240, flow:120/(240*G0) };
-const EXTRA_PARTS = { fairing:0.3, legs:0.2, solar:0.1, docking:0.1, science:0.2, antenna:0.15, rcsTank:0.3 };
+const EXTRA_PARTS = { fairing:0.3, legs:0.2, solar:0.1, docking:0.1, science:0.2, antenna:0.15, rcsTank:0.3, parachute:0.2 };
 // 载荷自带的小型推进系统：让已部署卫星/探测器/模块可以执行轨道机动
 const SATELLITE_ENGINE = { name:"卫星推进器", mass:0.05, thrust:2, isp:1200, flow:2/(1200*G0) };
 const SATELLITE_FUEL = 0.2;          // t，小型载荷机动燃料
@@ -392,6 +392,7 @@ function applyTechToUI() {
   if ($("crewedEnabled")) $("crewedEnabled").disabled = !hasTech("crew");
   if ($("fairingEnabled")) $("fairingEnabled").disabled = !hasTech("parts");
   if ($("legsEnabled")) $("legsEnabled").disabled = !hasTech("parts");
+  if ($("parachuteEnabled")) $("parachuteEnabled").disabled = !hasTech("parts");
   if ($("solarEnabled")) $("solarEnabled").disabled = !hasTech("parts");
   if ($("dockingEnabled")) $("dockingEnabled").disabled = !hasTech("parts");
   if ($("scienceEnabled")) $("scienceEnabled").disabled = !hasTech("parts");
@@ -416,6 +417,7 @@ function applyTechToUI() {
   if ($("crewedEnabled") && $("crewedEnabled").disabled) $("crewedEnabled").checked = false;
   if ($("fairingEnabled") && $("fairingEnabled").disabled) $("fairingEnabled").checked = false;
   if ($("legsEnabled") && $("legsEnabled").disabled) $("legsEnabled").checked = false;
+  if ($("parachuteEnabled") && $("parachuteEnabled").disabled) $("parachuteEnabled").checked = false;
   if ($("solarEnabled") && $("solarEnabled").disabled) $("solarEnabled").checked = false;
   if ($("dockingEnabled") && $("dockingEnabled").disabled) $("dockingEnabled").checked = false;
   if ($("scienceEnabled") && $("scienceEnabled").disabled) $("scienceEnabled").checked = false;
@@ -461,6 +463,7 @@ function saveDesign() {
     boosterCount: cfg.boosterCount,
     fairingEnabled: cfg.fairingEnabled,
     legsEnabled: cfg.legsEnabled,
+    parachuteEnabled: cfg.parachuteEnabled,
     solarEnabled: cfg.solarEnabled,
     dockingEnabled: cfg.dockingEnabled,
     scienceEnabled: cfg.scienceEnabled,
@@ -492,6 +495,7 @@ function loadDesign() {
     if ($("boosterCount")) $("boosterCount").value = data.boosterCount || 0;
     if ($("fairingEnabled")) $("fairingEnabled").checked = !!data.fairingEnabled;
     if ($("legsEnabled")) $("legsEnabled").checked = !!data.legsEnabled;
+    if ($("parachuteEnabled")) $("parachuteEnabled").checked = !!data.parachuteEnabled;
     if ($("solarEnabled")) $("solarEnabled").checked = !!data.solarEnabled;
     if ($("dockingEnabled")) $("dockingEnabled").checked = !!data.dockingEnabled;
     if ($("scienceEnabled")) $("scienceEnabled").checked = !!data.scienceEnabled;
@@ -537,6 +541,7 @@ function getCurrentDesignData() {
     boosterCount: cfg.boosterCount,
     fairingEnabled: cfg.fairingEnabled,
     legsEnabled: cfg.legsEnabled,
+    parachuteEnabled: cfg.parachuteEnabled,
     solarEnabled: cfg.solarEnabled,
     dockingEnabled: cfg.dockingEnabled,
     scienceEnabled: cfg.scienceEnabled,
@@ -557,6 +562,7 @@ function applyDesignData(d) {
   if ($("tank3")) $("tank3").value = d.tank3 || 1;
   if ($("payloadEnabled")) $("payloadEnabled").checked = !!d.payloadEnabled;
   if ($("crewedEnabled")) $("crewedEnabled").checked = !!d.crewedEnabled;
+  if ($("parachuteEnabled")) $("parachuteEnabled").checked = !!d.parachuteEnabled;
   updateBuildUI();
 }
 
@@ -1395,6 +1401,7 @@ function applyVehiclePreset() {
   if ($("scienceEnabled")) $("scienceEnabled").checked = p.science;
   if ($("dockingEnabled")) $("dockingEnabled").checked = p.docking;
   if ($("legsEnabled")) $("legsEnabled").checked = p.legs;
+  if ($("parachuteEnabled")) $("parachuteEnabled").checked = false;
   // 应用预设后立即按科技树校正，避免预设绕过未解锁部件
   applyTechToUI();
 }
@@ -1414,6 +1421,7 @@ function getBuildConfig() {
     boosterCount: parseInt($("boosterCount") ? $("boosterCount").value : "0", 10),
     fairingEnabled: $("fairingEnabled") ? $("fairingEnabled").checked : false,
     legsEnabled: $("legsEnabled") ? $("legsEnabled").checked : false,
+    parachuteEnabled: $("parachuteEnabled") ? $("parachuteEnabled").checked : false,
     solarEnabled: $("solarEnabled") ? $("solarEnabled").checked : false,
     dockingEnabled: $("dockingEnabled") ? $("dockingEnabled").checked : false,
     scienceEnabled: $("scienceEnabled") ? $("scienceEnabled").checked : false,
@@ -1429,6 +1437,7 @@ function buildStats(cfg) {
   const boosterThrust = (cfg.boostersEnabled ? cfg.boosterCount : 0) * BOOSTER.thrust;
   const extraMass = (cfg.fairingEnabled ? EXTRA_PARTS.fairing : 0)
     + (cfg.legsEnabled ? EXTRA_PARTS.legs : 0)
+    + (cfg.parachuteEnabled ? EXTRA_PARTS.parachute : 0)
     + (cfg.solarEnabled ? EXTRA_PARTS.solar : 0)
     + (cfg.dockingEnabled ? EXTRA_PARTS.docking : 0)
     + (cfg.scienceEnabled ? EXTRA_PARTS.science : 0)
@@ -1554,6 +1563,7 @@ function createRocket(cfg) {
     parts: {
       fairing: !!cfg.fairingEnabled,
       legs: !!cfg.legsEnabled,
+      parachute: !!cfg.parachuteEnabled,
       solar: !!cfg.solarEnabled,
       docking: !!cfg.dockingEnabled,
       science: !!cfg.scienceEnabled,
@@ -1577,6 +1587,7 @@ function rocketMass(r) {
   if (r.parts) {
     if (r.parts.fairing) m += EXTRA_PARTS.fairing;
     if (r.parts.legs) m += EXTRA_PARTS.legs;
+    if (r.parts.parachute) m += EXTRA_PARTS.parachute;
     if (r.parts.solar) m += EXTRA_PARTS.solar;
     if (r.parts.docking) m += EXTRA_PARTS.docking;
     if (r.parts.science) m += EXTRA_PARTS.science;
@@ -2004,6 +2015,26 @@ function initFx() {
 }
 
 // ===== 物理更新 =====
+function canSoftLandHome(r, spd) {
+  const parts = r.parts || {};
+  // 降落伞适用于有大气层的母星，允许较高触地速度
+  if (parts.parachute && spd <= 0.05) return true;
+  // 着陆架 + 较低速度
+  if (parts.legs && spd <= 0.015) return true;
+  // 反推点火（油门 > 0.1）且速度很低
+  if (r.throttle > 0.1 && spd <= 0.01) return true;
+  // 极低速直接软着陆
+  return spd <= 0.005;
+}
+
+function canSoftLandAirless(r, spd) {
+  const parts = r.parts || {};
+  // 无大气天体：降落伞无效，必须靠着陆架或反推
+  if (parts.legs && spd <= 0.015) return true;
+  if (r.throttle > 0.1 && spd <= 0.01) return true;
+  return spd <= 0.005;
+}
+
 function updatePhysics(r, dt) {
   const rx = r.x, ry = r.y;
   const rr = Math.hypot(rx, ry);
@@ -2139,7 +2170,7 @@ function updatePhysics(r, dt) {
         r.vx = 0;
         r.vy = 0;
       }
-    } else if (spd < 0.02) {
+    } else if (canSoftLandHome(r, spd)) {
       r.landed = true;
       r.throttle = 0;
       r.vx = 0; r.vy = 0;
@@ -2158,7 +2189,7 @@ function updatePhysics(r, dt) {
     const moonVx = -MOON.angularSpeed * mp2.y;
     const moonVy = MOON.angularSpeed * mp2.x;
     const relV = Math.hypot(r.vx - moonVx, r.vy - moonVy);
-    if (relV < 0.02) {
+    if (canSoftLandAirless(r, relV)) {
       r.landedOnMoon = true;
       r.throttle = 0;
       const surfR = MOON.radius;
@@ -2181,7 +2212,7 @@ function updatePhysics(r, dt) {
     const minVx = -MINMUS.angularSpeed * mpMin2.y;
     const minVy = MINMUS.angularSpeed * mpMin2.x;
     const relVMin = Math.hypot(r.vx - minVx, r.vy - minVy);
-    if (relVMin < 0.02) {
+    if (canSoftLandAirless(r, relVMin)) {
       r.landedOnMinmus = true;
       r.throttle = 0;
       const surfR = MINMUS.radius;
@@ -4399,7 +4430,7 @@ function init() {
   $("statsTabAllSaves").addEventListener("click", () => { statsPageTab = "allSaves"; renderStatsPage(); });
   $("exportJsonBtn").addEventListener("click", exportStatsJSON);
   $("exportCsvBtn").addEventListener("click", exportStatsCSV);
-  ["eng1","eng2","eng3","tank1","tank2","tank3","enable3","payloadEnabled","crewedEnabled","boostersEnabled","boosterCount","fairingEnabled","legsEnabled","solarEnabled","dockingEnabled","scienceEnabled","antennaEnabled","rcsTankEnabled","vehicleType"].forEach(id => {
+  ["eng1","eng2","eng3","tank1","tank2","tank3","enable3","payloadEnabled","crewedEnabled","boostersEnabled","boosterCount","fairingEnabled","legsEnabled","parachuteEnabled","solarEnabled","dockingEnabled","scienceEnabled","antennaEnabled","rcsTankEnabled","vehicleType"].forEach(id => {
     const el = $(id);
     el.addEventListener("input", updateBuildUI);
     el.addEventListener("change", updateBuildUI);
