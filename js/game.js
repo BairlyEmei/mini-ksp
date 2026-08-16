@@ -112,6 +112,7 @@ let autoPilot = false;
 let vesselIndex = 0;
 let lastTabTime = 0; // 用于检测“双击 Tab 切换控制”
 let tabTimer = null;  // 单击 Tab 的延迟执行定时器
+let ignoredVessels = new Set(); // 手动忽略的载荷/飞行器 uid
 let parkedRocket = null; // 从当前火箭切换到在轨载荷时，临时保存火箭状态
 let globalMap = false;
 let statsPageTab = "spacecraft";
@@ -705,9 +706,11 @@ function enterOrbitView() {
   help.style.display = "block";
   resetBtn.style.display = "block";
   state = "flight";
-  if (!rocket && getVesselCount() > 0) {
-    vesselIndex = 0;
-    switchVessel(0);
+  if (!rocket) {
+    const selectable = getSelectableVesselEntries();
+    if (selectable.length > 0) {
+      switchVessel(getAllVesselEntries().indexOf(selectable[0]));
+    }
   }
 }
 
@@ -773,6 +776,7 @@ function switchToBuildView() {
   help.style.display = "none";
   resetBtn.style.display = "none";
   msgBox.style.display = "none";
+  $("vesselListPanel").style.display = "none";
   updateBuildUI();
   return true;
 }
@@ -784,9 +788,12 @@ function switchToOrbitView() {
   hud.style.display = "block";
   help.style.display = "block";
   resetBtn.style.display = "block";
-  if (!rocket && getVesselCount() > 0) {
-    vesselIndex = 0;
-    switchVessel(0);
+  $("vesselListPanel").style.display = "none";
+  if (!rocket) {
+    const selectable = getSelectableVesselEntries();
+    if (selectable.length > 0) {
+      switchVessel(getAllVesselEntries().indexOf(selectable[0]));
+    }
   }
   return true;
 }
@@ -910,6 +917,68 @@ function toggleSavePanel() {
   } else {
     openSavePanel(false);
   }
+}
+
+// ===== 在轨飞行器列表 =====
+function renderVesselList() {
+  const el = $("vesselListContent");
+  if (!el) return;
+  const all = getAllVesselEntries();
+  const selectable = getSelectableVesselEntries();
+  if (all.length === 0) {
+    el.innerHTML = "<div style='color:#8fa6c8'>当前没有在轨飞行器</div>";
+    return;
+  }
+  let html = "";
+  for (let i = 0; i < all.length; i++) {
+    const e = all[i];
+    if (!e.data) continue;
+    const uid = e.data.uid;
+    const ignored = isVesselIgnored(e);
+    const num = ignored ? null : (selectable.indexOf(e) + 1);
+    const isCurrent = rocket && e.data.uid === rocket.uid;
+    const typeName = (e.kind === "activeRocket" || e.kind === "rocket") ? "🚀 火箭" : "🛰️ 载荷";
+    html += "<div style='display:flex; align-items:center; gap:8px; padding:8px; border-bottom:1px solid #1d3152; opacity:" + (ignored ? 0.55 : 1) + "'>";
+    html += "<div style='width:28px; text-align:center; font-weight:bold; color:" + (isCurrent ? "#ffd27e" : "#8fa6c8") + "'>" + (num ? num : "·") + "</div>";
+    html += "<div style='flex:1; min-width:0'>";
+    html += "<div style='color:" + (isCurrent ? "#ffd27e" : "#e6f7ff") + "; font-weight:bold; font-size:13px;'>" + (e.data.name || "未命名") + (isCurrent ? " ◀ 当前" : "") + "</div>";
+    html += "<div style='color:#8fa6c8; font-size:11px;'>" + typeName + (ignored ? " · 已忽略" : "") + "</div>";
+    html += "</div>";
+    html += "<button class='mini-btn' style='flex:0 0 auto; font-size:12px; padding:4px 8px;' onclick='toggleIgnoreVessel(\"" + uid + "\")'>" + (ignored ? "✅ 恢复" : "🚫 忽略") + "</button>";
+    html += "</div>";
+  }
+  el.innerHTML = html;
+}
+
+function toggleVesselList() {
+  const panel = $("vesselListPanel");
+  if (!panel) return;
+  if (panel.style.display === "block") {
+    closePanel("vesselListPanel");
+  } else {
+    renderVesselList();
+    openPanel("vesselListPanel");
+  }
+}
+
+function toggleIgnoreVessel(uid) {
+  if (!uid) return;
+  if (ignoredVessels.has(uid)) {
+    ignoredVessels.delete(uid);
+  } else {
+    ignoredVessels.add(uid);
+  }
+  renderVesselList();
+}
+
+function switchToVesselByNumber(n) {
+  const selectable = getSelectableVesselEntries();
+  if (n < 1 || n > selectable.length) {
+    showMsg("没有对应的在轨飞行器", 1000);
+    return;
+  }
+  const all = getAllVesselEntries();
+  switchVessel(all.indexOf(selectable[n - 1]));
 }
 
 // ===== 数据统计中心 =====
@@ -1555,6 +1624,7 @@ function createRocket(cfg) {
     payload: { enabled: !!cfg.payloadEnabled, mass: 0.5, deployed: false },
     crewed: !!cfg.crewedEnabled,
     vehicleType: cfg.vehicleType || "custom",
+    uid: "rocket_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
     boosters: {
       enabled: !!cfg.boostersEnabled,
       count: cfg.boostersEnabled ? cfg.boosterCount : 0,
@@ -1625,6 +1695,10 @@ function getSatellites() {
 
 function getRockets() {
   records.rockets = records.rockets || [];
+  for (let i = 0; i < records.rockets.length; i++) {
+    const r = records.rockets[i];
+    if (r && !r.uid) r.uid = "rocket_" + (r.time || 0) + "_" + (r.x || 0) + "_" + (r.y || 0) + "_" + Math.random().toString(36).slice(2, 8);
+  }
   return records.rockets;
 }
 
@@ -1647,6 +1721,7 @@ function normalizeSatellite(sat) {
   if (typeof sat.landedOnMinmus !== "boolean") sat.landedOnMinmus = false;
   if (typeof sat.crashed !== "boolean") sat.crashed = false;
   if (typeof sat.name !== "string" || !sat.name) sat.name = (vt.name || "卫星") + " 载荷";
+  if (!sat.uid) sat.uid = "sat_" + (sat.time || 0) + "_" + (sat.x || 0) + "_" + (sat.y || 0) + "_" + Math.random().toString(36).slice(2, 8);
   // 让载荷也能被统一物理积分：补上空级/助推器结构
   if (!Array.isArray(sat.stages)) sat.stages = [];
   if (!sat.boosters) sat.boosters = { enabled:false, count:0, fuel:0, fuelCap:0, jettisoned:true };
@@ -1662,6 +1737,7 @@ function satelliteToRocket(sat, index) {
   return {
     __isSatellite: true,
     __satIndex: index,
+    uid: sat.uid,
     stages: [],
     x: sat.x, y: sat.y,
     vx: sat.vx, vy: sat.vy,
@@ -1737,6 +1813,14 @@ function getAllVesselEntries() {
   return entries;
 }
 
+function isVesselIgnored(entry) {
+  return !!(entry.data && entry.data.uid && ignoredVessels.has(entry.data.uid));
+}
+
+function getSelectableVesselEntries() {
+  return getAllVesselEntries().filter(e => !isVesselIgnored(e));
+}
+
 function getVesselCount() {
   return getAllVesselEntries().length;
 }
@@ -1766,6 +1850,19 @@ function hasCommLink(satOrRocket) {
     }
   }
   return false;
+}
+
+function cycleVessel(dir) {
+  const selectable = getSelectableVesselEntries();
+  if (selectable.length === 0) {
+    showMsg("没有可控制的在轨飞行器", 1200);
+    return;
+  }
+  const all = getAllVesselEntries();
+  let cur = selectable.findIndex(e => rocket && e.data.uid === rocket.uid);
+  if (cur < 0) cur = 0;
+  const next = (cur + dir + selectable.length) % selectable.length;
+  switchVessel(all.indexOf(selectable[next]));
 }
 
 function saveActiveVessel() {
@@ -3916,7 +4013,7 @@ function onKeyDown(e) {
   if (e.code === "Space") e.preventDefault();
   // Esc：关闭当前打开的普通面板/统计页
   if (e.code === "Escape") {
-    const panelIds = ["statsPagePanel","statsPanel","missionPanel","designerPanel","buildingPanel","techPanel","savePanel","settingsPanel","tutorialPanel"];
+    const panelIds = ["statsPagePanel","statsPanel","missionPanel","designerPanel","buildingPanel","techPanel","savePanel","settingsPanel","tutorialPanel","vesselListPanel"];
     let closed = false;
     for (const id of panelIds) {
       const el = $(id);
@@ -3928,6 +4025,23 @@ function onKeyDown(e) {
     if (closed) {
       showMsg("面板已关闭", 600);
       return;
+    }
+  }
+  // /：打开在轨飞行器列表
+  if (e.code === "Slash") {
+    e.preventDefault();
+    toggleVesselList();
+    return;
+  }
+  // 数字键：快速切换在轨飞行器
+  if (e.code.indexOf("Digit") === 0) {
+    const n = parseInt(e.code.slice(5), 10);
+    if (n >= 1 && n <= 9) {
+      const panel = $("vesselListPanel");
+      if ((panel && panel.style.display === "block") || state === "flight") {
+        switchToVesselByNumber(n);
+        return;
+      }
     }
   }
   // Tab：单击切换轨道/建造视图；在轨道视图中双击 Tab 切换控制目标
@@ -3943,10 +4057,7 @@ function onKeyDown(e) {
       // 双击 Tab：切换控制目标
       clearTimeout(tabTimer);
       tabTimer = null;
-      const total = getVesselCount();
-      if (total > 0) {
-        switchVessel((vesselIndex + 1) % total);
-      }
+      cycleVessel(1);
       return;
     }
     // 第一次 Tab：延迟 400ms 后如果没有第二次，则切换到建造视图
@@ -3985,23 +4096,17 @@ function onKeyDown(e) {
   }
   // 建造界面也可以选择并接管在轨载荷 / 停放的火箭
   if (state === "build" && (e.code === "BracketLeft" || e.code === "BracketRight")) {
-    const total = getVesselCount();
-    if (total === 0) {
-      showMsg("没有在轨飞行器，先建造并发射一个吧", 1600);
-      return;
-    }
-    vesselIndex = (e.code === "BracketLeft" ? vesselIndex - 1 + total : vesselIndex + 1) % total;
-    switchVessel(vesselIndex);
+    cycleVessel(e.code === "BracketLeft" ? -1 : 1);
     return;
   }
   if (state === "build" && e.code === "KeyM") {
-    const total = getVesselCount();
-    if (total === 0) {
-      showMsg("没有在轨飞行器，无法打开轨道地图", 1600);
+    const selectable = getSelectableVesselEntries();
+    if (selectable.length === 0) {
+      showMsg("没有可控制的在轨飞行器，无法打开轨道地图", 1600);
       return;
     }
-    if (vesselIndex < 0 || vesselIndex >= total) vesselIndex = 0;
-    switchVessel(vesselIndex);
+    const all = getAllVesselEntries();
+    switchVessel(all.indexOf(selectable[0]));
     mapView = true;
     showMsg("🗺 轨道地图：" + getVesselName(vesselIndex), 1000);
     return;
@@ -4058,9 +4163,7 @@ function onKeyDown(e) {
     return;
   }
   if (e.code === "BracketLeft" || e.code === "BracketRight") {
-    const total = getVesselCount();
-    const newIndex = (e.code === "BracketLeft" ? vesselIndex - 1 + total : vesselIndex + 1) % total;
-    switchVessel(newIndex);
+    cycleVessel(e.code === "BracketLeft" ? -1 : 1);
     return;
   }
   if (e.code === "KeyY") {
@@ -4361,6 +4464,7 @@ function startFlight() {
   $("techPanel").style.display = "none";
   $("buildingPanel").style.display = "none";
   $("statsPagePanel").style.display = "none";
+  $("vesselListPanel").style.display = "none";
   buildPanel.style.display = "none";
   hud.style.display = "block";
   help.style.display = "block";
@@ -4416,6 +4520,7 @@ function backToBuild() {
   $("techPanel").style.display = "none";
   $("buildingPanel").style.display = "none";
   $("statsPagePanel").style.display = "none";
+  $("vesselListPanel").style.display = "none";
   msgTimer = 0;
   updateBuildUI();
 }
@@ -4460,6 +4565,7 @@ function init() {
   $("closeSettings").addEventListener("click", () => { $("settingsPanel").style.display = "none"; });
   $("saveSlotBtn").addEventListener("click", toggleSavePanel);
   $("closeSave").addEventListener("click", () => { $("savePanel").style.display = "none"; });
+  $("closeVesselList").addEventListener("click", () => { $("vesselListPanel").style.display = "none"; });
   $("techBtn").addEventListener("click", toggleTech);
   $("closeTech").addEventListener("click", () => { $("techPanel").style.display = "none"; });
   $("buildingBtn").addEventListener("click", toggleBuildings);

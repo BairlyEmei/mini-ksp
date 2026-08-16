@@ -150,6 +150,8 @@
           <tr><td>G</td><td>机动节点规划</td></tr>
           <tr><td>Y</td><td>切换目标天体</td></tr>
           <tr><td>双击 Tab / [ / ]</td><td>切换并真正控制飞行器 / 在轨载荷</td></tr>
+          <tr><td>/</td><td>打开在轨飞行器列表</td></tr>
+          <tr><td>1 ~ 9</td><td>在轨道视图或列表中快速切换到对应编号飞行器</td></tr>
           <tr><td>.</td><td>全局地图</td></tr>
           <tr><td>C</td><td>成就 / 记录</td></tr>
           <tr><td>U</td><td>科技树</td></tr>
@@ -482,6 +484,8 @@
           <tr><td>G</td><td>机动节点</td></tr>
           <tr><td>Y</td><td>切换目标</td></tr>
           <tr><td>双击 Tab / [ / ]</td><td>切换并控制飞行器/在轨载荷</td></tr>
+          <tr><td>/</td><td>在轨飞行器列表</td></tr>
+          <tr><td>1 ~ 9</td><td>快速切换对应编号飞行器</td></tr>
           <tr><td>.</td><td>全局地图</td></tr>
           <tr><td>C</td><td>成就</td></tr>
           <tr><td>U</td><td>科技树</td></tr>

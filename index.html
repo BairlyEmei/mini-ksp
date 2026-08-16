@@ -296,6 +296,13 @@
     <button class="launchBtn" id="closeTech" style="margin-top:12px;">关 闭</button>
   </div>
 
+  <div id="vesselListPanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(560px,92vw); max-height:80vh; overflow-y:auto; z-index:30;">
+    <h2 style="text-align:center; margin-bottom:10px;">🛰️ 在轨飞行器列表</h2>
+    <div style="color:#8fa6c8; font-size:12px; margin-bottom:8px">按数字键快速切换；可点击“忽略”排除某项载荷控制。</div>
+    <div id="vesselListContent"></div>
+    <button class="launchBtn" id="closeVesselList" style="margin-top:12px;">关 闭</button>
+  </div>
+
   <div id="savePanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(720px,94vw); max-height:88vh; overflow-y:auto; z-index:25;">
     <h2 style="text-align:center; margin-bottom:10px;">💾 存档管理（读取 / 新建 / 覆盖 / 删除）</h2>
     <div id="saveSlots"></div>
@@ -423,6 +430,7 @@
     G 机动节点规划<br>
     Y 切换目标天体<br>
     双击 Tab 切换并控制飞行器（[ / ] 也可）<br>
+    / 在轨列表 · 数字键快速切换 · 可忽略载荷<br>
     M 轨道地图 / 飞行视角<br>
     . 全局地图 / 关闭<br>
     Tab 轨道视图 / 建造视图切换<br>
