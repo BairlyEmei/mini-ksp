@@ -2256,6 +2256,7 @@ function deployPayload() {
     mass: 0.5,
     angle: rocket.angle,
     throttle: 0,
+    justDeployed: rocket.time,
   };
   records.satellites.push(sat);
   saveRecords();
@@ -2350,6 +2351,8 @@ function tryDock() {
     if (rocket.__isSatellite && rocket.__satIndex === i) continue;
     const sat = sats[i];
     if (!sat.docking) continue;
+    // 刚部署的载荷有短暂保护期，避免与运载火箭在同一位置瞬间自动对接
+    if (sat.justDeployed != null && rocket.time - sat.justDeployed < 5) continue;
     const dist = Math.hypot(rocket.x - sat.x, rocket.y - sat.y);
     const relV = Math.hypot(rocket.vx - sat.vx, rocket.vy - sat.vy);
     if (dist < 1.0 && relV < 0.005) {
