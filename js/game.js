@@ -268,11 +268,11 @@ function applySettingsFromUI() {
 // ===== 科技树 =====
 const TECH_KEY = "ksp_tech_v1";
 const TECH_TREE = [
-  { id: "boosters", name: "固体推进", desc: "解锁固体助推器", cost: 100 },
-  { id: "advRocketry", name: "先进火箭技术", desc: "解锁大型发动机与第三级", cost: 200 },
-  { id: "payload", name: "卫星技术", desc: "解锁卫星载荷", cost: 250 },
-  { id: "crew", name: "载人航天", desc: "解锁载人任务", cost: 350 },
-  { id: "parts", name: "先进部件", desc: "解锁整流罩 / 着陆架 / 太阳能板 / 对接端口", cost: 450 },
+  { id: "boosters", name: "固体推进", desc: "解锁固体助推器", cost: 80 },
+  { id: "advRocketry", name: "先进火箭技术", desc: "解锁大型发动机与第三级", cost: 100 },
+  { id: "payload", name: "卫星技术", desc: "解锁卫星载荷", cost: 150 },
+  { id: "crew", name: "载人航天", desc: "解锁载人任务", cost: 200 },
+  { id: "parts", name: "先进部件", desc: "解锁整流罩 / 着陆架 / 太阳能板 / 对接端口", cost: 300 },
 ];
 let unlockedTech = loadTech();
 function loadTech() {
