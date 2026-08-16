@@ -88,10 +88,15 @@
     },
     payload: {
       name: "卫星载荷", cat: "axial", icon: "🛰️", mass: 0.5, fuel: 0,
-      height: 0.8, radius: 0.55, color: 0xd0a85c, desc: "可部署载荷", tech: "payload",
-      usage: "卫星/科学载荷，入轨后可部署并执行任务。",
-      combo: "搭配整流罩、太阳能板、天线、科学仪器。",
-      need: "任务相关（卫星/探测任务必需）"
+      height: 0.8, radius: 0.55, color: 0xd0a85c, desc: "可部署载荷（自带推进）", tech: "payload",
+      usage: "卫星/科学载荷，入轨后可部署并执行任务。载荷默认自带卫星推进器、燃料和 RCS，可在轨道视图中接管控制并变轨。",
+      combo: "搭配整流罩、太阳能板、天线、科学仪器；RCS 燃料箱可增加平移燃料。",
+      need: "任务相关（卫星/探测任务必需）",
+      payloadFuel: SATELLITE_FUEL,
+      payloadRcsFuel: SATELLITE_RCS_FUEL,
+      payloadEngine: SATELLITE_ENGINE.name,
+      payloadThrust: SATELLITE_ENGINE.thrust,
+      payloadIsp: SATELLITE_ENGINE.isp
     },
     // --- 径向侧挂 ---
     booster: {
@@ -1212,7 +1217,7 @@
       html += "<button class='part-btn" + (locked ? " locked" : "") + "' data-part='" + id + "' title='" + (d.desc || "") + (locked ? "（需要科技：" + techName(partTech(id)) + "）" : "") + "'" + (locked ? " disabled" : "") + " draggable='true'>";
       html += "<span class='part-icon'>" + (locked ? "🔒" : d.icon) + "</span>";
       html += "<span class='part-name'>" + d.name + "</span>";
-      html += "<span class='part-mass'>" + (d.mass + (d.fuel || 0)).toFixed(1) + "t</span>";
+      html += "<span class='part-mass'>" + (d.mass + (d.fuel || 0) + (d.payloadFuel || 0) + (d.payloadRcsFuel || 0)).toFixed(1) + "t</span>";
       html += "</button>";
     }
     html += "<div class='part-cat'>侧挂 / 径向</div>";
@@ -1222,7 +1227,7 @@
       html += "<button class='part-btn" + (locked ? " locked" : "") + "' data-part='" + id + "' title='" + (d.desc || "") + (locked ? "（需要科技：" + techName(partTech(id)) + "）" : "") + "'" + (locked ? " disabled" : "") + " draggable='true'>";
       html += "<span class='part-icon'>" + (locked ? "🔒" : d.icon) + "</span>";
       html += "<span class='part-name'>" + d.name + "</span>";
-      html += "<span class='part-mass'>" + (d.mass + (d.fuel || 0)).toFixed(1) + "t</span>";
+      html += "<span class='part-mass'>" + (d.mass + (d.fuel || 0) + (d.payloadFuel || 0) + (d.payloadRcsFuel || 0)).toFixed(1) + "t</span>";
       html += "</button>";
     }
     el.innerHTML = html;
@@ -1371,6 +1376,9 @@
     html += "<div class='detail-title'>" + (def ? def.icon + " " + def.name : "") + (isSide ? " <span style='color:#7ec8ff'>(侧挂)</span>" : "") + "</div>";
     if (def.desc) html += "<div>" + def.desc + "</div>";
     if (def.usage) html += "<div><span class='detail-label'>用途：</span>" + def.usage + "</div>";
+    if (def.payloadFuel != null) html += "<div><span class='detail-label'>载荷默认燃料：</span>" + def.payloadFuel.toFixed(2) + " t</div>";
+    if (def.payloadRcsFuel != null) html += "<div><span class='detail-label'>载荷默认 RCS：</span>" + def.payloadRcsFuel.toFixed(2) + " t</div>";
+    if (def.payloadEngine) html += "<div><span class='detail-label'>自带推进：</span>" + def.payloadEngine + "（推力 " + def.payloadThrust + " kN，Isp " + def.payloadIsp + "s）</div>";
     if (def.combo) html += "<div><span class='detail-label'>组件配合：</span>" + def.combo + "</div>";
     if (def.need) html += "<div><span class='detail-label'>是否必要：</span>" + def.need + "</div>";
     if (def.tech) html += "<div><span class='detail-label'>解锁：</span>需要研究「" + techName(def.tech) + "」</div>";
@@ -1405,8 +1413,15 @@
       return;
     }
     let html = "";
-    html += "<div class='asm-stat-row'><span>质量</span><b>" + (def.mass + (def.fuel || 0)).toFixed(2) + " t</b></div>";
+    const partWetMass = def.mass + (def.fuel || 0) + (def.payloadFuel || 0) + (def.payloadRcsFuel || 0);
+    html += "<div class='asm-stat-row'><span>质量</span><b>" + partWetMass.toFixed(2) + " t</b></div>";
     if (def.fuel) html += "<div class='asm-stat-row'><span>燃料</span><b>" + def.fuel.toFixed(1) + " t</b></div>";
+    if (def.payloadFuel != null) html += "<div class='asm-stat-row'><span>载荷燃料</span><b>" + def.payloadFuel.toFixed(2) + " t</b></div>";
+    if (def.payloadRcsFuel != null) html += "<div class='asm-stat-row'><span>载荷 RCS</span><b>" + def.payloadRcsFuel.toFixed(2) + " t</b></div>";
+    if (def.payloadEngine) {
+      html += "<div class='asm-stat-row'><span>自带发动机</span><b>" + def.payloadEngine + "</b></div>";
+      html += "<div class='asm-stat-row'><span>推力 / 比冲</span><b>" + def.payloadThrust + " kN / " + def.payloadIsp + " s</b></div>";
+    }
     if (def.thrust) {
       html += "<div class='asm-stat-row'><span>推力</span><b>" + def.thrust + " kN</b></div>";
       html += "<div class='asm-stat-row'><span>比冲</span><b>" + def.isp + " s</b></div>";
