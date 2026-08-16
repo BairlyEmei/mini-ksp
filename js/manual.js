@@ -139,7 +139,7 @@
           <tr><td>T</td><td>切换 SAS</td></tr>
           <tr><td>E / Q</td><td>增加 / 减小时间加速</td></tr>
           <tr><td>P</td><td>暂停 / 继续</td></tr>
-          <tr><td>Tab</td><td>轨道视图 / 建造视图切换</td></tr>
+          <tr><td>R</td><td>轨道视图 / 建造视图切换（发射台附近有火箭时禁止回建造）</td></tr>
           <tr><td>M</td><td>轨道地图 / 飞行视角</td></tr>
           <tr><td>Z / X</td><td>缩小 / 放大</td></tr>
           <tr><td>F</td><td>RCS 开关</td></tr>
@@ -157,7 +157,6 @@
           <tr><td>U</td><td>科技树</td></tr>
           <tr><td>O</td><td>显示设置</td></tr>
           <tr><td>Esc</td><td>关闭当前面板 / 手册</td></tr>
-          <tr><td>R</td><td>返回建造界面（发射台附近有火箭时禁止）</td></tr>
           <tr><td>F1</td><td>打开 / 关闭说明手册（任何界面可用）</td></tr>
         </table>
         <h3>3D 工作台操作</h3>
@@ -490,7 +489,7 @@
           <tr><td>C</td><td>成就</td></tr>
           <tr><td>U</td><td>科技树</td></tr>
           <tr><td>O</td><td>设置</td></tr>
-          <tr><td>R</td><td>返回建造（保留停放飞行器）</td></tr>
+          <tr><td>R</td><td>轨道视图 / 建造视图切换</td></tr>
           <tr><td>F1</td><td>说明手册</td></tr>
           <tr><td>Esc</td><td>关闭当前面板/手册</td></tr>
         </table>

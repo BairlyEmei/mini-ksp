@@ -111,7 +111,6 @@ let targetBody = "Muna";
 let autoPilot = false;
 let vesselIndex = 0;
 let lastTabTime = 0; // 用于检测“双击 Tab 切换控制”
-let tabTimer = null;  // 单击 Tab 的延迟执行定时器
 let ignoredVessels = new Set(); // 手动忽略的载荷/飞行器 uid
 let parkedRocket = null; // 从当前火箭切换到在轨载荷时，临时保存火箭状态
 let globalMap = false;
@@ -4048,30 +4047,20 @@ function onKeyDown(e) {
   if (e.code === "Tab") {
     e.preventDefault();
     if (e.repeat) return;
-    if (state === "build") {
-      switchToOrbitView();
-      return;
-    }
     const now = performance.now();
-    if (tabTimer && now - lastTabTime < 300) {
-      // 双击 Tab：切换控制目标
-      clearTimeout(tabTimer);
-      tabTimer = null;
+    if (now - lastTabTime < 300) {
+      // 双击 Tab：仅用于切换控制目标
+      lastTabTime = 0;
       cycleVessel(1);
-      return;
+    } else {
+      lastTabTime = now;
     }
-    // 第一次 Tab：延迟 300ms 后如果没有第二次，则切换到建造视图
-    lastTabTime = now;
-    tabTimer = setTimeout(() => {
-      tabTimer = null;
-      switchToBuildView();
-    }, 300);
     return;
   }
-  // R 在轨道视图返回建造（发射台附近有火箭时禁止）
+  // R：轨道视图 / 建造视图切换（发射台附近有火箭时禁止从轨道回建造）
   if (e.code === "KeyR") {
     if (state === "build") {
-      showMsg("已在建造界面", 800);
+      switchToOrbitView();
     } else {
       switchToBuildView();
     }
