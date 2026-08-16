@@ -127,7 +127,7 @@
       records.science = (records.science || 0) + (mission.rewardScience || 0);
       records.reputation = (records.reputation || 0) + (mission.rewardRep || 0);
       saveRecords();
-      showMsg("📋 任务完成：" + mission.name + " " + mission.icon + "  +" + (mission.rewardFunds||0) + " Funds / +" + (mission.rewardScience||0) + " Sci", 3500);
+      showMsg("任务完成：" + mission.name + " " + mission.icon + "  +" + (mission.rewardFunds||0) + " Funds / +" + (mission.rewardScience||0) + " Sci", 3500);
       if (missionState.current < MISSIONS.length - 1) {
         missionState.current++;
         saveMissions();
@@ -135,7 +135,7 @@
           showMsg("新任务：" + MISSIONS[missionState.current].name, 2500);
         }, 1200);
       } else {
-        showMsg("🏆 所有主线任务已完成！", 4000);
+        showMsg("所有主线任务已完成！", 4000);
       }
     }
   }
@@ -152,7 +152,7 @@
         + "<div style='margin-top:6px'>" + (done ? "✅ 已完成" : "⏳ 进行中") + "</div>"
         + "</div>";
     } else {
-      html += "<div style='color:#7dff9a'>🎉 已通关全部主线任务</div>";
+      html += "<div style='color:#7dff9a'>已通关全部主线任务</div>";
     }
 
     html += "<h3 style='margin:10px 0 8px'>全部任务</h3>";
@@ -161,7 +161,7 @@
       const done = missionState.completed.indexOf(m.id) >= 0;
       const active = i === missionState.current;
       html += "<div style='opacity:" + (done ? 0.75 : 1) + "; border-bottom:1px solid #1d3152; padding:6px 0'>"
-        + (done ? "✅" : (active ? "▶️" : "🔒")) + " "
+        + (done ? "✅" : (active ? "▶" : "🔒")) + " "
         + m.icon + " " + m.name
         + " <span style='color:#8fa6c8'>— " + m.desc + "</span>"
         + " <span style='color:#f5c86e'>💰" + (m.rewardFunds||0) + "/🔬" + (m.rewardScience||0) + "</span>"

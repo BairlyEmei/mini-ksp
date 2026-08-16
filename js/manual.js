@@ -1,5 +1,5 @@
 // ===== 游戏说明手册 =====
-// 按 F1 或点击「📚 手册」打开；可在任何界面使用。
+// 按 F1 或点击「手册」打开；可在任何界面使用。
 (function () {
   "use strict";
 
@@ -7,9 +7,9 @@
     {
       id: "intro",
       title: "游戏简介",
-      icon: "🚀",
+      icon: "",
       html: `
-        <h2>🚀 游戏简介</h2>
+        <h2>游戏简介</h2>
         <p>《迷你坎巴拉太空计划》是一款极简风格的太空工程沙盒游戏。你可以在 2D 建造台中快速设计火箭，也可以在独立的 3D 组装与仿真工作台中自由堆叠模块、检查质心/推力线、进行点火测试、发射弹道仿真和自动入轨演示。</p>
         <p>游戏的核心循环是：<b>设计火箭 → 发射 → 入轨/着陆 → 部署载荷/空间站 → 获取资金与科学 → 解锁科技 → 设计更强大的火箭</b>。</p>
         <div class="note">本作同时包含 2D 主游戏与 3D 独立子版块。两者共享火箭设计数据，但 3D 工作台更强调自由组装与仿真验证。</div>
@@ -18,9 +18,9 @@
     {
       id: "goal",
       title: "基本目标",
-      icon: "🎯",
+      icon: "",
       html: `
-        <h2>🎯 基本目标</h2>
+        <h2>基本目标</h2>
         <h3>短期目标</h3>
         <ul>
           <li>建造一枚推重比 &gt; 1 的火箭并成功发射。</li>
@@ -44,9 +44,9 @@
     {
       id: "physics",
       title: "物理定律",
-      icon: "🧮",
+      icon: "",
       html: `
-        <h2>🧮 物理定律与单位</h2>
+        <h2>物理定律与单位</h2>
         <h3>常用单位</h3>
         <table>
           <tr><th>量</th><th>单位</th><th>说明</th></tr>
@@ -118,16 +118,16 @@
     {
       id: "controls",
       title: "操作说明",
-      icon: "🎮",
+      icon: "",
       html: `
-        <h2>🎮 操作说明</h2>
+        <h2>操作说明</h2>
         <h3>建造界面</h3>
         <ul>
           <li>选择载具类型、附加部件、第一/二/三级发动机与燃料箱数量。</li>
-          <li>点击「🚀 发射」将火箭放置到发射台并进入轨道视图，按 ↑ 加大油门起飞。</li>
-          <li>「💾 存设计 / 📂 读设计」保存与读取火箭设计。</li>
-          <li>「🧊 3D 组装」进入 3D 自由组装与仿真工作台。</li>
-          <li>「📚 手册」打开本说明手册。</li>
+          <li>点击「发射」将火箭放置到发射台并进入轨道视图，按 ↑ 加大油门起飞。</li>
+          <li>「存设计 / 读设计」保存与读取火箭设计。</li>
+          <li>「3D 组装」进入 3D 自由组装与仿真工作台。</li>
+          <li>「手册」打开本说明手册。</li>
         </ul>
         <h3>飞行键位</h3>
         <table>
@@ -168,9 +168,9 @@
           <tr><td>选择部件</td><td>左键点击 3D 模型或装配树</td></tr>
           <tr><td>添加模块</td><td>点击模块库，或拖拽模块到 3D 视口</td></tr>
           <tr><td>调整堆叠顺序</td><td>装配树中拖拽轴向部件</td></tr>
-          <tr><td>点火测试</td><td>点击「🔥 测试点火」或按空格</td></tr>
-          <tr><td>发射仿真</td><td>点击「🚀 发射仿真」</td></tr>
-          <tr><td>自动入轨演示</td><td>点击「🤖 自动入轨测试」</td></tr>
+          <tr><td>点火测试</td><td>点击「测试点火」或按空格</td></tr>
+          <tr><td>发射仿真</td><td>点击「发射仿真」</td></tr>
+          <tr><td>自动入轨演示</td><td>点击「自动入轨测试」</td></tr>
           <tr><td>退出测试/仿真</td><td>点击「⏹ 退出测试」或按 Esc</td></tr>
         </table>
       `
@@ -178,9 +178,9 @@
     {
       id: "workbench",
       title: "3D 工作台指南",
-      icon: "🧊",
+      icon: "",
       html: `
-        <h2>🧊 3D 工作台指南</h2>
+        <h2>3D 工作台指南</h2>
         <p>3D 工作台是独立的自由组装与仿真子版块，适合验证复杂设计、学习模块配合、进行沙盒测试。</p>
         <h3>基本操作</h3>
         <ul>
@@ -210,8 +210,8 @@
         </ul>
         <h3>与 2D 配置同步</h3>
         <ul>
-          <li>「📥 读取当前设计」：从 2D 建造台导入。</li>
-          <li>「🚀 应用到发射配置」：将 3D 设计写回 2D 并可直接发射。</li>
+          <li>「读取当前设计」：从 2D 建造台导入。</li>
+          <li>「应用到发射配置」：将 3D 设计写回 2D 并可直接发射。</li>
           <li>2D 兼容性检查会提示无法无损映射的内容。</li>
         </ul>
       `
@@ -219,9 +219,9 @@
     {
       id: "attitude",
       title: "推荐姿态控制方案",
-      icon: "🧭",
+      icon: "",
       html: `
-        <h2>🧭 推荐姿态控制方案</h2>
+        <h2>推荐姿态控制方案</h2>
         <h3>1. 大气层内垂直上升（0 ~ 10 km）</h3>
         <ul>
           <li>保持火箭基本垂直，减少空气阻力侧向损耗。</li>
@@ -262,13 +262,13 @@
     {
       id: "orbits",
       title: "轨道类型图解",
-      icon: "🛰️",
+      icon: "",
       html: `
-        <h2>🛰️ 三种轨道图解</h2>
+        <h2>三种轨道图解</h2>
         <p>理解三种基本轨道是玩好本游戏的关键：<b>环绕轨道</b>、<b>逃逸（转移）轨道</b>、<b>降落轨道</b>。</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px">
           <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
-            <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🛰️ 环绕轨道</div>
+            <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">环绕轨道</div>
             <svg viewBox="0 0 260 170" style="width:100%;background:#0a1428;border-radius:8px">
               <defs>
                 <marker id="arrowOrbitManual" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
@@ -285,10 +285,10 @@
               <text x="118" y="20" fill="#fff" font-size="9">飞行方向</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">火箭围绕行星做椭圆/近圆运动，近地点 Pe 高于大气层（70 km）。</div>
-            <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：离开大气层后水平加速，直到 Pe &gt; 70 km 即可入轨。</div>
+            <div style="color:#ffd27e;font-size:13px;margin-top:4px">操作：离开大气层后水平加速，直到 Pe &gt; 70 km 即可入轨。</div>
           </div>
           <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
-            <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🌌 逃逸（转移）轨道</div>
+            <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">逃逸（转移）轨道</div>
             <svg viewBox="0 0 260 170" style="width:100%;background:#0a1428;border-radius:8px">
               <defs>
                 <marker id="arrowEscapeManual" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
@@ -303,10 +303,10 @@
               <text x="160" y="40" fill="#ffb347" font-size="10">逃逸/转移方向</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">速度超过逃逸速度，或沿转移轨道飞向 Muna / Minmus / Duna。</div>
-            <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：在近地点沿速度方向加速，直到轨道变为双曲线/转移轨道。</div>
+            <div style="color:#ffd27e;font-size:13px;margin-top:4px">操作：在近地点沿速度方向加速，直到轨道变为双曲线/转移轨道。</div>
           </div>
           <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
-            <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🦿 降落轨道</div>
+            <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">降落轨道</div>
             <svg viewBox="0 0 260 180" style="width:100%;background:#0a1428;border-radius:8px">
               <defs>
                 <marker id="arrowLandManual" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
@@ -321,7 +321,7 @@
               <text x="10" y="134" fill="#ff6b6b" font-size="9">接近表面</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">从轨道上反向减速，使近地点降低并最终接触地表。</div>
-            <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：在远地点反向点火降低近地点，接近表面前垂直减速着陆。</div>
+            <div style="color:#ffd27e;font-size:13px;margin-top:4px">操作：在远地点反向点火降低近地点，接近表面前垂直减速着陆。</div>
           </div>
         </div>
         <div class="note">提示：三种轨道之间可以互相转换。环绕轨道加速 → 逃逸/转移轨道；转移轨道反向减速 → 环绕目标天体；环绕轨道持续减速 → 降落轨道。</div>
@@ -330,9 +330,9 @@
     {
       id: "mechanics",
       title: "游戏机制",
-      icon: "⚙️",
+      icon: "",
       html: `
-        <h2>⚙️ 游戏机制</h2>
+        <h2>游戏机制</h2>
         <h3>生涯资源</h3>
         <table>
           <tr><th>资源</th><th>作用</th></tr>
@@ -389,36 +389,36 @@
     {
       id: "modules",
       title: "组装模块大全",
-      icon: "🧩",
+      icon: "",
       html: `
-        <h2>🧩 组装模块大全</h2>
+        <h2>组装模块大全</h2>
         <p>3D 工作台提供两类模块：<b>轴向主体</b>（上下堆叠）和 <b>侧挂/径向</b>（捆绑在主体周围）。</p>
         <h3>轴向模块</h3>
         <table>
           <tr><th>模块</th><th>用途</th><th>是否必要</th></tr>
-          <tr><td>🛰️ 控制舱</td><td>无人/通用控制核心，提供飞控与遥测</td><td>必需（至少一个）</td></tr>
-          <tr><td>👨‍🚀 载人指令舱</td><td>载人任务控制舱</td><td>载人任务必需</td></tr>
-          <tr><td>🛢️ 燃料箱</td><td>储存推进剂</td><td>必需（有发动机就需要）</td></tr>
-          <tr><td>🛢️ 大型燃料箱</td><td>更大容量，适合重型运载</td><td>可选</td></tr>
-          <tr><td>🔥 小型发动机</td><td>上面级/真空段发动机</td><td>推荐</td></tr>
-          <tr><td>🔥 中型发动机</td><td>均衡通用发动机</td><td>推荐</td></tr>
-          <tr><td>🚀 大型发动机</td><td>起飞级大推力</td><td>重型任务推荐</td></tr>
-          <tr><td>✨ 离子推进器</td><td>高比冲低推力，适合深空</td><td>可选</td></tr>
-          <tr><td>✂️ 级间分离器</td><td>多级分离</td><td>多级火箭必需</td></tr>
-          <tr><td>🧊 整流罩</td><td>保护载荷、改善气动</td><td>可选</td></tr>
-          <tr><td>🛰️ 卫星载荷</td><td>入轨后可部署；默认自带卫星推进器、0.2t 燃料、0.1t RCS，可被接管控制</td><td>卫星任务必需</td></tr>
+          <tr><td>控制舱</td><td>无人/通用控制核心，提供飞控与遥测</td><td>必需（至少一个）</td></tr>
+          <tr><td>载人指令舱</td><td>载人任务控制舱</td><td>载人任务必需</td></tr>
+          <tr><td>燃料箱</td><td>储存推进剂</td><td>必需（有发动机就需要）</td></tr>
+          <tr><td>大型燃料箱</td><td>更大容量，适合重型运载</td><td>可选</td></tr>
+          <tr><td>小型发动机</td><td>上面级/真空段发动机</td><td>推荐</td></tr>
+          <tr><td>中型发动机</td><td>均衡通用发动机</td><td>推荐</td></tr>
+          <tr><td>大型发动机</td><td>起飞级大推力</td><td>重型任务推荐</td></tr>
+          <tr><td>离子推进器</td><td>高比冲低推力，适合深空</td><td>可选</td></tr>
+          <tr><td>级间分离器</td><td>多级分离</td><td>多级火箭必需</td></tr>
+          <tr><td>整流罩</td><td>保护载荷、改善气动</td><td>可选</td></tr>
+          <tr><td>卫星载荷</td><td>入轨后可部署；默认自带卫星推进器、0.2t 燃料、0.1t RCS，可被接管控制</td><td>卫星任务必需</td></tr>
         </table>
         <h3>侧挂/径向模块</h3>
         <table>
           <tr><th>模块</th><th>用途</th><th>是否必要</th></tr>
-          <tr><td>🧨 固体助推器</td><td>起飞额外推力</td><td>重型起飞推荐</td></tr>
-          <tr><td>🦿 着陆架</td><td>着陆缓冲；配合低速实现软着陆</td><td>着陆任务必需</td></tr>
-          <tr><td>🪂 降落伞</td><td>大气层内减速；允许较高触地速度软着陆</td><td>母星返回/着陆推荐</td></tr>
-          <tr><td>☀️ 太阳能板</td><td>发电</td><td>长期任务推荐</td></tr>
-          <tr><td>🔗 对接端口</td><td>在轨对接</td><td>对接/空间站任务必需</td></tr>
+          <tr><td>固体助推器</td><td>起飞额外推力</td><td>重型起飞推荐</td></tr>
+          <tr><td>着陆架</td><td>着陆缓冲；配合低速实现软着陆</td><td>着陆任务必需</td></tr>
+          <tr><td>降落伞</td><td>大气层内减速；允许较高触地速度软着陆</td><td>母星返回/着陆推荐</td></tr>
+          <tr><td>太阳能板</td><td>发电</td><td>长期任务推荐</td></tr>
+          <tr><td>对接端口</td><td>在轨对接</td><td>对接/空间站任务必需</td></tr>
           <tr><td>🔬 科学仪器</td><td>在轨产出科学</td><td>科研任务推荐</td></tr>
-          <tr><td>📡 通讯天线</td><td>深空通信/中继</td><td>远程/中继任务必需</td></tr>
-          <tr><td>🧪 RCS 燃料箱</td><td>姿态控制/平移推进剂</td><td>对接/精细操控推荐</td></tr>
+          <tr><td>通讯天线</td><td>深空通信/中继</td><td>远程/中继任务必需</td></tr>
+          <tr><td>RCS 燃料箱</td><td>姿态控制/平移推进剂</td><td>对接/精细操控推荐</td></tr>
         </table>
         <h3>模块配合建议</h3>
         <ul>
@@ -434,9 +434,9 @@
     {
       id: "faq",
       title: "常见问题与技巧",
-      icon: "💡",
+      icon: "",
       html: `
-        <h2>💡 常见问题与技巧</h2>
+        <h2>常见问题与技巧</h2>
         <h3>为什么火箭飞不起来？</h3>
         <ul>
           <li>推重比 ≤ 1：请增加发动机推力或减少燃料/载荷。</li>
@@ -456,7 +456,7 @@
         </ul>
         <h3>沙盒模式怎么用？</h3>
         <ul>
-          <li>开启「🔓 沙盒测试」后可无视科技限制添加所有模块。</li>
+          <li>开启「沙盒测试」后可无视科技限制添加所有模块。</li>
           <li>适合验证多级、多发动机、复杂载荷等非常规设计。</li>
           <li>自动入轨测试可快速判断设计是否能稳定入轨。</li>
         </ul>
@@ -465,16 +465,16 @@
           <li>在 3D 工作台组装火箭。</li>
           <li>查看质心/推力线是否合理。</li>
           <li>进行点火测试，确认推重比与理论加速度。</li>
-          <li>点击「🤖 自动入轨测试」加速验证能否入轨。</li>
+          <li>点击「自动入轨测试」加速验证能否入轨。</li>
         </ol>
       `
     },
     {
       id: "shortcuts",
       title: "快捷键速查",
-      icon: "⌨️",
+      icon: "",
       html: `
-        <h2>⌨️ 快捷键速查</h2>
+        <h2>⌨快捷键速查</h2>
         <table>
           <tr><th>按键</th><th>功能</th></tr>
           <tr><td>↑ / W</td><td>油门增加</td></tr>
@@ -517,9 +517,9 @@
   function renderToc() {
     const toc = $id("manualToc");
     if (!toc) return;
-    let html = "<div class='toc-title'>📑 目录</div>";
+    let html = "<div class='toc-title'>目录</div>";
     for (const s of SECTIONS) {
-      html += "<button class='toc-item" + (s.id === activeSection ? " active" : "") + "' data-section='" + s.id + "'>" + s.icon + " " + s.title + "</button>";
+      html += "<button class='toc-item" + (s.id === activeSection ? " active" : "") + "' data-section='" + s.id + "'>" + (s.icon ? s.icon + " " : "") + s.title + "</button>";
     }
     toc.innerHTML = html;
     toc.querySelectorAll(".toc-item").forEach(btn => {

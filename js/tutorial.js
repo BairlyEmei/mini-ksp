@@ -9,7 +9,7 @@
       + "<div style='color:#9fe8ff;font-weight:bold;margin-bottom:6px'>" + title + "</div>"
       + svg
       + "<div style='color:#c6d6f0;font-size:12px;margin-top:6px'>" + desc + "</div>"
-      + "<div style='color:#ffd27e;font-size:12px;margin-top:4px'>🎮 " + ops + "</div>"
+      + "<div style='color:#ffd27e;font-size:12px;margin-top:4px'>" + ops + "</div>"
       + "</div>";
   }
 
@@ -45,13 +45,13 @@
       + "</svg>";
 
     return "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:8px'>"
-      + orbitCard("orbit", "🛰️ 环绕轨道", orbitSvg,
+      + orbitCard("orbit", "环绕轨道", orbitSvg,
           "火箭围绕行星做椭圆/近圆运动，近地点 Pe 高于大气层（70 km）。",
           "离开大气层后水平加速，直到 Pe > 70 km 即可入轨。")
-      + orbitCard("escape", "🌌 逃逸（转移）轨道", escapeSvg,
+      + orbitCard("escape", "逃逸（转移）轨道", escapeSvg,
           "速度超过逃逸速度，或沿转移轨道飞向 Muna / Minmus / Duna。",
           "在近地点沿速度方向加速，直到轨道变为双曲线/转移轨道。")
-      + orbitCard("landing", "🦿 降落轨道", landSvg,
+      + orbitCard("landing", "降落轨道", landSvg,
           "从轨道上反向减速，使近地点降低并最终接触地表。",
           "在远地点反向点火降低近地点，接近表面前垂直减速着陆。")
       + "</div>";

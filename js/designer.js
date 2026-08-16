@@ -18,7 +18,7 @@
     const st1 = stageInfo(cfg, 1);
     const st2 = stageInfo(cfg, 2);
 
-    let html = "<h3 style='margin-bottom:8px'>📦 当前设计</h3>";
+    let html = "<h3 style='margin-bottom:8px'>当前设计</h3>";
     html += "<div style='background:#12233d; border:1px solid #2d4a75; border-radius:8px; padding:10px; margin-bottom:12px'>";
     html += "<div>第一级：<b>" + st1.eng.name + "</b> × " + st1.tanks + " 燃料箱</div>";
     html += "<div>第二级：<b>" + st2.eng.name + "</b> × " + st2.tanks + " 燃料箱</div>";
@@ -30,21 +30,21 @@
     html += "<div>起飞推重比：<b>" + s.twr.toFixed(2) + "</b></div>";
     html += "<div>理论真空 Δv：<b>" + Math.round(s.dv) + " m/s</b></div>";
     html += "<div>载具类型：<b>" + ((window.VEHICLE_TYPES && VEHICLE_TYPES[cfg.vehicleType] ? VEHICLE_TYPES[cfg.vehicleType].name : "自定义")) + "</b></div>";
-    html += "<div>载荷：" + (cfg.payloadEnabled ? "📦 卫星载荷（0.5t）" : "无") + "</div>";
-    html += "<div>乘员：" + (cfg.crewedEnabled ? "👨‍🚀 载人" : "无人") + "</div>";
-    html += "<div>固体助推器：" + (cfg.boostersEnabled ? "🔥 × " + cfg.boosterCount : "无") + "</div>";
+    html += "<div>载荷：" + (cfg.payloadEnabled ? "卫星载荷（0.5t）" : "无") + "</div>";
+    html += "<div>乘员：" + (cfg.crewedEnabled ? "载人" : "无人") + "</div>";
+    html += "<div>固体助推器：" + (cfg.boostersEnabled ? "× " + cfg.boosterCount : "无") + "</div>";
     html += "<div>附加部件："
-      + (cfg.fairingEnabled ? "🧊整流罩 " : "")
-      + (cfg.legsEnabled ? "🦿着陆架 " : "")
-      + (cfg.solarEnabled ? "☀️太阳能 " : "")
-      + (cfg.dockingEnabled ? "🔗对接端口 " : "")
+      + (cfg.fairingEnabled ? "整流罩 " : "")
+      + (cfg.legsEnabled ? "着陆架 " : "")
+      + (cfg.solarEnabled ? "太阳能 " : "")
+      + (cfg.dockingEnabled ? "对接端口 " : "")
       + (cfg.scienceEnabled ? "🔬科学仪器 " : "")
-      + (cfg.antennaEnabled ? "📡天线 " : "")
-      + (cfg.rcsTankEnabled ? "🧪RCS燃料箱" : "")
+      + (cfg.antennaEnabled ? "天线 " : "")
+      + (cfg.rcsTankEnabled ? "RCS燃料箱" : "")
       + "</div>";
     html += "</div>";
 
-    html += "<h3 style='margin:10px 0 8px'>🔩 各级详细参数</h3>";
+    html += "<h3 style='margin:10px 0 8px'>各级详细参数</h3>";
     html += "<div style='background:#0d1626; border:1px solid #1d3152; border-radius:8px; padding:10px; margin-bottom:8px'>";
     html += "<div style='color:#ff9d7e'>🟥 第一级</div>";
     html += "<div>发动机：<b>" + st1.eng.name + "</b>（推力 " + st1.eng.thrust + " kN，Isp " + st1.eng.isp + "s）</div>";
@@ -68,16 +68,16 @@
       html += "</div>";
     }
 
-    html += "<h3 style='margin:10px 0 8px'>🧪 仿真评估</h3>";
+    html += "<h3 style='margin:10px 0 8px'>仿真评估</h3>";
     html += "<div style='background:#0d1626; border:1px solid #1d3152; border-radius:8px; padding:10px'>";
     if (s.twr < 1) html += "<div style='color:#ff8080'>⚠️ 起飞推重比不足，无法升空！</div>";
     else html += "<div style='color:#7dff9a'>✅ 可以起飞</div>";
     if (s.dv < 3500) html += "<div style='color:#ffb347'>⚠️ Δv 较低，入轨会比较困难</div>";
     else if (s.dv < 6000) html += "<div style='color:#7dff9a'>✅ Δv 足以完成近地轨道任务</div>";
-    else html += "<div style='color:#7dff9a'>🚀 Δv 充足，具备挑战月球任务的潜力</div>";
+    else html += "<div style='color:#7dff9a'>Δv 充足，具备挑战月球任务的潜力</div>";
     html += "</div>";
 
-    html += "<h3 style='margin:10px 0 8px'>🗺 未来扩展规划</h3>";
+    html += "<h3 style='margin:10px 0 8px'>未来扩展规划</h3>";
     html += "<div style='color:#8fa6c8; font-size:13px; line-height:1.8'>";
     html += "• 组装模式：多级火箭、捆绑助推器、整流罩、分离器<br>";
     html += "• 细致操控：RCS、动量轮、SAS 模式、节点机动<br>";

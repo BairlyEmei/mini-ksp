@@ -15,8 +15,8 @@
       <h1>🚀 迷你坎巴拉太空计划</h1>
       <p>从一颗行星到一片星海</p>
       <div class="entry-actions">
-        <button class="launchBtn" id="newGameBtn" style="font-size:14px; padding:6px 12px; border-radius:20px;">🆕 新建游戏</button>
-        <button class="launchBtn" id="chooseSaveBtn" style="font-size:14px; padding:6px 12px; border-radius:20px; background:#123a5e;">📂 读取存档</button>
+        <button class="launchBtn" id="newGameBtn" style="font-size:14px; padding:6px 12px; border-radius:20px;">新建游戏</button>
+        <button class="launchBtn" id="chooseSaveBtn" style="font-size:14px; padding:6px 12px; border-radius:20px; background:#123a5e;">读取存档</button>
       </div>
       <div class="entry-hint">请先选择“新建游戏”或“读取存档”开始</div>
     </div>
@@ -38,35 +38,35 @@
   <div class="build-main">
     <div class="build-col build-col-left">
       <div class="card">
-        <div class="card-title">🧳 任务载荷</div>
+        <div class="card-title">任务载荷</div>
         <div class="row">
           <label>载具类型</label>
           <select id="vehicleType">
             <option value="custom">自定义</option>
-            <option value="satellite">🛰️ 卫星</option>
-            <option value="probe">🔭 探测器</option>
-            <option value="crew">👨‍🚀 载人飞船</option>
-            <option value="cargo">📦 货运飞船</option>
-            <option value="lander">🦿 着陆器</option>
-            <option value="station">🏗️ 空间站模块</option>
-            <option value="relay">📡 中继星</option>
+            <option value="satellite">卫星</option>
+            <option value="probe">探测器</option>
+            <option value="crew">载人飞船</option>
+            <option value="cargo">货运飞船</option>
+            <option value="lander">着陆器</option>
+            <option value="station">空间站模块</option>
+            <option value="relay">中继星</option>
           </select>
         </div>
-        <label class="check-line"><input type="checkbox" id="payloadEnabled"> 携带卫星载荷（B 部署）</label>
-        <label class="check-line"><input type="checkbox" id="crewedEnabled"> 载人任务</label>
+        <label class="check-line"><input type="checkbox" id="payloadEnabled">携带卫星载荷（B 部署）</label>
+        <label class="check-line"><input type="checkbox" id="crewedEnabled">载人任务</label>
       </div>
 
       <div class="card">
-        <div class="card-title">🧩 附加部件</div>
+        <div class="card-title">附加部件</div>
         <div class="check-grid">
-          <label><input type="checkbox" id="fairingEnabled"> 整流罩</label>
-          <label><input type="checkbox" id="legsEnabled"> 着陆架</label>
-          <label><input type="checkbox" id="parachuteEnabled"> 降落伞</label>
-          <label><input type="checkbox" id="solarEnabled"> 太阳能</label>
-          <label><input type="checkbox" id="dockingEnabled"> 对接</label>
-          <label><input type="checkbox" id="scienceEnabled"> 科学</label>
-          <label><input type="checkbox" id="antennaEnabled"> 天线</label>
-          <label><input type="checkbox" id="rcsTankEnabled"> RCS 箱</label>
+          <label><input type="checkbox" id="fairingEnabled">整流罩</label>
+          <label><input type="checkbox" id="legsEnabled">着陆架</label>
+          <label><input type="checkbox" id="parachuteEnabled">降落伞</label>
+          <label><input type="checkbox" id="solarEnabled">太阳能</label>
+          <label><input type="checkbox" id="dockingEnabled">对接</label>
+          <label><input type="checkbox" id="scienceEnabled">科学</label>
+          <label><input type="checkbox" id="antennaEnabled">天线</label>
+          <label><input type="checkbox" id="rcsTankEnabled">RCS 箱</label>
         </div>
       </div>
     </div>
@@ -86,7 +86,7 @@
           <input type="range" id="tank1" min="0" max="6" value="3" step="1">
           <span id="tank1v">3</span>
         </div>
-        <label class="check-line"><input type="checkbox" id="boostersEnabled"> 固体助推器</label>
+        <label class="check-line"><input type="checkbox" id="boostersEnabled">固体助推器</label>
         <div class="row">
           <label>助推器数</label>
           <input type="range" id="boosterCount" min="0" max="4" value="2" step="1">
@@ -113,7 +113,7 @@
 
       <div class="card">
         <div class="card-title">🟦 第三级（可选 / 深空级）</div>
-        <label class="check-line"><input type="checkbox" id="enable3"> 启用第三级</label>
+        <label class="check-line"><input type="checkbox" id="enable3">启用第三级</label>
         <div class="row">
           <label>发动机</label>
           <select id="eng3">
@@ -132,7 +132,7 @@
 
     <div class="build-col build-col-right">
       <div class="card">
-        <div class="card-title">📊 火箭数据</div>
+        <div class="card-title">火箭数据</div>
         <div class="statGrid">
           <div class="stat"><div class="k">总质量</div><div class="v" id="stMass">- t</div></div>
           <div class="stat"><div class="k">起飞推重比</div><div class="v" id="stTwr">-</div></div>
@@ -143,22 +143,22 @@
       </div>
 
       <div class="card">
-        <div class="card-title">🎮 操作中心</div>
+        <div class="card-title">操作中心</div>
         <div class="action-grid">
-          <button class="action-btn" id="launchBtn">🚀 发射</button>
-          <button class="action-btn" id="missionsBtn">📋 任务</button>
-          <button class="action-btn" id="tutorialBtn">📖 教程</button>
-          <button class="action-btn" id="manualBtn">📚 手册</button>
-          <button class="action-btn" id="designerBtn">🔬 仿真</button>
-          <button class="action-btn" id="assembly3DBtn">🧊 3D 组装</button>
-          <button class="action-btn" id="techBtn">🔬 科技</button>
-          <button class="action-btn" id="buildingBtn">🏗 建筑</button>
-          <button class="action-btn" id="statsBtn">🏆 成就</button>
-          <button class="action-btn" id="statsPageBtn">📊 统计</button>
-          <button class="action-btn" id="saveDesignBtn">💾 存设计</button>
-          <button class="action-btn" id="loadDesignBtn">📂 读设计</button>
-          <button class="action-btn" id="saveSlotBtn">💾 存档</button>
-          <button class="action-btn" id="settingsBtn">⚙️ 设置</button>
+          <button class="action-btn" id="launchBtn">发射</button>
+          <button class="action-btn" id="missionsBtn">任务</button>
+          <button class="action-btn" id="tutorialBtn">教程</button>
+          <button class="action-btn" id="manualBtn">手册</button>
+          <button class="action-btn" id="designerBtn">仿真</button>
+          <button class="action-btn" id="assembly3DBtn">3D 组装</button>
+          <button class="action-btn" id="techBtn">科技</button>
+          <button class="action-btn" id="buildingBtn">建筑</button>
+          <button class="action-btn" id="statsBtn">成就</button>
+          <button class="action-btn" id="statsPageBtn">统计</button>
+          <button class="action-btn" id="saveDesignBtn">存设计</button>
+          <button class="action-btn" id="loadDesignBtn">读设计</button>
+          <button class="action-btn" id="saveSlotBtn">存档</button>
+          <button class="action-btn" id="settingsBtn">设置</button>
         </div>
       </div>
     </div>
@@ -166,11 +166,11 @@
 </div>
 
 <div id="statsPagePanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(820px,94vw); max-height:88vh; overflow-y:auto; z-index:28;">
-    <h2 style="text-align:center; margin-bottom:10px;">📊 数据统计中心</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">数据统计中心</h2>
     <div style="display:flex; gap:8px; justify-content:center; margin-bottom:12px">
-      <button class="launchBtn" id="statsTabSpacecraft" style="flex:1; font-size:14px; padding:8px; margin:0;">🚀 航天器</button>
-      <button class="launchBtn" id="statsTabSave" style="flex:1; font-size:14px; padding:8px; margin:0;">💾 当前存档</button>
-      <button class="launchBtn" id="statsTabAllSaves" style="flex:1; font-size:14px; padding:8px; margin:0;">🗂 所有存档</button>
+      <button class="launchBtn" id="statsTabSpacecraft" style="flex:1; font-size:14px; padding:8px; margin:0;">航天器</button>
+      <button class="launchBtn" id="statsTabSave" style="flex:1; font-size:14px; padding:8px; margin:0;">当前存档</button>
+      <button class="launchBtn" id="statsTabAllSaves" style="flex:1; font-size:14px; padding:8px; margin:0;">所有存档</button>
     </div>
     <div id="statsPageContent"></div>
     <div style="display:flex; gap:8px; margin-top:12px">
@@ -181,19 +181,19 @@
   </div>
 
   <div id="statsPanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(680px,92vw); max-height:85vh; overflow-y:auto; z-index:20;">
-    <h2 style="text-align:center; margin-bottom:10px;">🏆 成就与记录</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">成就与记录</h2>
     <div id="statsContent"></div>
     <button class="launchBtn" id="closeStats" style="margin-top:12px;">关 闭</button>
   </div>
 
   <div id="missionPanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(640px,92vw); max-height:85vh; overflow-y:auto; z-index:21;">
-    <h2 style="text-align:center; margin-bottom:10px;">📋 任务与挑战</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">任务与挑战</h2>
     <div id="missionContent"></div>
     <button class="launchBtn" id="closeMissions" style="margin-top:12px;">关 闭</button>
   </div>
 
   <div id="designerPanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(720px,92vw); max-height:85vh; overflow-y:auto; z-index:22;">
-    <h2 style="text-align:center; margin-bottom:10px;">🔬 火箭仿真设计</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">火箭仿真设计</h2>
     <div id="designerContent"></div>
     <button class="launchBtn" id="closeDesigner" style="margin-top:12px;">关 闭</button>
   </div>
@@ -201,67 +201,67 @@
   <div id="assembly3DPanel" class="panel" style="display:none; left:2vw; top:2vh; transform:none; width:96vw; height:96vh; max-height:96vh; z-index:40; padding:14px 18px; overflow:hidden;">
     <div class="assembly3d-header">
       <div>
-        <h2 style="font-size:20px; margin:0;">🧊 3D 组装与仿真工作台</h2>
+        <h2 style="font-size:20px; margin:0;">3D 组装与仿真工作台</h2>
         <div style="color:#8fa6c8; font-size:12px; margin-top:2px;">自由组装火箭 / 航天器模块 · 实时 3D 预览 · 点火测试与级分离仿真</div>
       </div>
-      <button class="action-btn" id="closeAssembly3D" style="padding:8px 18px; width:auto;">✕ 关闭</button>
+      <button class="action-btn" id="closeAssembly3D" style="padding:8px 18px; width:auto;">关闭</button>
     </div>
     <div class="assembly3d-main">
       <div class="assembly3d-left">
         <div class="assembly3d-card">
-          <div class="card-title">🧩 模块库</div>
+          <div class="card-title">模块库</div>
           <div id="assemblyPartList" class="part-list"></div>
           <div id="asmPartDetail" class="asm-part-detail">将鼠标悬停在模块上查看详细说明</div>
         </div>
         <div class="assembly3d-card">
-          <div class="card-title">🚀 预制火箭参考</div>
+          <div class="card-title">预制火箭参考</div>
           <div id="asmPresetList" class="preset-list"></div>
         </div>
         <div class="assembly3d-card">
-          <div class="card-title">📋 装配树</div>
+          <div class="card-title">装配树</div>
           <div id="assemblyTree" class="assembly-tree"></div>
           <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap">
             <button class="mini-btn" id="asmMoveUp">⬆ 上移</button>
             <button class="mini-btn" id="asmMoveDown">⬇ 下移</button>
-            <button class="mini-btn" id="asmDeletePart">🗑 移除</button>
-            <button class="mini-btn" id="asmClearAll">🧹 清空</button>
+            <button class="mini-btn" id="asmDeletePart">移除</button>
+            <button class="mini-btn" id="asmClearAll">清空</button>
           </div>
         </div>
       </div>
       <div class="assembly3d-center">
         <canvas id="assembly3DCanvas"></canvas>
         <div class="viewport-hint">
-          <span>🖱 左键旋转</span><span>⚙ 滚轮缩放</span><span>🖱 右键平移</span>
+          <span>左键旋转</span><span>滚轮缩放</span><span>右键平移</span>
           <span>点击部件选中</span><span>空格 测试点火 / Esc 退出测试</span>
           <span>🟡 质心</span><span>🔵 推力线</span><span>💥 红色=冲突</span>
         </div>
       </div>
       <div class="assembly3d-right">
         <div class="assembly3d-card">
-          <div class="card-title">📐 选中部件</div>
+          <div class="card-title">选中部件</div>
           <div id="asmSelectedInfo" class="asm-info">未选中</div>
         </div>
         <div class="assembly3d-card">
-          <div class="card-title">📊 总体参数</div>
+          <div class="card-title">总体参数</div>
           <div id="asmStats" class="asm-stats"></div>
         </div>
         <div class="assembly3d-card">
-          <div class="card-title">🎨 涂装 / 皮肤</div>
+          <div class="card-title">涂装 / 皮肤</div>
           <select id="asmSkinSelect" style="width:100%; margin-bottom:8px;"></select>
           <div style="display:flex; gap:6px">
-            <button class="mini-btn" id="asmRandomSkin" style="flex:1">🎲 随机涂装</button>
-            <button class="mini-btn" id="asmResetSkin" style="flex:1">🔄 原厂</button>
+            <button class="mini-btn" id="asmRandomSkin" style="flex:1">随机涂装</button>
+            <button class="mini-btn" id="asmResetSkin" style="flex:1">原厂</button>
           </div>
         </div>
         <div class="assembly3d-card">
-          <div class="card-title">🎮 操作</div>
+          <div class="card-title">操作</div>
           <div style="display:grid; gap:8px">
-            <button class="mini-btn" id="asmLoadCurrent">📥 读取当前设计</button>
-            <button class="mini-btn" id="asmApplyToLaunch">🚀 应用到发射配置</button>
-            <button class="mini-btn" id="asmSandbox">🔓 沙盒测试</button>
-            <button class="mini-btn" id="asmTestFire">🔥 测试点火</button>
-            <button class="mini-btn" id="asmStageSep">✂️ 级分离测试</button>
-            <button class="mini-btn" id="asmLaunchSim">🚀 发射仿真</button>
+            <button class="mini-btn" id="asmLoadCurrent">读取当前设计</button>
+            <button class="mini-btn" id="asmApplyToLaunch">应用到发射配置</button>
+            <button class="mini-btn" id="asmSandbox">沙盒测试</button>
+            <button class="mini-btn" id="asmTestFire">测试点火</button>
+            <button class="mini-btn" id="asmStageSep">级分离测试</button>
+            <button class="mini-btn" id="asmLaunchSim">发射仿真</button>
             <div style="display:flex;align-items:center;gap:6px;font-size:12px">
               <label style="color:#8fa6c8;white-space:nowrap">自动倍速</label>
               <select id="asmAutoSpeed" style="flex:1">
@@ -273,9 +273,9 @@
                 <option value="64">x64</option>
               </select>
             </div>
-            <button class="mini-btn" id="asmAutoOrbit">🤖 自动入轨测试</button>
+            <button class="mini-btn" id="asmAutoOrbit">自动入轨测试</button>
             <button class="mini-btn" id="asmExitTest">⏹ 退出测试</button>
-            <button class="mini-btn" id="asmResetView">🎥 重置视角</button>
+            <button class="mini-btn" id="asmResetView">重置视角</button>
           </div>
         </div>
       </div>
@@ -283,52 +283,52 @@
   </div>
 
   <div id="buildingPanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(640px,92vw); max-height:85vh; overflow-y:auto; z-index:27;">
-    <h2 style="text-align:center; margin-bottom:10px;">🏗 建筑升级</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">建筑升级</h2>
     <div id="buildingContent"></div>
     <button class="launchBtn" id="closeBuilding" style="margin-top:12px;">关 闭</button>
   </div>
 
   <div id="techPanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(680px,92vw); max-height:85vh; overflow-y:auto; z-index:26;">
-    <h2 style="text-align:center; margin-bottom:10px;">🔬 科技树</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">科技树</h2>
     <div id="techContent"></div>
     <button class="launchBtn" id="closeTech" style="margin-top:12px;">关 闭</button>
   </div>
 
   <div id="vesselListPanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(560px,92vw); max-height:80vh; overflow-y:auto; z-index:30;">
-    <h2 style="text-align:center; margin-bottom:10px;">🛰️ 在轨飞行器列表</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">在轨飞行器列表</h2>
     <div style="color:#8fa6c8; font-size:12px; margin-bottom:8px">按数字键快速切换；可点击“忽略”排除某项载荷控制。</div>
     <div id="vesselListContent"></div>
     <button class="launchBtn" id="closeVesselList" style="margin-top:12px;">关 闭</button>
   </div>
 
   <div id="savePanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(720px,94vw); max-height:88vh; overflow-y:auto; z-index:25;">
-    <h2 style="text-align:center; margin-bottom:10px;">💾 存档管理</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">存档管理</h2>
     <div id="saveSlots"></div>
     <button class="launchBtn" id="closeSave" style="margin-top:12px;">关 闭</button>
   </div>
 
   <div id="settingsPanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px,92vw); z-index:24;">
-    <h2 style="text-align:center; margin-bottom:10px;">⚙️ 显示设置</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">显示设置</h2>
     <div style="color:#8fa6c8; font-size:12px; margin-bottom:8px">设置会自动保存，并随存档一起备份。</div>
     <div style="line-height:2.2">
-      <label><input type="checkbox" id="setTrajectory" checked> 显示轨迹线</label><br>
-      <label><input type="checkbox" id="setAttitude" checked> 显示姿态环</label><br>
-      <label><input type="checkbox" id="setVelocity" checked> 显示速度向量</label><br>
-      <label><input type="checkbox" id="setStars" checked> 显示星空背景</label><br>
+      <label><input type="checkbox" id="setTrajectory" checked>显示轨迹线</label><br>
+      <label><input type="checkbox" id="setAttitude" checked>显示姿态环</label><br>
+      <label><input type="checkbox" id="setVelocity" checked>显示速度向量</label><br>
+      <label><input type="checkbox" id="setStars" checked>显示星空背景</label><br>
       <div style="margin-top:6px">
         <label>页面缩放</label>
         <input type="range" id="setPageZoom" min="0.5" max="2" step="0.1" value="1" style="width:120px">
         <span id="pageZoomV">100%</span>
       </div>
       <div style="margin-top:6px">
-        <label><input type="checkbox" id="setAnimations" checked> 界面动画特效</label>
+        <label><input type="checkbox" id="setAnimations" checked>界面动画特效</label>
       </div>
       <div style="margin-top:6px">
         <label>主题色</label>
         <select id="setTheme">
-          <option value="cyber">⚡ 赛博蓝</option>
-          <option value="violet">🔮 紫罗兰</option>
-          <option value="emerald">💚 翡翠绿</option>
+          <option value="cyber">赛博蓝</option>
+          <option value="violet">紫罗兰</option>
+          <option value="emerald">翡翠绿</option>
         </select>
       </div>
     </div>
@@ -338,10 +338,10 @@
   <div id="manualPanel" class="panel" style="display:none; left:2vw; top:2vh; transform:none; width:96vw; height:96vh; max-height:96vh; z-index:80; padding:0; overflow:hidden;">
     <div class="manual-header">
       <div>
-        <h2 style="margin:0;">📚 游戏说明手册</h2>
+        <h2 style="margin:0;">游戏说明手册</h2>
         <div style="color:#8fa6c8; font-size:12px; margin-top:2px;">从入门到精通：物理、操作、姿态控制、机制、模块大全</div>
       </div>
-      <button class="action-btn" id="closeManual" style="padding:8px 18px; width:auto;">✕ 关闭</button>
+      <button class="action-btn" id="closeManual" style="padding:8px 18px; width:auto;">关闭</button>
     </div>
     <div class="manual-body">
       <div class="manual-toc" id="manualToc"></div>
@@ -350,7 +350,7 @@
   </div>
 
   <div id="tutorialPanel" class="panel" style="display:none; left:50%; top:50%; transform:translate(-50%,-50%); width:min(680px,92vw); max-height:85vh; overflow-y:auto; z-index:23;">
-    <h2 style="text-align:center; margin-bottom:10px;">📖 新手引导</h2>
+    <h2 style="text-align:center; margin-bottom:10px;">新手引导</h2>
     <div id="tutorialContent" style="line-height:1.8; min-height:180px;"></div>
     <div style="display:flex; gap:8px; margin-top:12px">
       <button class="launchBtn" id="tutorialPrev" style="flex:1; background:#34495e;">上一步</button>
@@ -361,7 +361,7 @@
 
   <div id="hud" class="panel">
     <canvas id="miniMap" width="230" height="150" style="display:block; width:100%; max-width:230px; height:auto; background:rgba(3,8,18,0.92); border:1px solid rgba(0,229,255,0.25); border-radius:8px; margin-bottom:8px;"></canvas>
-    <div class="title">📡 飞行数据</div>
+    <div class="title">飞行数据</div>
     <div class="row-hud"><span>时间</span><span id="hTime">0.0 s</span></div>
     <div class="row-hud"><span>时间加速</span><span id="hWarp">x1</span></div>
     <div class="row-hud"><span>状态</span><span id="hPause">运行中</span></div>
@@ -400,17 +400,17 @@
     </div>
     <div style="margin-top:10px; border-top:1px solid #1d3152; padding-top:6px">
       <div style="color:#8fa6c8; font-size:12px; margin-bottom:4px">任务进度</div>
-      <div id="msLaunch">⬜ 发射</div>
-      <div id="msAtmo">⬜ 穿过大气层</div>
-      <div id="msOrbit">⬜ 进入轨道</div>
-      <div id="msEscape">⬜ 逃逸星球</div>
-      <div id="msMoon">⬜ 接近月球</div>
+      <div id="msLaunch">发射</div>
+      <div id="msAtmo">穿过大气层</div>
+      <div id="msOrbit">进入轨道</div>
+      <div id="msEscape">逃逸星球</div>
+      <div id="msMoon">接近月球</div>
     </div>
   </div>
 
   <div id="msg" class="panel"></div>
-  <div id="autoSaveToast" class="auto-save-toast">🔄 已自动保存</div>
-  <button id="resetBtn" class="panel">🔄 返回建造</button>
+  <div id="autoSaveToast" class="auto-save-toast">已自动保存</div>
+  <button id="resetBtn" class="panel">返回建造</button>
   <div id="help" class="panel">
     <b>操作</b><br>
     ↑/W 油门+  ↓/S 油门-<br>

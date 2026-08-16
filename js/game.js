@@ -350,7 +350,7 @@ function upgradeBuilding(id) {
   renderBuildings();
   const allMax = BUILDINGS.every(b => getBuildingLevel(b.id) >= b.max);
   if (allMax) unlockAchievement("master_builder");
-  showMsg("🏗 " + def.name + " 升级到 Lv." + (level + 1), 2000);
+  showMsg(def.name + " 升级到 Lv." + (level + 1), 2000);
 }
 function renderBuildings() {
   const el = $("buildingContent");
@@ -475,7 +475,7 @@ function saveDesign() {
   };
   saveJSON(DESIGN_KEY, data);
   unlockAchievement("designer");
-  showMsg("💾 设计已保存", 1500);
+  showMsg("设计已保存", 1500);
 }
 function loadDesign() {
   try {
@@ -506,7 +506,7 @@ function loadDesign() {
     if ($("vehicleType")) $("vehicleType").value = data.vehicleType || "custom";
     updateBuildUI();
     applyTechToUI();
-    showMsg("📂 设计已读取", 1500);
+    showMsg("设计已读取", 1500);
   } catch (e) {
     alert("读取设计失败");
   }
@@ -598,7 +598,7 @@ function saveGameToSlot(slot) {
   saveJSON(SAVE_SLOT_PREFIX + slot, data);
   currentSlot = slot;
   renderSaveSlots();
-  showMsg("💾 已保存到存档位 " + slot, 1500);
+  showMsg("已保存到存档位 " + slot, 1500);
 }
 
 function loadGameFromSlot(slot) {
@@ -652,7 +652,7 @@ function loadGameFromSlot(slot) {
   particles = [];
   renderSaveSlots();
   enterBuildView();
-  showMsg("📂 已从存档位 " + slot + " 加载", 1800);
+  showMsg("已从存档位 " + slot + " 加载", 1800);
 }
 
 function autoSave(silent) {
@@ -737,7 +737,7 @@ function loadAutoSave() {
   particles = [];
   renderSaveSlots();
   enterBuildView();
-  showMsg("📂 已从自动存档恢复", 1800);
+  showMsg("已从自动存档恢复", 1800);
 }
 
 function enterOrbitView() {
@@ -796,7 +796,7 @@ function canSwitchToBuild() {
 function switchToBuildView() {
   if (state === "build") return false;
   if (!canSwitchToBuild()) {
-    showMsg("🚫 发射台附近有火箭，无法返回建造", 1800);
+    showMsg("发射台附近有火箭，无法返回建造", 1800);
     return false;
   }
   saveActiveSatellite();
@@ -876,7 +876,7 @@ function newGame() {
   updateBuildUI();
   enterBuildView();
   if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("gameEntered"));
-  showMsg("🆕 已新建游戏，开始你的太空计划！", 2200);
+  showMsg("已新建游戏，开始你的太空计划！", 2200);
 }
 
 function deleteSaveSlot(slot) {
@@ -886,7 +886,7 @@ function deleteSaveSlot(slot) {
   } catch (e) {}
   if (currentSlot === slot) currentSlot = null;
   renderSaveSlots();
-  showMsg("🗑 已删除存档位 " + slot, 1200);
+  showMsg("已删除存档位 " + slot, 1200);
 }
 
 function openSavePanel(fromStart) {
@@ -905,8 +905,8 @@ function renderSaveSlots() {
   let html = "";
   // 顶部操作区：新建游戏 / 关闭页面（各占一半宽度）
   html += "<div style='display:flex; gap:8px; margin-bottom:8px'>";
-  html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#1d3f5e;' onclick='newGame()'>🆕 新建游戏</button>";
-  html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#7f3f3f;' onclick='closePanel(\"savePanel\")'>✕ 关闭页面</button>";
+  html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#1d3f5e;' onclick='newGame()'>新建游戏</button>";
+  html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#7f3f3f;' onclick='closePanel(\"savePanel\")'>关闭页面</button>";
   html += "</div>";
   html += "<div style='color:#8fa6c8; font-size:12px; text-align:center; margin-bottom:10px'>当前存档：" + (currentSlot === "auto" ? "自动存档" : (currentSlot ? "存档位 " + currentSlot : "未绑定 / 新建")) + "</div>";
 
@@ -916,7 +916,7 @@ function renderSaveSlots() {
   html += "<div style='font-weight:bold; color:#00e5ff'>🔄 自动存档</div>";
   if (autoData && autoData.time) {
     html += "<div style='color:#8fa6c8; font-size:12px'>" + new Date(autoData.time).toLocaleString() + " | 发射 " + ((autoData.records||{}).flights||0) + " 次</div>";
-    html += "<div style='margin-top:6px'><button class='launchBtn' style='font-size:13px;padding:6px 14px;margin:0;' onclick='loadAutoSave()'>📂 读取自动存档</button></div>";
+    html += "<div style='margin-top:6px'><button class='launchBtn' style='font-size:13px;padding:6px 14px;margin:0;' onclick='loadAutoSave()'>读取自动存档</button></div>";
   } else {
     html += "<div style='color:#8fa6c8; font-size:12px'>暂无自动存档</div>";
   }
@@ -936,19 +936,19 @@ function renderSaveSlots() {
     const borderColor = isCurrent ? "#00e5ff" : (occupied ? "#2d4a75" : "#1d3152");
     html += "<div style='background:#0d1626; border:1px solid " + borderColor + "; border-radius:8px; padding:10px; margin-bottom:8px; box-shadow:" + (isCurrent ? "0 0 12px rgba(0,229,255,0.15)" : "none") + "'>";
     html += "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap'>";
-    html += "<div style='font-weight:bold; color:" + (occupied ? "#ffd27e" : "#8fa6c8") + "'>存档位 " + i + " " + (occupied ? "📀" : "⬜") + "</div>";
+    html += "<div style='font-weight:bold; color:" + (occupied ? "#ffd27e" : "#8fa6c8") + "'>存档位 " + i + " " + (occupied ? "" : "⬜") + "</div>";
     html += "<div style='color:#8fa6c8; font-size:12px'>" + (occupied ? "有存档" : "空存档") + (isCurrent ? " · 当前" : "") + "</div>";
     html += "</div>";
     if (occupied) {
-      html += "<div style='color:#8fa6c8; font-size:12px; margin-top:4px'>" + time + " | 发射 " + flights + " 次 | 历史 " + historyCount + " 条 | 💰 " + funds + " | 🔬 " + science + " | 🛰️ " + sats + " | 🚀 " + rockets + "</div>";
+      html += "<div style='color:#8fa6c8; font-size:12px; margin-top:4px'>" + time + " | 发射 " + flights + " 次 | 历史 " + historyCount + " 条 | 💰 " + funds + " | 🔬 " + science + " | " + sats + " | " + rockets + "</div>";
     } else {
       html += "<div style='color:#8fa6c8; font-size:12px; margin-top:4px'>空存档位，可保存当前进度到这里</div>";
     }
     html += "<div style='margin-top:6px; display:flex; gap:8px; flex-wrap:wrap'>";
-    html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#2e7d5b;' onclick='loadGameFromSlot(" + i + ")'" + (occupied ? "" : " disabled") + ">📂 读取</button>";
-    html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0;' onclick='saveGameToSlot(" + i + ")'" + (isStartSelect ? " disabled title='请先新建或读取存档'" : "") + ">" + (isStartSelect ? "💾 先新建/读取" : "💾 保存到此处") + "</button>";
+    html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#2e7d5b;' onclick='loadGameFromSlot(" + i + ")'" + (occupied ? "" : " disabled") + ">读取</button>";
+    html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0;' onclick='saveGameToSlot(" + i + ")'" + (isStartSelect ? " disabled title='请先新建或读取存档'" : "") + ">" + (isStartSelect ? "先新建/读取" : "保存到此处") + "</button>";
     if (occupied) {
-      html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#7f3f3f;' onclick='deleteSaveSlot(" + i + ")'>🗑 删除</button>";
+      html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#7f3f3f;' onclick='deleteSaveSlot(" + i + ")'>删除</button>";
     }
     html += "</div></div>";
   }
@@ -983,14 +983,14 @@ function renderVesselList() {
     const ignored = isVesselIgnored(e);
     const num = ignored ? null : (selectable.indexOf(e) + 1);
     const isCurrent = rocket && e.data.uid === rocket.uid;
-    const typeName = (e.kind === "activeRocket" || e.kind === "rocket") ? "🚀 火箭" : "🛰️ 载荷";
+    const typeName = (e.kind === "activeRocket" || e.kind === "rocket") ? "火箭" : "载荷";
     html += "<div style='display:flex; align-items:center; gap:8px; padding:8px; border-bottom:1px solid #1d3152; opacity:" + (ignored ? 0.55 : 1) + "'>";
     html += "<div style='width:28px; text-align:center; font-weight:bold; color:" + (isCurrent ? "#ffd27e" : "#8fa6c8") + "'>" + (num ? num : "·") + "</div>";
     html += "<div style='flex:1; min-width:0'>";
     html += "<div style='color:" + (isCurrent ? "#ffd27e" : "#e6f7ff") + "; font-weight:bold; font-size:13px;'>" + (e.data.name || "未命名") + (isCurrent ? " ◀ 当前" : "") + "</div>";
     html += "<div style='color:#8fa6c8; font-size:11px;'>" + typeName + (ignored ? " · 已忽略" : "") + "</div>";
     html += "</div>";
-    html += "<button class='mini-btn' style='flex:0 0 auto; font-size:12px; padding:4px 8px;' onclick='toggleIgnoreVessel(\"" + uid + "\")'>" + (ignored ? "✅ 恢复" : "🚫 忽略") + "</button>";
+    html += "<button class='mini-btn' style='flex:0 0 auto; font-size:12px; padding:4px 8px;' onclick='toggleIgnoreVessel(\"" + uid + "\")'>" + (ignored ? "✅ 恢复" : "忽略") + "</button>";
     html += "</div>";
   }
   el.innerHTML = html;
@@ -1042,7 +1042,7 @@ function renderStatsPage() {
   if (!el) return;
   let html = "";
   if (statsPageTab === "spacecraft") {
-    html += "<h3 style='margin-bottom:8px'>🚀 航天器数据</h3>";
+    html += "<h3 style='margin-bottom:8px'>航天器数据</h3>";
     if (rocket) {
       const rr = Math.hypot(rocket.x, rocket.y);
       const alt = Math.max(0, rr - PLANET_R);
@@ -1074,7 +1074,7 @@ function renderStatsPage() {
         + "</div>";
     }
   } else if (statsPageTab === "save") {
-    html += "<h3 style='margin-bottom:8px'>💾 当前存档统计</h3>";
+    html += "<h3 style='margin-bottom:8px'>当前存档统计</h3>";
     html += "<div style='background:#0d1626; border:1px solid #1d3152; border-radius:8px; padding:10px; margin-bottom:8px'>";
     html += "<div>发射次数：<b>" + records.flights + "</b></div>";
     html += "<div>最高高度：<b>" + records.bestAltitude.toFixed(1) + " km</b></div>";
@@ -1085,13 +1085,13 @@ function renderStatsPage() {
     html += "<div>在轨载荷：<b>" + getSatellites().length + "</b></div>";
     html += "<div>资金 / 科学 / 声望：<b>" + Math.round(records.funds||0) + " / " + Math.round(records.science||0) + " / " + Math.round(records.reputation||0) + "</b></div>";
     html += "</div>";
-    html += "<h3 style='margin:10px 0 8px'>📜 最近飞行记录</h3>";
+    html += "<h3 style='margin:10px 0 8px'>最近飞行记录</h3>";
     const history = records.history || [];
     for (const h of history.slice(0, 10)) {
       html += "<div style='font-size:12px; border-bottom:1px solid #1d3152; padding:4px 0'>" + h.time + " — " + h.result + " | 高 " + h.alt.toFixed(1) + " km | 速 " + Math.round(h.speed) + " m/s</div>";
     }
   } else {
-    html += "<h3 style='margin-bottom:8px'>🗂 所有存档统计</h3>";
+    html += "<h3 style='margin-bottom:8px'>所有存档统计</h3>";
     html += "<div style='display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px'>";
     for (let i=1;i<=SAVE_SLOT_COUNT;i++) {
       const data = loadJSON(SAVE_SLOT_PREFIX + i, null);
@@ -1192,7 +1192,7 @@ function unlockAchievement(id) {
   const def = ACHIEVEMENTS.find(a => a.id === id);
   achievements[id] = true;
   saveAchievements();
-  if (def) showMsg("🏆 成就解锁：" + def.name + " " + def.icon, 3200);
+  if (def) showMsg("成就解锁：" + def.name + " " + def.icon, 3200);
   return true;
 }
 
@@ -1208,7 +1208,7 @@ function toggleStats() {
 
 function renderStats() {
   let html = "<div style='margin-bottom:12px'>";
-  html += "<h3 style='margin-bottom:6px'>📊 飞行记录</h3>";
+  html += "<h3 style='margin-bottom:6px'>飞行记录</h3>";
   html += "<div>累计发射：<b>" + records.flights + "</b> 次</div>";
   html += "<div>最高高度：<b>" + records.bestAltitude.toFixed(1) + "</b> km</div>";
   html += "<div>最高速度：<b>" + Math.round(records.bestSpeed) + "</b> m/s</div>";
@@ -1226,7 +1226,7 @@ function renderStats() {
   html += "<div>科学：<b>" + (records.science || 0) + "</b>  Science</div>";
   html += "<div>声望：<b>" + (records.reputation || 0) + "</b>  Rep</div>";
   html += "</div>";
-  html += "<h3 style='margin:10px 0 6px'>📜 最近飞行记录</h3>";
+  html += "<h3 style='margin:10px 0 6px'>最近飞行记录</h3>";
   const history = records.history || [];
   if (history.length === 0) {
     html += "<div style='color:#8fa6c8'>还没有飞行记录</div>";
@@ -1237,12 +1237,12 @@ function renderStats() {
         + " | 高 " + h.alt.toFixed(1) + " km"
         + " | 速 " + Math.round(h.speed) + " m/s"
         + " | 时 " + h.flightTime.toFixed(1) + "s"
-        + (h.orbit ? " | 🛰️入轨" : "") + (h.escape ? " | 🌌逃逸" : "")
+        + (h.orbit ? " | 入轨" : "") + (h.escape ? " | 逃逸" : "")
         + "</div>";
     }
   }
   html += "</div>";
-  html += "<h3 style='margin-bottom:6px'>🏆 成就</h3>";
+  html += "<h3 style='margin-bottom:6px'>成就</h3>";
   for (const a of ACHIEVEMENTS) {
     const unlocked = !!achievements[a.id];
     html += "<div style='opacity:" + (unlocked ? 1 : 0.55) + "; margin:5px 0'>"
@@ -2275,7 +2275,7 @@ function updatePhysics(r, dt) {
     r.boosters.fuel = Math.max(0, r.boosters.fuel - r.boosters.count * BOOSTER.flow * r.throttle * dt);
     if (r.boosters.fuel <= 0 && !r.boosters.jettisoned) {
       r.boosters.jettisoned = true;
-      showMsg("🔥 固体助推器已分离", 2000);
+      showMsg("固体助推器已分离", 2000);
       unlockAchievement("booster_user");
     }
   }
@@ -2427,7 +2427,7 @@ function stageRocket(r) {
   if (idx === 0 && r.boosters && r.boosters.enabled && !r.boosters.jettisoned) {
     r.boosters.jettisoned = true;
     unlockAchievement("booster_user");
-    showMsg("🔥 固体助推器随第一级分离", 2000);
+    showMsg("固体助推器随第一级分离", 2000);
   }
   next.active = true;
   showMsg("级间分离！" + next.name + " 点火");
@@ -2479,7 +2479,7 @@ function deployPayload() {
   autoSave(true);
   unlockAchievement("satellite_deploy");
   checkFleetAchievements();
-  showMsg("🛰️ 卫星已部署！当前共 " + records.satellites.length + " 个在轨载荷", 3000);
+  showMsg("卫星已部署！当前共 " + records.satellites.length + " 个在轨载荷", 3000);
 }
 
 function releaseModule() {
@@ -2529,7 +2529,7 @@ function releaseModule() {
   rocket.__released = true;
   autoSave(true);
   checkFleetAchievements();
-  showMsg("📦 模块已留轨：" + (vt.name || "模块"), 3000);
+  showMsg("模块已留轨：" + (vt.name || "模块"), 3000);
   if (rocket.vehicleType === "relay") unlockAchievement("relay_user");
   saveFlightRecord(rocket, "模块部署");
   backToBuild();
@@ -2554,7 +2554,7 @@ function runPayloadAction() {
     return;
   }
   if (rocket.vehicleType === "relay") {
-    showMsg("📡 中继星在线，正在为附近航天器提供通信覆盖", 1800);
+    showMsg("中继星在线，正在为附近航天器提供通信覆盖", 1800);
     return;
   }
   showMsg("该载荷没有可执行任务；携带科学仪器后按 B 可进行实验", 2000);
@@ -2574,7 +2574,7 @@ function tryDock() {
     const relV = Math.hypot(rocket.vx - sat.vx, rocket.vy - sat.vy);
     if (dist < 1.0 && relV < 0.005) {
       // 简化对接：合并模块到目标空间站/卫星
-      sat.name = "🛰️ 空间站";
+      sat.name = "空间站";
       sat.parts = sat.parts || {};
       if (rocket.parts) {
         for (const k in rocket.parts) {
@@ -2596,7 +2596,7 @@ function tryDock() {
       autoSave(true);
       if (records.docks >= 5) unlockAchievement("dock_5");
       unlockAchievement("dock_success");
-      showMsg("🔗 对接成功！已合并到 " + sat.name, 3000);
+      showMsg("对接成功！已合并到 " + sat.name, 3000);
       saveFlightRecord(rocket, "对接成功");
       backToBuild();
       return;
@@ -3563,7 +3563,7 @@ function drawMap() {
     ctx.arc(s.x, s.y, 12, 0, Math.PI*2);
     ctx.stroke();
     ctx.font = "bold 12px sans-serif";
-    ctx.fillText("📌 节点", s.x + 18, s.y - 18);
+    ctx.fillText("节点", s.x + 18, s.y - 18);
     ctx.font = "11px sans-serif";
     ctx.fillText("建议 Δv " + dv.toFixed(0) + " m/s", s.x + 18, s.y - 4);
   }
@@ -3668,7 +3668,7 @@ function drawGlobalMap() {
 
   ctx.fillStyle = "rgba(255,255,255,0.6)";
   ctx.font = "12px sans-serif";
-  ctx.fillText("🌍 全局地图（. 关闭，Z/X 缩放）", 14, 30);
+  ctx.fillText("全局地图（. 关闭，Z/X 缩放）", 14, 30);
 }
 
 function getVesselIconType(obj) {
@@ -3888,7 +3888,7 @@ function updateEmptyHUD() {
   set("hTime", "0.0 s");
   set("hWarp", "x" + timeWarp);
   set("hPause", paused ? "⏸ 已暂停" : "运行中");
-  set("hView", mapView ? "🗺 地图" : "轨道");
+  set("hView", mapView ? "地图" : "轨道");
   set("hAlt", "- km");
   set("hSpeed", "- m/s");
   set("hVSpeed", "- m/s");
@@ -3948,7 +3948,7 @@ function updateHUD(r) {
   $("hWarp").textContent = "x" + timeWarp;
   $("hPause").textContent = paused ? "⏸ 已暂停" : "运行中";
   $("hPause").style.color = paused ? "#ffd27e" : "#7dff9a";
-  $("hView").textContent = mapView ? "🗺 地图" : "飞行";
+  $("hView").textContent = mapView ? "地图" : "飞行";
   $("hAlt").textContent = alt.toFixed(1) + " km";
   $("hSpeed").textContent = (speed*1000).toFixed(0) + " m/s";
   $("hVSpeed").textContent = (vRad*1000).toFixed(0) + " m/s";
@@ -3984,31 +3984,31 @@ function updateHUD(r) {
   $("hAuto").style.color = autoPilot ? "#7dff9a" : "#8fa6c8";
 
   // 载荷/乘员
-  const payloadText = r.__isSatellite ? "🛰️ 在轨载荷" : (!r.payload || !r.payload.enabled ? "无" : (r.payload.deployed ? "🛰️ 已部署" : "📦 待部署"));
+  const payloadText = r.__isSatellite ? "在轨载荷" : (!r.payload || !r.payload.enabled ? "无" : (r.payload.deployed ? "已部署" : "待部署"));
   $("hPayload").textContent = payloadText;
-  $("hCrew").textContent = r.__isSatellite ? "无人" : (r.crewed ? "👨‍🚀 有" : "无");
+  $("hCrew").textContent = r.__isSatellite ? "无人" : (r.crewed ? "有" : "无");
 
   // 轨道状态
   if (r.crashed) {
     $("hOrbit").textContent = "已坠毁";
     $("hOrbit").className = "alert";
   } else if (r.onPad) {
-    $("hOrbit").textContent = "🛫 发射台";
+    $("hOrbit").textContent = "发射台";
     $("hOrbit").className = "";
   } else if (r.landedOnMinmus) {
-    $("hOrbit").textContent = "🟢 Minmus 着陆";
+    $("hOrbit").textContent = "Minmus 着陆";
     $("hOrbit").className = "good";
   } else if (r.landedOnMoon) {
-    $("hOrbit").textContent = "🌙 Muna 着陆";
+    $("hOrbit").textContent = "Muna 着陆";
     $("hOrbit").className = "good";
   } else if (r.landedOnDuna) {
-    $("hOrbit").textContent = "🔴 Duna 着陆";
+    $("hOrbit").textContent = "Duna 着陆";
     $("hOrbit").className = "good";
   } else if (r.landed) {
-    $("hOrbit").textContent = "🛬 已着陆";
+    $("hOrbit").textContent = "已着陆";
     $("hOrbit").className = "good";
   } else if (orb.periapsis != null && orb.periapsis > PLANET_R + ATM_HEIGHT && orb.e < 1) {
-    $("hOrbit").textContent = "🌍 稳定轨道";
+    $("hOrbit").textContent = "稳定轨道";
     $("hOrbit").className = "good";
   } else if (orb.periapsis != null && orb.periapsis > PLANET_R && orb.e >= 1) {
     $("hOrbit").textContent = "逃逸轨道";
@@ -4176,7 +4176,7 @@ function onKeyDown(e) {
   }
   if (e.code === "Period") {
     globalMap = !globalMap;
-    showMsg(globalMap ? "🌍 全局地图" : "关闭全局地图", 1000);
+    showMsg(globalMap ? "全局地图" : "关闭全局地图", 1000);
     return;
   }
   // 建造界面也可以选择并接管在轨载荷 / 停放的火箭
@@ -4195,7 +4195,7 @@ function onKeyDown(e) {
     const idx = target ? all.findIndex(e => e.data === target.data) : -1;
     switchVessel(idx);
     mapView = true;
-    showMsg("🗺 轨道地图：" + getVesselName(vesselIndex), 1000);
+    showMsg("轨道地图：" + getVesselName(vesselIndex), 1000);
     return;
   }
   if (state === "build") return;
@@ -4206,7 +4206,7 @@ function onKeyDown(e) {
   }
   if (e.code === "KeyM") {
     mapView = !mapView;
-    showMsg(mapView ? "🗺 轨道地图" : "🚀 飞行视角", 1000);
+    showMsg(mapView ? "轨道地图" : "飞行视角", 1000);
     return;
   }
   if (e.code === "KeyZ") {
@@ -4237,7 +4237,7 @@ function onKeyDown(e) {
   if (e.code === "KeyG") {
     showNode = !showNode;
     if (showNode) unlockAchievement("node_planner");
-    showMsg(showNode ? "📌 机动节点已显示" : "机动节点已隐藏", 800);
+    showMsg(showNode ? "机动节点已显示" : "机动节点已隐藏", 800);
     return;
   }
   if (e.code === "KeyH") {
@@ -4246,7 +4246,7 @@ function onKeyDown(e) {
       if (rocket) rocket.autoPilotUsed = true;
       unlockAchievement("autopilot_user");
     }
-    showMsg(autoPilot ? "🛰 自动驾驶开启" : "自动驾驶关闭", 1000);
+    showMsg(autoPilot ? "自动驾驶开启" : "自动驾驶关闭", 1000);
     return;
   }
   if (e.code === "BracketLeft" || e.code === "BracketRight") {
@@ -4452,14 +4452,14 @@ function loop(now) {
         saveRecords();
         autoSave(true);
         if (rocket.crewed) unlockAchievement("crewed_orbit");
-        showMsg("🎉 已进入稳定轨道！", 3000);
+        showMsg("已进入稳定轨道！", 3000);
       }
       if (orb.periapsis != null && orb.periapsis > PLANET_R && orb.e >= 1 && !rocket.escaped) {
         rocket.escaped = true;
         records.escapes++;
         saveRecords();
         autoSave(true);
-        showMsg("🌌 已逃逸星球引力！", 3000);
+        showMsg("已逃逸星球引力！", 3000);
       }
       // 定期更新轨迹
       if (Math.floor(now/500) !== Math.floor((now-dtReal*1000)/500)) {
@@ -4476,27 +4476,27 @@ function loop(now) {
         unlockAchievement("minmus_landing");
         saveFlightRecord(rocket, "Minmus 着陆");
         autoSave(true);
-        showMsg("🟢 已登陆 Minmus！按 Tab/R 返回", 4000);
+        showMsg("已登陆 Minmus！按 Tab/R 返回", 4000);
       } else if (rocket.landedOnMoon) {
         state = "landed";
         paused = true;
         unlockAchievement("muna_landing");
         saveFlightRecord(rocket, "Muna 着陆");
         autoSave(true);
-        showMsg("🌙 已登陆 Muna！按 Tab/R 返回", 4000);
+        showMsg("已登陆 Muna！按 Tab/R 返回", 4000);
       } else if (rocket.landedOnDuna) {
         state = "landed";
         paused = true;
         saveFlightRecord(rocket, "Duna 着陆");
         autoSave(true);
-        showMsg("🔴 已登陆 Duna！按 Tab/R 返回", 4000);
+        showMsg("已登陆 Duna！按 Tab/R 返回", 4000);
       } else if (rocket.landed) {
         state = "landed";
         paused = true;
         if (rocket.crewed) unlockAchievement("safe_return");
         saveFlightRecord(rocket, "安全着陆");
         autoSave(true);
-        showMsg("🛬 安全着陆！按 Tab/R 返回", 4000);
+        showMsg("安全着陆！按 Tab/R 返回", 4000);
       }
     }
   }
@@ -4569,7 +4569,7 @@ function startFlight() {
   hud.style.display = "block";
   help.style.display = "block";
   resetBtn.style.display = "block";
-  showMsg("🚀 火箭已放置在发射台！按 ↑ 加大油门起飞", 2500);
+  showMsg("火箭已放置在发射台！按 ↑ 加大油门起飞", 2500);
 }
 
 function backToBuild() {

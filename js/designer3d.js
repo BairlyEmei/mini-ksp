@@ -178,7 +178,7 @@
   const PRESETS = [
     {
       id: "satellite",
-      name: "🛰️ 卫星运载火箭",
+      name: "卫星运载火箭",
       desc: "两级火箭 + 卫星载荷，适合近地轨道部署卫星。",
       stack: ["engineLarge", "tank", "tank", "tank", "decoupler", "engineSmall", "tank", "tank", "pod", "payload", "fairing"],
       side: [
@@ -189,7 +189,7 @@
     },
     {
       id: "crew",
-      name: "👨‍🚀 载人飞船",
+      name: "载人飞船",
       desc: "载人指令舱 + 对接/太阳能/RCS，适合近地轨道载人任务与对接。",
       stack: ["engineLarge", "tank", "tank", "decoupler", "engineMedium", "tank", "tank", "tank", "crewPod"],
       side: [
@@ -201,7 +201,7 @@
     },
     {
       id: "lander",
-      name: "🦿 月球着陆器",
+      name: "月球着陆器",
       desc: "着陆架 + 科学仪器 + 太阳能/RCS，适合天体表面着陆与科研。",
       stack: ["engineLarge", "tank", "tank", "decoupler", "engineMedium", "tank", "tank", "pod"],
       side: [
@@ -214,7 +214,7 @@
     },
     {
       id: "probe",
-      name: "📡 深空探测器/中继星",
+      name: "深空探测器/中继星",
       desc: "化学推进深空探测器，双太阳能板/天线/科学，适合中继与深空科研。",
       stack: ["engineLarge", "tank", "tank", "decoupler", "engineMedium", "tank", "tank", "tank", "pod"],
       side: [
@@ -227,7 +227,7 @@
     },
     {
       id: "station",
-      name: "🏗️ 空间站模块运输",
+      name: "空间站模块运输",
       desc: "将空间站核心模块送入轨道，带对接/科学/太阳能/中继。",
       stack: ["engineLarge", "tank", "tank", "decoupler", "engineMedium", "tank", "tank", "tank", "pod"],
       side: [
@@ -241,7 +241,7 @@
     },
     {
       id: "heavy",
-      name: "🚀 重型运载火箭",
+      name: "重型运载火箭",
       desc: "两级重型火箭 + 2 枚固体助推器，适合大型载荷/深空任务。",
       stack: ["engineLarge", "tank", "tank", "decoupler", "engineSmall", "tank", "pod", "payload", "fairing"],
       side: [
@@ -464,7 +464,7 @@
     renderSkinSelect();
     const sb = $("asmSandbox");
     if (sb) sb.textContent = "🔒 退出沙盒";
-    showMsg("🚀 已载入预制火箭：" + p.name);
+    showMsg("已载入预制火箭：" + p.name);
   }
   function $(id) {
     return document.getElementById(id);
@@ -747,7 +747,7 @@
     const warnings = [];
     for (const e of state.stack) {
       if (e.partId === "tankL") {
-        warnings.push("ℹ️ 大型燃料箱会按标准燃料箱映射到 2D 配置（质量/燃料以 2D 标准箱为准）。");
+        warnings.push("ℹ大型燃料箱会按标准燃料箱映射到 2D 配置（质量/燃料以 2D 标准箱为准）。");
         break;
       }
     }
@@ -758,7 +758,7 @@
     for (const pid of Object.keys(sideCounts)) {
       if (pid !== "booster" && sideCounts[pid] > 1) {
         const def = getDef(pid);
-        warnings.push("ℹ️ 多个「" + (def ? def.name : pid) + "」在 2D 配置中仅保留开关状态，数量不精确。");
+        warnings.push("ℹ多个「" + (def ? def.name : pid) + "」在 2D 配置中仅保留开关状态，数量不精确。");
       }
     }
     return warnings;
@@ -814,7 +814,7 @@
     state.droppedGroups++;
     state.firing = false;
     rebuild();
-    showMsg("✂️ 级分离成功，剩余级已重新定位到测试台。");
+    showMsg("级分离成功，剩余级已重新定位到测试台。");
   }
 
   function exitTestMode() {
@@ -829,14 +829,14 @@
     state.sandbox = !state.sandbox;
     if (state.sandbox) {
       exitTestMode();
-      showMsg("🔓 沙盒测试已开启：全部模块可用，可自由测试 3D 内容。");
+      showMsg("沙盒测试已开启：全部模块可用，可自由测试 3D 内容。");
     } else {
       showMsg("沙盒测试已关闭，恢复科技树限制。");
     }
     renderPartList();
     rebuild();
     const btn = $("asmSandbox");
-    if (btn) btn.textContent = state.sandbox ? "🔒 退出沙盒" : "🔓 沙盒测试";
+    if (btn) btn.textContent = state.sandbox ? "🔒 退出沙盒" : "沙盒测试";
   }
 
   // ===== 发射弹道仿真 =====
@@ -1005,7 +1005,7 @@
     updateCamera();
     const launchBtn = $("asmLaunchSim");
     if (launchBtn) launchBtn.textContent = "⏹ 返回装配";
-    showMsg("🚀 发射仿真开始：自动重力转向 + 多级分离。");
+    showMsg("发射仿真开始：自动重力转向 + 多级分离。");
   }
 
   function enterAutoOrbitDemo() {
@@ -1020,7 +1020,7 @@
       const speed = speedSel ? Math.min(64, Math.max(2, parseInt(speedSel.value, 10) || 8)) : 8;
       flight.timeScale = speed;
       flight.autoDemo = true;
-      showMsg("🤖 自动入轨演示：时间加速 x" + speed + "，目标为稳定环绕轨道。");
+      showMsg("自动入轨演示：时间加速 x" + speed + "，目标为稳定环绕轨道。");
     }
   }
 
@@ -1039,7 +1039,7 @@
     orbit.target.set(0, 2.2, 0);
     updateCamera();
     const launchBtn = $("asmLaunchSim");
-    if (launchBtn) launchBtn.textContent = "🚀 发射仿真";
+    if (launchBtn) launchBtn.textContent = "发射仿真";
     rebuild();
   }
 
@@ -1120,7 +1120,7 @@
           // 分离时抛弃当前级干质量
           if (st) flight.mass = Math.max(0.1, flight.mass - st.dry);
           flight.activeStage++;
-          showMsg("✂️ 第 " + (flight.activeStage + 1) + " 级点火，级间分离。");
+          showMsg("第 " + (flight.activeStage + 1) + " 级点火，级间分离。");
         } else {
           // 自动入轨演示：入轨后即使燃料耗尽也保持 coasting，直到手动退出
           if (flight.autoDemo && flight.orbitAchieved) {
@@ -1147,7 +1147,7 @@
           const apAlt = orbitNow && orbitNow.e < 1 && orbitNow.a !== Infinity ? orbitNow.a * (1 + orbitNow.e) - PLANET_R : -1;
           if (apAlt >= 80 && flight.vel.y < 0.15) {
             flight.autoMode = "circularize";
-            showMsg("🛰️ 已到达目标远点，开始入轨圆化。");
+            showMsg("已到达目标远点，开始入轨圆化。");
           }
         } else if (flight.autoMode === "circularize") {
           if (orbitNow && orbitNow.e < 1 && orbitNow.periapsis !== null && orbitNow.periapsis > PLANET_R + 70) {
@@ -1232,11 +1232,11 @@
 
     if (flight.autoDemo && flight.orbitAchieved && !flight.notified) {
       flight.notified = true;
-      showMsg("🤖 已入轨，自动演示继续运行，可手动退出。");
+      showMsg("已入轨，自动演示继续运行，可手动退出。");
     }
     if (flight.ended && flight.autoDemo && !flight.notified) {
       flight.notified = true;
-      showMsg("🤖 自动入轨演示结束：" + flight.endReason);
+      showMsg("自动入轨演示结束：" + flight.endReason);
     }
 
     updateFlightVisuals();
@@ -1325,7 +1325,7 @@
     html += "<option value='side' " + (state.attachMode === "side" ? "selected" : "") + ">侧向捆绑</option>";
     html += "</select></div>";
     if (state.sandbox) {
-      html += "<div class='asm-tech-status sandbox-on'>🔓 沙盒模式：全部模块可用，不受科技/2D 限制</div>";
+      html += "<div class='asm-tech-status sandbox-on'>沙盒模式：全部模块可用，不受科技/2D 限制</div>";
     } else if (typeof TECH_TREE !== "undefined" && typeof hasTech === "function") {
       const unlockedNames = TECH_TREE.filter(t => hasTech(t.id)).map(t => t.name);
       html += "<div class='asm-tech-status'>🔬 已解锁：" + (unlockedNames.length ? unlockedNames.join("、") : "无") + "</div>";
@@ -1437,17 +1437,17 @@
       let html = "";
       html += "<div class='asm-stat-row'><span>⏱ 飞行时间</span><b>" + flight.time.toFixed(1) + " s</b></div>";
       html += "<div class='asm-stat-row'><span>⏩ 时间加速</span><b>x" + (flight.timeScale || 1) + "</b></div>";
-      html += "<div class='asm-stat-row'><span>📏 高度</span><b>" + altKm + " km</b></div>";
-      html += "<div class='asm-stat-row'><span>🚀 速度</span><b>" + speedMs + " m/s</b></div>";
-      html += "<div class='asm-stat-row'><span>📐 火箭姿态</span><b>" + attitudeDeg.toFixed(1) + "°</b></div>";
-      html += "<div class='asm-stat-row'><span>🧭 速度方向</span><b>" + velAngleDeg.toFixed(1) + "°</b></div>";
-      html += "<div class='asm-stat-row'><span>⚖️ 质量</span><b>" + flight.mass.toFixed(2) + " t</b></div>";
-      html += "<div class='asm-stat-row'><span>🔢 当前级</span><b>" + (flight.activeStage + 1) + " / " + flight.stages.length + "</b></div>";
-      html += "<div class='asm-stat-row'><span>🛢️ 当前级燃料</span><b>" + (st.fuel || 0).toFixed(1) + " t</b></div>";
-      html += "<div class='asm-stat-row'><span>🔥 当前推力</span><b>" + Math.round(st.thrust || 0) + " kN</b></div>";
+      html += "<div class='asm-stat-row'><span>高度</span><b>" + altKm + " km</b></div>";
+      html += "<div class='asm-stat-row'><span>速度</span><b>" + speedMs + " m/s</b></div>";
+      html += "<div class='asm-stat-row'><span>火箭姿态</span><b>" + attitudeDeg.toFixed(1) + "°</b></div>";
+      html += "<div class='asm-stat-row'><span>速度方向</span><b>" + velAngleDeg.toFixed(1) + "°</b></div>";
+      html += "<div class='asm-stat-row'><span>质量</span><b>" + flight.mass.toFixed(2) + " t</b></div>";
+      html += "<div class='asm-stat-row'><span>当前级</span><b>" + (flight.activeStage + 1) + " / " + flight.stages.length + "</b></div>";
+      html += "<div class='asm-stat-row'><span>当前级燃料</span><b>" + (st.fuel || 0).toFixed(1) + " t</b></div>";
+      html += "<div class='asm-stat-row'><span>当前推力</span><b>" + Math.round(st.thrust || 0) + " kN</b></div>";
       if (orbit) {
-        html += "<div class='asm-stat-row'><span>📐 偏心率</span><b>" + (orbit.e === Infinity ? "∞" : orbit.e.toFixed(3)) + "</b></div>";
-        html += "<div class='asm-stat-row'><span>📍 近地点</span><b>" + (orbit.periapsis !== null && orbit.periapsis !== undefined ? (orbit.periapsis - PLANET_R).toFixed(1) + " km" : "-") + "</b></div>";
+        html += "<div class='asm-stat-row'><span>偏心率</span><b>" + (orbit.e === Infinity ? "∞" : orbit.e.toFixed(3)) + "</b></div>";
+        html += "<div class='asm-stat-row'><span>近地点</span><b>" + (orbit.periapsis !== null && orbit.periapsis !== undefined ? (orbit.periapsis - PLANET_R).toFixed(1) + " km" : "-") + "</b></div>";
       }
       if (flight.orbitAchieved) {
         html += "<div style='margin-top:6px; color:#7dff9a; font-size:12px'>✅ 已入轨，自动演示继续运行</div>";
@@ -1470,7 +1470,7 @@
     html += "<div class='asm-stat-row'><span>部件数</span><b>" + s.partCount + "</b></div>";
     if (state.testMode) {
       html += "<div style='margin-top:8px; padding-top:6px; border-top:1px dashed rgba(255,180,80,0.25)'>";
-      html += "<div style='color:#ffd27e; font-size:12px; margin-bottom:4px'>🧪 点火测试数据" + (state.firing ? " · 点火中" : "") + (state.droppedGroups > 0 ? " · 已分离 " + state.droppedGroups + " 级" : "") + "</div>";
+      html += "<div style='color:#ffd27e; font-size:12px; margin-bottom:4px'>点火测试数据" + (state.firing ? " · 点火中" : "") + (state.droppedGroups > 0 ? " · 已分离 " + state.droppedGroups + " 级" : "") + "</div>";
       html += "<div class='asm-stat-row'><span>速度</span><b>0 m/s（静态试车）</b></div>";
       html += "<div class='asm-stat-row'><span>轨迹</span><b>未起飞</b></div>";
       html += "<div class='asm-stat-row'><span>火箭姿态</span><b>垂直 90°</b></div>";
@@ -2273,9 +2273,9 @@
     renderSkinSelect();
     renderPresetList();
     const sandboxBtn = $("asmSandbox");
-    if (sandboxBtn) sandboxBtn.textContent = state.sandbox ? "🔒 退出沙盒" : "🔓 沙盒测试";
+    if (sandboxBtn) sandboxBtn.textContent = state.sandbox ? "🔒 退出沙盒" : "沙盒测试";
     const launchSimBtn = $("asmLaunchSim");
-    if (launchSimBtn) launchSimBtn.textContent = state.flightMode ? "⏹ 返回装配" : "🚀 发射仿真";
+    if (launchSimBtn) launchSimBtn.textContent = state.flightMode ? "⏹ 返回装配" : "发射仿真";
     startLoop();
   }
 
