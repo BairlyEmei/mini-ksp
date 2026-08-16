@@ -177,6 +177,56 @@
       `
     },
     {
+      id: "orbits",
+      title: "轨道类型图解",
+      icon: "🛰️",
+      html: `
+        <h2>🛰️ 三种轨道图解</h2>
+        <p>理解三种基本轨道是玩好本游戏的关键：<b>环绕轨道</b>、<b>逃逸（转移）轨道</b>、<b>降落轨道</b>。</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px">
+          <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
+            <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🛰️ 环绕轨道</div>
+            <svg viewBox="0 0 220 140" style="width:100%;background:#0a1428;border-radius:8px">
+              <circle cx="110" cy="70" r="28" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
+              <ellipse cx="110" cy="70" rx="80" ry="45" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="6 4"/>
+              <circle cx="110" cy="25" r="3" fill="#ffd27e"/><text x="116" y="28" fill="#ffd27e" font-size="10">Ap 远点</text>
+              <circle cx="110" cy="115" r="3" fill="#7dff9a"/><text x="116" y="118" fill="#7dff9a" font-size="10">Pe 近点</text>
+              <path d="M 150 45 L 165 35" stroke="#fff" stroke-width="2"/>
+              <polygon points="165,32 172,35 165,39" fill="#fff"/>
+            </svg>
+            <div style="color:#c6d6f0;font-size:13px;margin-top:6px">火箭围绕行星做椭圆/近圆运动，近地点 Pe 高于大气层（70 km）。</div>
+            <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：离开大气层后水平加速，直到 Pe &gt; 70 km 即可入轨。</div>
+          </div>
+          <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
+            <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🌌 逃逸（转移）轨道</div>
+            <svg viewBox="0 0 220 140" style="width:100%;background:#0a1428;border-radius:8px">
+              <circle cx="60" cy="100" r="30" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
+              <path d="M 60 70 Q 90 20 180 10" fill="none" stroke="#ffb347" stroke-width="2"/>
+              <polygon points="178,8 190,7 184,17" fill="#ffb347"/>
+              <circle cx="60" cy="70" r="3" fill="#ffd27e"/><text x="66" y="73" fill="#ffd27e" font-size="10">加速点</text>
+              <text x="140" y="25" fill="#ffb347" font-size="10">逃逸/转移方向</text>
+            </svg>
+            <div style="color:#c6d6f0;font-size:13px;margin-top:6px">速度超过逃逸速度，或沿转移轨道飞向 Muna / Minmus / Duna。</div>
+            <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：在近地点沿速度方向加速，直到轨道变为双曲线/转移轨道。</div>
+          </div>
+          <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
+            <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🦿 降落轨道</div>
+            <svg viewBox="0 0 220 140" style="width:100%;background:#0a1428;border-radius:8px">
+              <circle cx="110" cy="150" r="70" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
+              <ellipse cx="110" cy="70" rx="90" ry="35" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="6 4"/>
+              <path d="M 180 60 Q 140 80 110 78" fill="none" stroke="#ff6b6b" stroke-width="2"/>
+              <polygon points="112,74 108,82 116,81" fill="#ff6b6b"/>
+              <circle cx="180" cy="60" r="3" fill="#fff"/>
+              <text x="150" y="45" fill="#ff6b6b" font-size="10">反向减速</text>
+            </svg>
+            <div style="color:#c6d6f0;font-size:13px;margin-top:6px">从轨道上反向减速，使近地点降低并最终接触地表。</div>
+            <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：在远地点反向点火降低近地点，接近表面前垂直减速着陆。</div>
+          </div>
+        </div>
+        <div class="note">提示：三种轨道之间可以互相转换。环绕轨道加速 → 逃逸/转移轨道；转移轨道反向减速 → 环绕目标天体；环绕轨道持续减速 → 降落轨道。</div>
+      `
+    },
+    {
       id: "mechanics",
       title: "游戏机制",
       icon: "⚙️",
