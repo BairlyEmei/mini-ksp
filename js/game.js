@@ -708,7 +708,8 @@ function enterOrbitView() {
   if (!rocket) {
     const selectable = getSelectableVesselEntries();
     if (selectable.length > 0) {
-      switchVessel(getAllVesselEntries().indexOf(selectable[0]));
+      const all = getAllVesselEntries();
+      switchVessel(all.findIndex(e => e.data === selectable[0].data));
     }
   }
 }
@@ -791,7 +792,8 @@ function switchToOrbitView() {
   if (!rocket) {
     const selectable = getSelectableVesselEntries();
     if (selectable.length > 0) {
-      switchVessel(getAllVesselEntries().indexOf(selectable[0]));
+      const all = getAllVesselEntries();
+      switchVessel(all.findIndex(e => e.data === selectable[0].data));
     }
   }
   return true;
@@ -923,7 +925,7 @@ function renderVesselList() {
   const el = $("vesselListContent");
   if (!el) return;
   const all = getAllVesselEntries();
-  const selectable = getSelectableVesselEntries();
+  const selectable = all.filter(e => !isVesselIgnored(e));
   if (all.length === 0) {
     el.innerHTML = "<div style='color:#8fa6c8'>当前没有在轨飞行器</div>";
     return;
@@ -977,7 +979,9 @@ function switchToVesselByNumber(n) {
     return;
   }
   const all = getAllVesselEntries();
-  switchVessel(all.indexOf(selectable[n - 1]));
+  const target = selectable[n - 1];
+  const idx = target ? all.findIndex(e => e.data === target.data) : -1;
+  switchVessel(idx);
 }
 
 // ===== 数据统计中心 =====
@@ -1861,7 +1865,9 @@ function cycleVessel(dir) {
   let cur = selectable.findIndex(e => rocket && e.data.uid === rocket.uid);
   if (cur < 0) cur = 0;
   const next = (cur + dir + selectable.length) % selectable.length;
-  switchVessel(all.indexOf(selectable[next]));
+  const target = selectable[next];
+  const idx = target ? all.findIndex(e => e.data === target.data) : -1;
+  switchVessel(idx);
 }
 
 function saveActiveVessel() {
@@ -4095,7 +4101,9 @@ function onKeyDown(e) {
       return;
     }
     const all = getAllVesselEntries();
-    switchVessel(all.indexOf(selectable[0]));
+    const target = selectable[0];
+    const idx = target ? all.findIndex(e => e.data === target.data) : -1;
+    switchVessel(idx);
     mapView = true;
     showMsg("🗺 轨道地图：" + getVesselName(vesselIndex), 1000);
     return;
