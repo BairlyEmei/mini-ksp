@@ -842,11 +842,12 @@ function renderSaveSlots() {
   const entryScreen = $("entryScreen");
   const isStartSelect = entryScreen && entryScreen.style.display !== "none";
   let html = "";
-  // 顶部操作区：新建游戏 / 当前存档状态
-  html += "<div style='display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap'>";
+  // 顶部操作区：新建游戏 / 关闭页面（各占一半宽度）
+  html += "<div style='display:flex; gap:8px; margin-bottom:8px'>";
   html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#1d3f5e;' onclick='newGame()'>🆕 新建游戏</button>";
-  html += "<div style='flex:1; color:#8fa6c8; font-size:12px; text-align:right'>当前存档：" + (currentSlot === "auto" ? "自动存档" : (currentSlot ? "存档位 " + currentSlot : "未绑定 / 新建")) + "</div>";
+  html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#7f3f3f;' onclick='closePanel(\"savePanel\")'>✕ 关闭页面</button>";
   html += "</div>";
+  html += "<div style='color:#8fa6c8; font-size:12px; text-align:center; margin-bottom:10px'>当前存档：" + (currentSlot === "auto" ? "自动存档" : (currentSlot ? "存档位 " + currentSlot : "未绑定 / 新建")) + "</div>";
 
   // 自动存档
   const autoData = loadJSON(AUTO_SAVE_KEY, null);
