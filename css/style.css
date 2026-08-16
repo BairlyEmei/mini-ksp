@@ -314,7 +314,7 @@ select, input[type=range] {
 }
 .entry-actions {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   justify-content: center;
   align-items: center;
   flex-wrap: nowrap;
@@ -323,7 +323,7 @@ select, input[type=range] {
 .entry-actions .launchBtn {
   flex: 0 0 auto;
   white-space: nowrap;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
   box-shadow: 0 0 24px rgba(0, 229, 255, 0.25);
 }
 .entry-actions .launchBtn:hover {
