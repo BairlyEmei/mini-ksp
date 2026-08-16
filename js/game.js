@@ -1785,9 +1785,11 @@ function switchVessel(index) {
   }
   rocket = null;
   // 重新获取列表（普通火箭可能已进入 records.rockets）
+  // 注意：不能再按原 index 查找，因为插入停放火箭后索引会偏移；改为按对象引用定位目标
   const entries2 = getAllVesselEntries();
-  const target2 = entries2[index];
+  const target2 = entries2.find(e => e.data === target.data);
   if (!target2) return;
+  let newIndex = entries2.indexOf(target2);
   if (target2.kind === "rocket") {
     const rockets = getRockets();
     rocket = rockets[target2.index];
@@ -1798,7 +1800,14 @@ function switchVessel(index) {
   } else if (target2.kind === "activeRocket") {
     rocket = target2.data;
   }
-  vesselIndex = index;
+  // 切换后重新计算当前对象在最新列表中的索引（移除停放火箭后索引会变化）
+  const finalEntries = getAllVesselEntries();
+  if (rocket && rocket.__isSatellite) {
+    vesselIndex = finalEntries.findIndex(e => e.kind === "activeSatellite" && e.satIndex === rocket.__satIndex);
+  } else {
+    vesselIndex = 0;
+  }
+  if (vesselIndex < 0) vesselIndex = 0;
   state = "flight";
   sasMode = 0;
   timeWarp = 1;
@@ -1815,7 +1824,7 @@ function switchVessel(index) {
   help.style.display = "block";
   resetBtn.style.display = "block";
   if (rocket) trajectoryPoints = computeTrajectory(rocket);
-  showMsg("已切换控制：" + getVesselName(index), 1200);
+  showMsg("已切换控制：" + getVesselName(vesselIndex), 1200);
 }
 
 // ===== 轨道根数 =====
@@ -3962,11 +3971,7 @@ function onKeyUp(e) {
 
 // ===== 控制 =====
 function handleInput(r, dt) {
-  // 在轨载荷需要通信链路才能远程操控
-  if (r.__isSatellite && !hasCommLink(r)) {
-    r.throttle = 0;
-    return;
-  }
+  // 说明：通信链路仅作 HUD 提示，不再阻塞手动控制，确保载荷始终可被接管
   // 油门（精细模式更慢）
   const throttleRate = fineMode ? 0.15 : 0.5;
   const rotSpeed = fineMode ? 0.35 : 1.2;
