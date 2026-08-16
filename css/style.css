@@ -321,6 +321,11 @@ select, input[type=range] {
   margin-top: 10px;
 }
 .entry-actions .launchBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
   flex: 0 0 auto;
   white-space: nowrap;
   letter-spacing: 1px;
