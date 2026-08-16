@@ -321,6 +321,8 @@
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(2, 1);
       tex.anisotropy = 4;
+      // 颜色贴图需要 sRGB 编码，否则会显示得过暗/接近黑色
+      tex.encoding = THREE.sRGBEncoding;
       skinTextures[skinId] = tex;
     }
     return skinTextures[skinId];

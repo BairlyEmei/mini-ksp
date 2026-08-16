@@ -133,6 +133,7 @@ platforms: [linux, macos, windows]
 - 新增涂装时：
   - 在 `SKIN_DEFS` 注册，纹理放 `assets/textures/`。
   - 纹理建议转成 512×512 灰度后按主题着色，避免偏色。
+  - 加载纹理后必须设置 `tex.encoding = THREE.sRGBEncoding`，否则颜色贴图会渲染成黑色/过暗。
 
 ## 工作流程示例：新增一个 3D 模块
 1. 阅读 `PART_DEFS` 和 `createPartMesh()`。
