@@ -139,21 +139,22 @@
           <tr><td>T</td><td>切换 SAS</td></tr>
           <tr><td>E / Q</td><td>增加 / 减小时间加速</td></tr>
           <tr><td>P</td><td>暂停 / 继续</td></tr>
-          <tr><td>M</td><td>轨道地图 / 飞行视角</td></tr>
+          <tr><td>M</td><td>轨道地图 / 飞行视角（建造界面也可打开在轨轨道图）</td></tr>
           <tr><td>Z / X</td><td>缩小 / 放大</td></tr>
           <tr><td>F</td><td>RCS 开关</td></tr>
           <tr><td>V</td><td>精细操控模式</td></tr>
           <tr><td>I / K / J / L</td><td>RCS 平移</td></tr>
-          <tr><td>B</td><td>部署卫星载荷 / 释放模块</td></tr>
+          <tr><td>B</td><td>部署卫星载荷 / 释放模块 / 在轨载荷任务</td></tr>
           <tr><td>H</td><td>自动驾驶 / 手动</td></tr>
           <tr><td>G</td><td>机动节点规划</td></tr>
           <tr><td>Y</td><td>切换目标天体</td></tr>
-          <tr><td>[ / ]</td><td>切换飞行器 / 在轨卫星</td></tr>
+          <tr><td>[ / ]</td><td>切换并真正控制飞行器 / 在轨载荷</td></tr>
           <tr><td>.</td><td>全局地图</td></tr>
           <tr><td>C</td><td>成就 / 记录</td></tr>
           <tr><td>U</td><td>科技树</td></tr>
           <tr><td>O</td><td>显示设置</td></tr>
-          <tr><td>R</td><td>返回建造界面</td></tr>
+          <tr><td>Esc</td><td>关闭当前面板 / 手册</td></tr>
+          <tr><td>R</td><td>返回建造界面（保留停放的火箭/载荷，可用 [ / ] 或 M 重新接管）</td></tr>
           <tr><td>F1</td><td>打开 / 关闭说明手册（任何界面可用）</td></tr>
         </table>
         <h3>3D 工作台操作</h3>
@@ -351,10 +352,13 @@
           <li>地图视图显示 SOI 引力影响球。</li>
           <li>不同天体有不同半径、引力、大气与任务难度。</li>
         </ul>
-        <h3>在轨资产</h3>
+        <h3>在轨资产与多飞行器控制</h3>
         <ul>
           <li>可部署卫星、建立空间站、中继网络。</li>
-          <li>科学模块在轨自动产出 Science。</li>
+          <li>在轨载荷自带小型推进器与 RCS 燃料，可用 <b>[ / ]</b> 切换控制权，进行变轨、对接、着陆等操作。</li>
+          <li>返回建造界面后，停放的火箭和在轨载荷仍可通过 <b>[ / ]</b> 或 <b>M</b> 重新接管。</li>
+          <li>载荷需要通信链路才能远程操控：自带天线可直连，中继星可扩大覆盖，低轨可被跟踪站覆盖。</li>
+          <li>科学模块在轨自动产出 Science；控制科学载荷时按 <b>B</b> 可手动执行科学实验并获得额外 Science。</li>
           <li>对接端口 + RCS 可实现交会对接与模块合并。</li>
         </ul>
       `
@@ -456,21 +460,21 @@
           <tr><td>T</td><td>SAS 开关</td></tr>
           <tr><td>E / Q</td><td>时间加速增加/减小</td></tr>
           <tr><td>P</td><td>暂停</td></tr>
-          <tr><td>M</td><td>地图/飞行视角</td></tr>
+          <tr><td>M</td><td>地图/飞行视角（建造界面可打开在轨轨道图）</td></tr>
           <tr><td>Z / X</td><td>缩放</td></tr>
           <tr><td>F</td><td>RCS</td></tr>
           <tr><td>V</td><td>精细操控</td></tr>
           <tr><td>I / K / J / L</td><td>RCS 平移</td></tr>
-          <tr><td>B</td><td>部署载荷</td></tr>
+          <tr><td>B</td><td>部署载荷 / 释放模块 / 载荷任务</td></tr>
           <tr><td>H</td><td>自动驾驶</td></tr>
           <tr><td>G</td><td>机动节点</td></tr>
           <tr><td>Y</td><td>切换目标</td></tr>
-          <tr><td>[ / ]</td><td>切换飞行器</td></tr>
+          <tr><td>[ / ]</td><td>切换并控制飞行器/在轨载荷</td></tr>
           <tr><td>.</td><td>全局地图</td></tr>
           <tr><td>C</td><td>成就</td></tr>
           <tr><td>U</td><td>科技树</td></tr>
           <tr><td>O</td><td>设置</td></tr>
-          <tr><td>R</td><td>返回建造</td></tr>
+          <tr><td>R</td><td>返回建造（保留停放飞行器）</td></tr>
           <tr><td>F1</td><td>说明手册</td></tr>
           <tr><td>Esc</td><td>关闭当前面板/手册</td></tr>
         </table>
