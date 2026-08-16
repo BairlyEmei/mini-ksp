@@ -561,6 +561,7 @@ function applyDesignData(d) {
 }
 
 function saveGameToSlot(slot) {
+  saveActiveSatellite();
   const data = {
     version: 1,
     time: new Date().toISOString(),
@@ -570,6 +571,7 @@ function saveGameToSlot(slot) {
     mission: (typeof window.getMissionState === "function") ? window.getMissionState() : null,
     design: getCurrentDesignData(),
     tech: unlockedTech,
+    activeRocket: (rocket && !rocket.__isSatellite) ? rocket : null,
   };
   saveJSON(SAVE_SLOT_PREFIX + slot, data);
   currentSlot = slot;
@@ -587,6 +589,7 @@ function loadGameFromSlot(slot) {
     { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], rockets:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
     data.records || {}
   );
+  rocket = data.activeRocket || null;
   achievements = data.achievements || {};
   settings = Object.assign(
     { showTrajectory: true, showAttitude: true, showVelocity: true, showStars: true },
@@ -611,6 +614,7 @@ function loadGameFromSlot(slot) {
 }
 
 function autoSave(silent) {
+  saveActiveSatellite();
   const data = {
     version: 1,
     time: new Date().toISOString(),
@@ -620,6 +624,7 @@ function autoSave(silent) {
     mission: (typeof window.getMissionState === "function") ? window.getMissionState() : null,
     design: getCurrentDesignData(),
     tech: unlockedTech,
+    activeRocket: (rocket && !rocket.__isSatellite) ? rocket : null,
     auto: true,
   };
   saveJSON(AUTO_SAVE_KEY, data);
@@ -646,6 +651,7 @@ function loadAutoSave() {
     { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], rockets:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
     data.records || {}
   );
+  rocket = data.activeRocket || null;
   achievements = data.achievements || {};
   settings = Object.assign(
     { showTrajectory: true, showAttitude: true, showVelocity: true, showStars: true, pageZoom: 1, animations: true, theme: "cyber" },
@@ -4160,7 +4166,7 @@ function startFlight() {
   hud.style.display = "block";
   help.style.display = "block";
   resetBtn.style.display = "block";
-  showMsg("🚀 火箭已放置在发射台！按 ↑ 加大油门起飞，Tab 可返回建造", 2500);
+  showMsg("🚀 火箭已放置在发射台！按 ↑ 加大油门起飞", 2500);
 }
 
 function backToBuild() {
