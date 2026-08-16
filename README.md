@@ -92,6 +92,7 @@ python3 -m http.server 8000
 ```
 ksp-like-game/
 ├── index.html          # 入口页面
+├── SKILL.md            # 项目开发 Skill（其他会话按此规范开发）
 ├── css/
 │   └── style.css       # 样式
 ├── js/
