@@ -297,6 +297,9 @@
   }
   function isPartUnlocked(partId) {
     if (state.sandbox) return true;
+    return isPartUnlockedFor2D(partId);
+  }
+  function isPartUnlockedFor2D(partId) {
     const tech = partTech(partId);
     if (!tech) return true;
     return typeof hasTech === "function" && hasTech(tech);
@@ -578,14 +581,14 @@
     const problems = [];
     const seen = new Set();
     for (const e of state.stack) {
-      if (!isPartUnlocked(e.partId) && !seen.has(e.partId)) {
+      if (!isPartUnlockedFor2D(e.partId) && !seen.has(e.partId)) {
         const def = getDef(e.partId);
         problems.push("🔒 " + (def ? def.name : e.partId) + " 未解锁（需要科技：" + techName(partTech(e.partId)) + "）");
         seen.add(e.partId);
       }
     }
     for (const s of state.side) {
-      if (!isPartUnlocked(s.partId) && !seen.has(s.partId)) {
+      if (!isPartUnlockedFor2D(s.partId) && !seen.has(s.partId)) {
         const def = getDef(s.partId);
         problems.push("🔒 " + (def ? def.name : s.partId) + " 未解锁（需要科技：" + techName(partTech(s.partId)) + "）");
         seen.add(s.partId);
