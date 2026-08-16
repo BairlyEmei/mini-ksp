@@ -155,17 +155,17 @@
   const SIDE_GROUP = ["booster", "legs", "solar", "docking", "science", "antenna", "rcsTank"];
 
   // ===== 涂装 / 皮肤 =====
+  // 使用程序化 Canvas 纹理，避免本地图片在部分环境下加载失败导致黑色涂装
   const SKIN_DEFS = {
-    default: { name: "原厂涂装", file: null, tint: 0xffffff },
-    white:   { name: "航天白", file: "assets/textures/hull_white.png", tint: 0xffffff },
-    dark:    { name: "暗夜迷彩", file: "assets/textures/hull_dark.png", tint: 0xffffff },
-    gray:    { name: "工程灰", file: "assets/textures/hull_gray.png", tint: 0xffffff },
-    metal:   { name: "金属拉丝", file: "assets/textures/hull_metal.png", tint: 0xffffff }
+    default: { name: "原厂涂装", base: null, panel: null, accent: null, tint: 0xffffff },
+    white:   { name: "航天白", base: "#e8edf2", panel: "#9aa7b5", accent: "#4d9fff", tint: 0xffffff },
+    dark:    { name: "暗夜迷彩", base: "#1a2230", panel: "#3a4a60", accent: "#00e5ff", tint: 0xffffff },
+    gray:    { name: "工程灰", base: "#8a9099", panel: "#5a6068", accent: "#333344", tint: 0xffffff },
+    metal:   { name: "金属拉丝", base: "#c9b89a", panel: "#8a7a5e", accent: "#aa8c5a", tint: 0xffffff }
   };
   const SKIN_IDS = Object.keys(SKIN_DEFS);
   let currentSkin = "default";
   const skinTextures = {};
-  let textureLoader = null;
 
   // ===== 预制火箭参考 =====
   const PRESETS = [
@@ -314,19 +314,92 @@
     }
     return techId;
   }
+  function createProceduralSkinTexture(skinId) {
+    const def = SKIN_DEFS[skinId];
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+
+    // 底色
+    ctx.fillStyle = def.base;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // 上下明暗渐变，增加立体感
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, "rgba(255,255,255,0.10)");
+    grad.addColorStop(0.5, "rgba(0,0,0,0.04)");
+    grad.addColorStop(1, "rgba(0,0,0,0.14)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // 蒙皮拼接面板线
+    ctx.strokeStyle = def.panel;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 2;
+    for (let x = 0; x <= 512; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 512);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= 512; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(512, y);
+      ctx.stroke();
+    }
+
+    // 铆钉
+    ctx.fillStyle = def.panel;
+    ctx.globalAlpha = 0.5;
+    for (let x = 32; x <= 512; x += 64) {
+      for (let y = 32; y <= 512; y += 64) {
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 装饰条带
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = def.accent;
+    ctx.lineWidth = 8;
+    for (let x = 32; x < 512; x += 128) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 512);
+      ctx.stroke();
+    }
+
+    // 金属拉丝细节
+    if (skinId === "metal") {
+      ctx.globalAlpha = 0.08;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1;
+      for (let y = 0; y < 512; y += 4) {
+        ctx.beginPath();
+        ctx.moveTo(0, y + Math.random() * 2);
+        ctx.lineTo(512, y + Math.random() * 2);
+        ctx.stroke();
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 1);
+    tex.anisotropy = 4;
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
   function getSkinTexture(skinId) {
     const def = SKIN_DEFS[skinId];
-    if (!def || !def.file) return null;
-    if (!textureLoader) textureLoader = new THREE.TextureLoader();
+    if (!def || !def.base) return null;
     if (!skinTextures[skinId]) {
-      const tex = textureLoader.load(def.file);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(2, 1);
-      tex.anisotropy = 4;
-      // 颜色贴图需要 sRGB 编码，否则会显示得过暗/接近黑色
-      tex.encoding = THREE.sRGBEncoding;
-      skinTextures[skinId] = tex;
+      skinTextures[skinId] = createProceduralSkinTexture(skinId);
     }
     return skinTextures[skinId];
   }
@@ -903,9 +976,11 @@
     if (state.flightMode) return;
     enterFlightSim();
     if (flight) {
-      flight.timeScale = 400;
+      const speedSel = $("asmAutoSpeed");
+      const speed = speedSel ? Math.min(40, Math.max(5, parseInt(speedSel.value, 10) || 20)) : 20;
+      flight.timeScale = speed;
       flight.autoDemo = true;
-      showMsg("🤖 自动入轨演示：时间加速 x400，目标为稳定环绕轨道。");
+      showMsg("🤖 自动入轨演示：时间加速 x" + speed + "，目标为稳定环绕轨道。");
     }
   }
 
@@ -1627,7 +1702,7 @@
     const skipSkin = e.skin === false;
     delete e.skin;
     const skin = SKIN_DEFS[currentSkin];
-    if (skin && skin.file && !skipSkin) {
+    if (skin && skin.base && !skipSkin) {
       const map = getSkinTexture(currentSkin);
       if (map) {
         opts.map = map;
