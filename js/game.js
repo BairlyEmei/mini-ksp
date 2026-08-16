@@ -720,13 +720,19 @@ function isNearLaunchPad(obj) {
   return Math.hypot(obj.x - 0, obj.y - PLANET_R) < 15;
 }
 
+function isOnLaunchPad(obj) {
+  if (!obj) return false;
+  return Math.abs(obj.x) < 1 && Math.abs(obj.y - PLANET_R) < 1 && Math.hypot(obj.vx || 0, obj.vy || 0) < 0.01;
+}
+
 function canSwitchToBuild() {
-  if (rocket && isNearLaunchPad(rocket)) return false;
+  const blocked = (obj) => isNearLaunchPad(obj) && !isOnLaunchPad(obj);
+  if (rocket && blocked(rocket)) return false;
   for (const r of getRockets()) {
-    if (isNearLaunchPad(r)) return false;
+    if (blocked(r)) return false;
   }
   for (const s of getSatellites()) {
-    if (isNearLaunchPad(s)) return false;
+    if (blocked(s)) return false;
   }
   return true;
 }
@@ -1522,6 +1528,7 @@ function createRocket(cfg) {
     vy: 0,
     angle: Math.PI/2,
     throttle: 0,
+    onPad: true,
     time: 0,
     crashed: false,
     landed: false,
@@ -2101,6 +2108,7 @@ function updatePhysics(r, dt) {
   r.x += r.vx * dt;
   r.y += r.vy * dt;
   r.time += dt;
+  if (Math.hypot(r.x, r.y) > PLANET_R + 0.01) r.onPad = false;
 
   // 落地（低速软着陆 / 高速坠毁）
   const rr2 = Math.hypot(r.x, r.y);
@@ -2108,7 +2116,10 @@ function updatePhysics(r, dt) {
     const spd = Math.hypot(r.vx, r.vy);
     r.x = r.x / rr2 * PLANET_R;
     r.y = r.y / rr2 * PLANET_R;
-    if (spd < 0.02) {
+    if (r.onPad) {
+      // 发射台状态：不判为着陆/坠毁，允许油门累积后离地
+      r.landed = false;
+    } else if (spd < 0.02) {
       r.landed = true;
       r.throttle = 0;
       r.vx = 0; r.vy = 0;
@@ -3505,6 +3516,9 @@ function draw() {
     drawGlobalMap();
     return;
   }
+  // 开始动画 / 建造页面保持原来的星空背景，不绘制轨道视图
+  const entryScreen = $("entryScreen");
+  if ((entryScreen && entryScreen.style.display !== "none") || state === "build") return;
   // 轨道视图允许没有活动火箭（新存档 / 刚从建造返回）
   const viewR = rocket || { x:0, y:PLANET_R, vx:0, vy:0, angle:Math.PI/2 };
   if (mapView) {
@@ -3655,6 +3669,9 @@ function updateHUD(r) {
   if (r.crashed) {
     $("hOrbit").textContent = "已坠毁";
     $("hOrbit").className = "alert";
+  } else if (r.onPad) {
+    $("hOrbit").textContent = "🛫 发射台";
+    $("hOrbit").className = "";
   } else if (r.landedOnMinmus) {
     $("hOrbit").textContent = "🟢 Minmus 着陆";
     $("hOrbit").className = "good";
