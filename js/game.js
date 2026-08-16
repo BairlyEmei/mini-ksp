@@ -111,7 +111,6 @@ let targetBody = "Muna";
 let autoPilot = false;
 let vesselIndex = 0;
 let lastTabTime = 0; // 用于检测“双击 Tab 切换控制”
-let tabTimer = null;  // 双击 Tab 判定窗口定时器
 let ignoredVessels = new Set(); // 手动忽略的载荷/飞行器 uid
 let parkedRocket = null; // 从当前火箭切换到在轨载荷时，临时保存火箭状态
 let globalMap = false;
@@ -4049,17 +4048,12 @@ function onKeyDown(e) {
     e.preventDefault();
     if (e.repeat) return;
     const now = performance.now();
-    if (tabTimer && now - lastTabTime < 400) {
-      // 双击 Tab：仅用于切换控制目标（恢复原来的判定方式）
-      clearTimeout(tabTimer);
-      tabTimer = null;
+    if (now - lastTabTime < 300) {
+      // 双击 Tab：仅用于切换控制目标
       lastTabTime = 0;
       cycleVessel(1);
     } else {
       lastTabTime = now;
-      tabTimer = setTimeout(() => {
-        tabTimer = null;
-      }, 400);
     }
     return;
   }
