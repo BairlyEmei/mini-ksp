@@ -3487,23 +3487,48 @@ function drawVesselIcon(ctx, x, y, angle, type, color, size) {
     ctx.strokeRect(-size * 1.4, -size * 0.15, size * 0.9, size * 0.3);
     ctx.strokeRect(size * 0.5, -size * 0.15, size * 0.9, size * 0.3);
   } else if (type === "station") {
-    ctx.fillRect(-size * 0.9, -size * 0.35, size * 1.8, size * 0.7);
-    ctx.strokeRect(-size * 0.9, -size * 0.35, size * 1.8, size * 0.7);
-    ctx.fillRect(-size * 1.15, -size * 0.2, size * 0.3, size * 0.4);
-    ctx.fillRect(size * 0.85, -size * 0.2, size * 0.3, size * 0.4);
-    ctx.strokeRect(-size * 1.15, -size * 0.2, size * 0.3, size * 0.4);
-    ctx.strokeRect(size * 0.85, -size * 0.2, size * 0.3, size * 0.4);
-  } else {
+    // 空间舱段：圆柱形舱体 + 两端对接端口 + 上下太阳能板，更像空间站模块
+    const bodyW = size * 1.8;
+    const bodyH = size * 0.7;
     ctx.beginPath();
-    ctx.moveTo(size, 0);
-    ctx.lineTo(size * 0.5, -size * 0.8);
-    ctx.lineTo(-size * 0.5, -size * 0.8);
-    ctx.lineTo(-size, 0);
-    ctx.lineTo(-size * 0.5, size * 0.8);
-    ctx.lineTo(size * 0.5, size * 0.8);
+    ctx.moveTo(-bodyW / 2 + bodyH / 2, -bodyH / 2);
+    ctx.lineTo(bodyW / 2 - bodyH / 2, -bodyH / 2);
+    ctx.arc(bodyW / 2 - bodyH / 2, 0, bodyH / 2, -Math.PI / 2, Math.PI / 2);
+    ctx.lineTo(-bodyW / 2 + bodyH / 2, bodyH / 2);
+    ctx.arc(-bodyW / 2 + bodyH / 2, 0, bodyH / 2, Math.PI / 2, -Math.PI / 2);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // 两端对接端口
+    ctx.fillRect(-bodyW / 2 - size * 0.28, -size * 0.2, size * 0.28, size * 0.4);
+    ctx.fillRect(bodyW / 2, -size * 0.2, size * 0.28, size * 0.4);
+    // 太阳能板（上下两片）
+    ctx.fillRect(-size * 0.85, -bodyH / 2 - size * 0.55, size * 0.65, size * 0.5);
+    ctx.fillRect(size * 0.2, -bodyH / 2 - size * 0.55, size * 0.65, size * 0.5);
+    ctx.fillRect(-size * 0.85, bodyH / 2 + size * 0.05, size * 0.65, size * 0.5);
+    ctx.fillRect(size * 0.2, bodyH / 2 + size * 0.05, size * 0.65, size * 0.5);
+  } else {
+    // 通用模块：小型航天器平台 + 太阳能板 + 天线，更像航天器
+    ctx.beginPath();
+    ctx.moveTo(size * 0.9, 0);
+    ctx.lineTo(size * 0.4, -size * 0.7);
+    ctx.lineTo(-size * 0.5, -size * 0.7);
+    ctx.lineTo(-size * 0.9, 0);
+    ctx.lineTo(-size * 0.5, size * 0.7);
+    ctx.lineTo(size * 0.4, size * 0.7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // 太阳能板（左右）
+    ctx.fillRect(-size * 1.35, -size * 0.12, size * 0.55, size * 0.24);
+    ctx.fillRect(size * 0.8, -size * 0.12, size * 0.55, size * 0.24);
+    // 天线
+    ctx.strokeStyle = "rgba(255,255,255,0.75)";
+    ctx.beginPath();
+    ctx.moveTo(size * 0.1, -size * 0.55);
+    ctx.lineTo(size * 0.45, -size * 1.05);
+    ctx.stroke();
+    ctx.fillRect(size * 0.37, -size * 1.2, size * 0.16, size * 0.16);
   }
   ctx.restore();
 }
