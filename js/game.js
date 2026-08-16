@@ -511,6 +511,15 @@ const SAVE_SLOT_PREFIX = "ksp_save_slot_";
 const SAVE_SLOT_COUNT = 10;
 const AUTO_SAVE_KEY = "ksp_autosave_v1";
 let lastAutoSaveMsg = 0;
+let currentSlot = null; // 当前正在使用的存档位，null 表示尚未绑定/新建
+
+function defaultRecords() {
+  return {
+    flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0,
+    history:[], funds:10000, science:0, reputation:0, satellites:[], docks:0,
+    buildings:{ pad:1, tracking:1, mission:1 }
+  };
+}
 
 function getCurrentDesignData() {
   const cfg = getBuildConfig();
@@ -563,6 +572,7 @@ function saveGameToSlot(slot) {
     tech: unlockedTech,
   };
   saveJSON(SAVE_SLOT_PREFIX + slot, data);
+  currentSlot = slot;
   renderSaveSlots();
   showMsg("💾 已保存到存档位 " + slot, 1500);
 }
@@ -594,7 +604,9 @@ function loadGameFromSlot(slot) {
   saveSettings();
   applyPageZoom();
   applyTheme();
+  currentSlot = slot;
   renderSaveSlots();
+  enterMainBuild();
   showMsg("📂 已从存档位 " + slot + " 加载", 1800);
 }
 
@@ -651,14 +663,89 @@ function loadAutoSave() {
   saveSettings();
   applyPageZoom();
   applyTheme();
+  currentSlot = "auto";
   renderSaveSlots();
+  enterMainBuild();
   showMsg("📂 已从自动存档恢复", 1800);
+}
+
+function enterMainBuild() {
+  const entry = $("entryScreen");
+  if (entry) entry.style.display = "none";
+  const savePanel = $("savePanel");
+  if (savePanel) savePanel.style.display = "none";
+  buildPanel.style.display = "flex";
+  hud.style.display = "none";
+  help.style.display = "none";
+  resetBtn.style.display = "none";
+}
+
+function newGame() {
+  records = defaultRecords();
+  achievements = {};
+  unlockedTech = [];
+  saveRecords();
+  saveAchievements();
+  saveTech();
+  if (typeof window.setMissionState === "function") {
+    window.setMissionState({ current: 0, completed: [] });
+  }
+  currentSlot = null;
+  parkedRocket = null;
+  rocket = null;
+  state = "build";
+  timeWarp = 1;
+  paused = false;
+  mapView = false;
+  zoomLevel = 1;
+  rcsOn = false;
+  fineMode = false;
+  showNode = false;
+  targetBody = "Muna";
+  autoPilot = false;
+  vesselIndex = 0;
+  globalMap = false;
+  particles = [];
+  applyTechToUI();
+  applyPageZoom();
+  applyTheme();
+  updateBuildUI();
+  enterMainBuild();
+  if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("gameEntered"));
+  showMsg("🆕 已新建游戏，开始你的太空计划！", 2200);
+}
+
+function deleteSaveSlot(slot) {
+  if (!confirm("确定删除存档位 " + slot + " 吗？此操作不可恢复。")) return;
+  try {
+    localStorage.removeItem(SAVE_SLOT_PREFIX + slot);
+  } catch (e) {}
+  if (currentSlot === slot) currentSlot = null;
+  renderSaveSlots();
+  showMsg("🗑 已删除存档位 " + slot, 1200);
+}
+
+function openSavePanel(fromStart) {
+  const panel = $("savePanel");
+  if (!panel) return;
+  panel.style.zIndex = fromStart ? 60 : 25;
+  renderSaveSlots();
+  openPanel("savePanel");
 }
 
 function renderSaveSlots() {
   const el = $("saveSlots");
   if (!el) return;
+  const entryScreen = $("entryScreen");
+  const isStartSelect = entryScreen && entryScreen.style.display !== "none";
   let html = "";
+  // 顶部操作区：新建游戏 / 当前存档状态
+  html += "<div style='display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap'>";
+  html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#1d3f5e;' onclick='newGame()'>🆕 新建游戏</button>";
+  html += "<div style='flex:1; color:#8fa6c8; font-size:12px; text-align:right'>当前存档：" + (currentSlot === "auto" ? "自动存档" : (currentSlot ? "存档位 " + currentSlot : "未绑定 / 新建")) + "</div>";
+  html += "</div>";
+
+  // 自动存档
   const autoData = loadJSON(AUTO_SAVE_KEY, null);
   html += "<div style='background:#0d1626; border:1px solid #00e5ff; border-radius:8px; padding:10px; margin-bottom:8px'>";
   html += "<div style='font-weight:bold; color:#00e5ff'>🔄 自动存档</div>";
@@ -669,18 +756,34 @@ function renderSaveSlots() {
     html += "<div style='color:#8fa6c8; font-size:12px'>暂无自动存档</div>";
   }
   html += "</div>";
+
   for (let i = 1; i <= SAVE_SLOT_COUNT; i++) {
     const data = loadJSON(SAVE_SLOT_PREFIX + i, null);
+    const occupied = !!data;
     const time = data && data.time ? new Date(data.time).toLocaleString() : "空";
     const flights = data && data.records ? (data.records.flights || 0) : 0;
     const funds = data && data.records ? (data.records.funds || 0) : 0;
+    const science = data && data.records ? (data.records.science || 0) : 0;
+    const sats = data && data.records && data.records.satellites ? data.records.satellites.length : 0;
     const historyCount = data && data.records && data.records.history ? data.records.history.length : 0;
-    html += "<div style='background:#0d1626; border:1px solid #1d3152; border-radius:8px; padding:10px; margin-bottom:8px'>";
-    html += "<div style='font-weight:bold; color:#ffd27e'>存档位 " + i + "</div>";
-    html += "<div style='color:#8fa6c8; font-size:12px'>" + time + " | 发射 " + flights + " 次 | 历史 " + historyCount + " 条 | 💰 " + funds + "</div>";
-    html += "<div style='margin-top:6px; display:flex; gap:8px'>";
-    html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0;' onclick='saveGameToSlot(" + i + ")'>💾 保存</button>";
-    html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#2e7d5b;' onclick='loadGameFromSlot(" + i + ")'>📂 读取</button>";
+    const isCurrent = currentSlot === i;
+    const borderColor = isCurrent ? "#00e5ff" : (occupied ? "#2d4a75" : "#1d3152");
+    html += "<div style='background:#0d1626; border:1px solid " + borderColor + "; border-radius:8px; padding:10px; margin-bottom:8px; box-shadow:" + (isCurrent ? "0 0 12px rgba(0,229,255,0.15)" : "none") + "'>";
+    html += "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap'>";
+    html += "<div style='font-weight:bold; color:" + (occupied ? "#ffd27e" : "#8fa6c8") + "'>存档位 " + i + " " + (occupied ? "📀" : "⬜") + "</div>";
+    html += "<div style='color:#8fa6c8; font-size:12px'>" + (occupied ? "有存档" : "空存档") + (isCurrent ? " · 当前" : "") + "</div>";
+    html += "</div>";
+    if (occupied) {
+      html += "<div style='color:#8fa6c8; font-size:12px; margin-top:4px'>" + time + " | 发射 " + flights + " 次 | 历史 " + historyCount + " 条 | 💰 " + funds + " | 🔬 " + science + " | 🛰️ " + sats + "</div>";
+    } else {
+      html += "<div style='color:#8fa6c8; font-size:12px; margin-top:4px'>空存档位，可保存当前进度到这里</div>";
+    }
+    html += "<div style='margin-top:6px; display:flex; gap:8px; flex-wrap:wrap'>";
+    html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#2e7d5b;' onclick='loadGameFromSlot(" + i + ")'" + (occupied ? "" : " disabled") + ">📂 读取</button>";
+    html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0;' onclick='saveGameToSlot(" + i + ")'" + (isStartSelect ? " disabled title='请先新建或读取存档'" : "") + ">" + (isStartSelect ? "💾 先新建/读取" : "💾 保存到此处") + "</button>";
+    if (occupied) {
+      html += "<button class='launchBtn' style='flex:1; font-size:14px; padding:8px; margin:0; background:#7f3f3f;' onclick='deleteSaveSlot(" + i + ")'>🗑 删除</button>";
+    }
     html += "</div></div>";
   }
   el.innerHTML = html;
@@ -692,8 +795,7 @@ function toggleSavePanel() {
   if (panel.style.display === "block") {
     closePanel("savePanel");
   } else {
-    renderSaveSlots();
-    openPanel("savePanel");
+    openSavePanel(false);
   }
 }
 
@@ -3834,25 +3936,23 @@ function backToBuild() {
 function init() {
   setupCanvas();
   initFx();
-  // 进入动画
+  // 进入动画：先选择“新建游戏”或“读取存档”
   const entryScreen = $("entryScreen");
   if (entryScreen) {
     buildPanel.style.display = "none";
     entryScreen.style.display = "flex";
-    const enterGame = () => {
-      entryScreen.style.display = "none";
-      buildPanel.style.display = "flex";
-      if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("gameEntered"));
-    };
-    window.enterGame = enterGame;
-    entryScreen.addEventListener("click", enterGame);
-    $("entryBtn").addEventListener("click", (e) => { e.stopPropagation(); enterGame(); });
-    window.addEventListener("keydown", function onEntryKey(e) {
-      if (entryScreen.style.display !== "none" && (e.code === "Enter" || e.code === "Space")) {
-        e.preventDefault();
-        enterGame();
-      }
+    const newGameBtn = $("newGameBtn");
+    const chooseSaveBtn = $("chooseSaveBtn");
+    if (newGameBtn) newGameBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      newGame();
     });
+    if (chooseSaveBtn) chooseSaveBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openSavePanel(true);
+    });
+    // 兼容旧入口调用：直接新建游戏
+    window.enterGame = newGame;
   }
   $("statsPageBtn").addEventListener("click", openStatsPage);
   $("closeStatsPage").addEventListener("click", closeStatsPage);

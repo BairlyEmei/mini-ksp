@@ -283,7 +283,7 @@ select, input[type=range] {
   background:
     radial-gradient(ellipse at center, rgba(0,20,50,0.2), rgba(0,0,0,0.75)),
     transparent;
-  cursor: pointer;
+  cursor: default;
   animation: entryFadeIn 1.2s ease;
 }
 @keyframes entryFadeIn {
@@ -311,6 +311,20 @@ select, input[type=range] {
   color: rgba(220,240,255,0.8);
   letter-spacing: 4px;
   margin-bottom: 30px;
+}
+.entry-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.entry-actions .launchBtn {
+  letter-spacing: 2px;
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.25);
+}
+.entry-actions .launchBtn:hover {
+  transform: translateY(-2px) scale(1.03);
 }
 #entryBtn {
   font-size: 20px;
