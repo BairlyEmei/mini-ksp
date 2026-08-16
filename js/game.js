@@ -608,7 +608,13 @@ function autoSave(silent) {
   const now = performance.now();
   if (!silent && now - lastAutoSaveMsg > 5000) {
     lastAutoSaveMsg = now;
-    showMsg("🔄 自动存档完成", 1200);
+    const toast = $("autoSaveToast");
+    if (toast) {
+      toast.textContent = "🔄 已自动保存";
+      toast.classList.add("show");
+      clearTimeout(autoSave._t);
+      autoSave._t = setTimeout(() => toast.classList.remove("show"), 1200);
+    }
   }
 }
 

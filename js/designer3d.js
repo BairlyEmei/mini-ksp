@@ -14,81 +14,135 @@
     // --- 轴向主体 ---
     pod: {
       name: "控制舱", cat: "axial", icon: "🛰️", mass: POD.mass, fuel: 0,
-      height: 1.0, radius: 0.62, color: 0xd8dee9, desc: "无人/通用控制核心"
+      height: 1.0, radius: 0.62, color: 0xd8dee9, desc: "无人/通用控制核心",
+      usage: "为火箭提供控制与遥测，是飞行器的大脑；没有它火箭无法受控。",
+      combo: "通常安装在火箭最顶部，与燃料箱/发动机组成完整火箭；可搭配太阳能板、天线执行无人任务。",
+      need: "必需（每枚火箭至少一个控制核心）"
     },
     crewPod: {
       name: "载人指令舱", cat: "axial", icon: "👨‍🚀", mass: POD.mass, fuel: 0,
-      height: 1.0, radius: 0.62, color: 0xe8c8a0, desc: "载人任务控制舱", tech: "crew"
+      height: 1.0, radius: 0.62, color: 0xe8c8a0, desc: "载人任务控制舱", tech: "crew",
+      usage: "载人任务的控制舱，携带宇航员并支持生命维持与返回。",
+      combo: "搭配载人任务、着陆架/返回舱、对接端口使用。",
+      need: "载人任务必需；无人任务可用控制舱替代"
     },
     tank: {
       name: "燃料箱", cat: "axial", icon: "🛢️", mass: TANK.dry, fuel: TANK.fuel,
-      height: 1.1, radius: 0.72, color: 0x8ab4f8, desc: "标准燃料箱"
+      height: 1.1, radius: 0.72, color: 0x8ab4f8, desc: "标准燃料箱",
+      usage: "储存燃料与氧化剂，为发动机提供推进剂。",
+      combo: "必须与发动机同属一级；多节串联可增加燃料与 Δv。",
+      need: "必需（有发动机就需要燃料箱）"
     },
     tankL: {
       name: "大型燃料箱", cat: "axial", icon: "🛢️", mass: 1.0, fuel: 9.0,
-      height: 1.6, radius: 0.92, color: 0x6d9df2, desc: "大容量燃料箱"
+      height: 1.6, radius: 0.92, color: 0x6d9df2, desc: "大容量燃料箱",
+      usage: "大容量燃料箱，提供更多燃料但结构更重。",
+      combo: "适合第一级/重型运载，搭配大型发动机或固体助推器。",
+      need: "可选（重型任务推荐）"
     },
     engineSmall: {
       name: "小型发动机", cat: "axial", icon: "🔥", mass: ENGINES.small.mass, fuel: 0,
       thrust: ENGINES.small.thrust, isp: ENGINES.small.isp, flow: ENGINES.small.flow,
-      height: 0.6, radius: 0.45, color: 0xb0b8c8, desc: "上面级发动机"
+      height: 0.6, radius: 0.45, color: 0xb0b8c8, desc: "上面级发动机",
+      usage: "小型发动机，适合上面级/真空段使用。",
+      combo: "搭配小型燃料箱、控制舱组成上面级。",
+      need: "推荐（上面级常用）"
     },
     engineMedium: {
       name: "中型发动机", cat: "axial", icon: "🔥", mass: ENGINES.medium.mass, fuel: 0,
       thrust: ENGINES.medium.thrust, isp: ENGINES.medium.isp, flow: ENGINES.medium.flow,
-      height: 0.75, radius: 0.65, color: 0x9aa7b8, desc: "通用发动机"
+      height: 0.75, radius: 0.65, color: 0x9aa7b8, desc: "通用发动机",
+      usage: "中型发动机，推力和效率比较均衡。",
+      combo: "适合单级入轨或第二级，搭配标准燃料箱。",
+      need: "推荐（通用选择）"
     },
     engineLarge: {
       name: "大型发动机", cat: "axial", icon: "🚀", mass: ENGINES.large.mass, fuel: 0,
       thrust: ENGINES.large.thrust, isp: ENGINES.large.isp, flow: ENGINES.large.flow,
-      height: 0.9, radius: 0.85, color: 0x8894a8, desc: "起飞级发动机", tech: "advRocketry"
+      height: 0.9, radius: 0.85, color: 0x8894a8, desc: "起飞级发动机", tech: "advRocketry",
+      usage: "大型发动机，起飞级大推力。",
+      combo: "搭配大型燃料箱/固体助推器，用于第一级。",
+      need: "重型任务推荐；需研究「先进火箭技术」"
     },
     engineIon: {
       name: "离子推进器", cat: "axial", icon: "✨", mass: ENGINES.ion.mass, fuel: 0,
       thrust: ENGINES.ion.thrust, isp: ENGINES.ion.isp, flow: ENGINES.ion.flow,
-      height: 0.45, radius: 0.35, color: 0x9ad0ff, desc: "高比冲低推力"
+      height: 0.45, radius: 0.35, color: 0x9ad0ff, desc: "高比冲低推力",
+      usage: "离子推进器，比冲极高但推力很小，适合长期缓慢变轨。",
+      combo: "适合深空/卫星长期变轨，搭配太阳能板供电。",
+      need: "可选（深空任务推荐）"
     },
     decoupler: {
       name: "级间分离器", cat: "axial", icon: "✂️", mass: 0.1, fuel: 0,
-      height: 0.22, radius: 0.7, color: 0x5a6a82, desc: "定义级间分离点"
+      height: 0.22, radius: 0.7, color: 0x5a6a82, desc: "定义级间分离点",
+      usage: "将火箭分成多级，分离后抛弃下级，减少死重。",
+      combo: "放在两级之间；配合多级发动机实现分级入轨。",
+      need: "多级火箭必需；单级火箭不需要"
     },
     fairing: {
       name: "整流罩", cat: "axial", icon: "🧊", mass: EXTRA_PARTS.fairing, fuel: 0,
-      height: 1.3, radius: 0.75, color: 0xbfc8d8, desc: "气动外形", tech: "parts"
+      height: 1.3, radius: 0.75, color: 0xbfc8d8, desc: "气动外形", tech: "parts",
+      usage: "保护载荷并改善气动外形，减少发射段阻力。",
+      combo: "包裹卫星/载荷，通常位于控制舱上方。",
+      need: "可选（发射载荷推荐）"
     },
     payload: {
       name: "卫星载荷", cat: "axial", icon: "🛰️", mass: 0.5, fuel: 0,
-      height: 0.8, radius: 0.55, color: 0xd0a85c, desc: "可部署载荷", tech: "payload"
+      height: 0.8, radius: 0.55, color: 0xd0a85c, desc: "可部署载荷", tech: "payload",
+      usage: "卫星/科学载荷，入轨后可部署并执行任务。",
+      combo: "搭配整流罩、太阳能板、天线、科学仪器。",
+      need: "任务相关（卫星/探测任务必需）"
     },
     // --- 径向侧挂 ---
     booster: {
       name: "固体助推器", cat: "side", icon: "🧨", mass: BOOSTER.dry, fuel: BOOSTER.fuel,
       thrust: BOOSTER.thrust, isp: BOOSTER.isp, flow: BOOSTER.flow,
-      height: 2.0, radius: 0.42, color: 0xbb5544, desc: "捆绑式助推器", tech: "boosters"
+      height: 2.0, radius: 0.42, color: 0xbb5544, desc: "捆绑式助推器", tech: "boosters",
+      usage: "固体助推器，起飞时提供额外推力，燃料耗尽后随第一级抛弃。",
+      combo: "捆绑在第一级周围，配合大型燃料箱/发动机。",
+      need: "可选（重型起飞推荐）"
     },
     legs: {
       name: "着陆架", cat: "side", icon: "🦿", mass: EXTRA_PARTS.legs, fuel: 0,
-      height: 0.5, radius: 0.12, color: 0x99aabb, desc: "着陆缓冲", tech: "parts"
+      height: 0.5, radius: 0.12, color: 0x99aabb, desc: "着陆缓冲", tech: "parts",
+      usage: "着陆架，用于星球表面着陆时缓冲。",
+      combo: "搭配着陆器/载人舱，安装在底部。",
+      need: "着陆任务必需；轨道任务不需要"
     },
     solar: {
       name: "太阳能板", cat: "side", icon: "☀️", mass: EXTRA_PARTS.solar, fuel: 0,
-      height: 1.0, radius: 0.08, color: 0x4488ff, desc: "发电模块", tech: "parts"
+      height: 1.0, radius: 0.08, color: 0x4488ff, desc: "发电模块", tech: "parts",
+      usage: "太阳能板，为卫星/飞船提供电力。",
+      combo: "搭配电池、离子推进器、科学仪器、通讯设备。",
+      need: "长期任务推荐；深空任务建议"
     },
     docking: {
       name: "对接端口", cat: "side", icon: "🔗", mass: EXTRA_PARTS.docking, fuel: 0,
-      height: 0.35, radius: 0.28, color: 0xcccccc, desc: "空间对接", tech: "parts"
+      height: 0.35, radius: 0.28, color: 0xcccccc, desc: "空间对接", tech: "parts",
+      usage: "对接端口，用于在轨对接、组装空间站或补给。",
+      combo: "搭配空间站模块、RCS、交会控制系统。",
+      need: "对接/空间站任务必需"
     },
     science: {
       name: "科学仪器", cat: "side", icon: "🔬", mass: EXTRA_PARTS.science, fuel: 0,
-      height: 0.45, radius: 0.3, color: 0x77dd77, desc: "科学实验", tech: "parts"
+      height: 0.45, radius: 0.3, color: 0x77dd77, desc: "科学实验", tech: "parts",
+      usage: "科学仪器，在轨自动产出科学点数。",
+      combo: "搭配太阳能板、天线、空间站/卫星。",
+      need: "可选（科研任务推荐）"
     },
     antenna: {
       name: "通讯天线", cat: "side", icon: "📡", mass: EXTRA_PARTS.antenna, fuel: 0,
-      height: 0.9, radius: 0.08, color: 0xdddddd, desc: "深空通讯", tech: "parts"
+      height: 0.9, radius: 0.08, color: 0xdddddd, desc: "深空通讯", tech: "parts",
+      usage: "通讯天线，维持深空通信和中继网络。",
+      combo: "搭配卫星/探测器/空间站，建立中继链路。",
+      need: "远程/中继任务必需"
     },
     rcsTank: {
       name: "RCS 燃料箱", cat: "side", icon: "🧪", mass: EXTRA_PARTS.rcsTank, fuel: 0,
-      height: 0.6, radius: 0.3, color: 0x8888cc, desc: "姿态控制燃料", tech: "parts"
+      height: 0.6, radius: 0.3, color: 0x8888cc, desc: "姿态控制燃料", tech: "parts",
+      usage: "RCS 燃料箱，为姿态控制和平移提供推进剂。",
+      combo: "搭配 RCS 喷口、对接端口、交会任务。",
+      need: "对接/精细操控推荐"
     }
   };
 
@@ -677,11 +731,14 @@
       stages: stages,
       activeStage: 0,
       time: 0,
+      timeScale: 1,
+      autoDemo: false,
       path: [],
       pathLine: null,
       rocketMesh: null,
       ended: false,
-      endReason: ""
+      endReason: "",
+      notified: false
     };
 
     buildFlightScene();
@@ -702,6 +759,20 @@
     const launchBtn = $("asmLaunchSim");
     if (launchBtn) launchBtn.textContent = "⏹ 返回装配";
     showMsg("🚀 发射仿真开始：自动重力转向 + 多级分离。");
+  }
+
+  function enterAutoOrbitDemo() {
+    if (state.stack.length === 0) {
+      showMsg("请先组装火箭。");
+      return;
+    }
+    if (state.flightMode) return;
+    enterFlightSim();
+    if (flight) {
+      flight.timeScale = 80;
+      flight.autoDemo = true;
+      showMsg("🤖 自动入轨演示：时间加速 x80，目标为稳定环绕轨道。");
+    }
   }
 
   function exitFlightSim() {
@@ -731,8 +802,9 @@
     if (!flight || !state.flightMode) return;
     if (flight.ended) return;
 
-    const steps = Math.max(1, Math.min(10, Math.ceil(dt / 0.05)));
-    const h = dt / steps;
+    const simDt = dt * (flight.timeScale || 1);
+    const steps = Math.max(1, Math.min(40, Math.ceil(simDt / 0.05)));
+    const h = simDt / steps;
     for (let s = 0; s < steps; s++) {
       if (flight.ended) break;
       const st = flight.stages[flight.activeStage];
@@ -803,14 +875,23 @@
       }
     }
 
+    if (flight.ended && flight.autoDemo && !flight.notified) {
+      flight.notified = true;
+      showMsg("🤖 自动入轨演示结束：" + flight.endReason);
+    }
+
     // 更新轨迹线
     if (flight.pathLine) {
       flight.pathLine.geometry.setFromPoints(flight.path);
     }
-    // 更新火箭位置
+    // 更新火箭位置与姿态（沿速度方向）
     if (flight.rocketMesh) {
       const p = scenePosFromFlight(flight.pos.x, flight.pos.y);
       flight.rocketMesh.position.copy(p);
+      const speed = Math.hypot(flight.vel.x, flight.vel.y);
+      if (speed > 0.001) {
+        flight.rocketMesh.rotation.z = Math.atan2(flight.vel.x, flight.vel.y);
+      }
     }
     // 相机跟随
     if (flight.rocketMesh) {
@@ -909,6 +990,8 @@
     }
     el.querySelectorAll(".part-btn").forEach(btn => {
       btn.addEventListener("click", () => addPart(btn.dataset.part));
+      btn.addEventListener("mouseenter", () => showPartDetail(btn.dataset.part));
+      btn.addEventListener("focus", () => showPartDetail(btn.dataset.part));
       btn.addEventListener("dragstart", (e) => {
         e.dataTransfer.setData("text/plain", btn.dataset.part);
         e.dataTransfer.effectAllowed = "copy";
@@ -976,11 +1059,14 @@
       const st = flight.stages[flight.activeStage] || { fuel: 0, thrust: 0 };
       const altKm = flight.pos.y.toFixed(2);
       const speedMs = (Math.hypot(flight.vel.x, flight.vel.y) * 1000).toFixed(1);
+      const attitudeDeg = Math.atan2(flight.vel.x, flight.vel.y) * 180 / Math.PI;
       const orbit = computeOrbitInfo();
       let html = "";
       html += "<div class='asm-stat-row'><span>⏱ 飞行时间</span><b>" + flight.time.toFixed(1) + " s</b></div>";
+      html += "<div class='asm-stat-row'><span>⏩ 时间加速</span><b>x" + (flight.timeScale || 1) + "</b></div>";
       html += "<div class='asm-stat-row'><span>📏 高度</span><b>" + altKm + " km</b></div>";
       html += "<div class='asm-stat-row'><span>🚀 速度</span><b>" + speedMs + " m/s</b></div>";
+      html += "<div class='asm-stat-row'><span>📐 火箭姿态</span><b>" + attitudeDeg.toFixed(1) + "°</b></div>";
       html += "<div class='asm-stat-row'><span>⚖️ 质量</span><b>" + flight.mass.toFixed(2) + " t</b></div>";
       html += "<div class='asm-stat-row'><span>🔢 当前级</span><b>" + (flight.activeStage + 1) + " / " + flight.stages.length + "</b></div>";
       html += "<div class='asm-stat-row'><span>🛢️ 当前级燃料</span><b>" + (st.fuel || 0).toFixed(1) + " t</b></div>";
@@ -1006,9 +1092,12 @@
     html += "<div class='asm-stat-row'><span>估算 Δv</span><b>" + Math.round(s.dv) + " m/s</b></div>";
     html += "<div class='asm-stat-row'><span>部件数</span><b>" + s.partCount + "</b></div>";
     if (state.testMode) {
-      html += "<div style='margin-top:6px; color:#ffd27e; font-size:12px'>🧪 测试模式";
-      if (state.firing) html += " · 点火中";
-      if (state.droppedGroups > 0) html += " · 已分离 " + state.droppedGroups + " 级";
+      html += "<div style='margin-top:8px; padding-top:6px; border-top:1px dashed rgba(255,180,80,0.25)'>";
+      html += "<div style='color:#ffd27e; font-size:12px; margin-bottom:4px'>🧪 点火测试数据" + (state.firing ? " · 点火中" : "") + (state.droppedGroups > 0 ? " · 已分离 " + state.droppedGroups + " 级" : "") + "</div>";
+      html += "<div class='asm-stat-row'><span>速度</span><b>0 m/s（静态试车）</b></div>";
+      html += "<div class='asm-stat-row'><span>轨迹</span><b>未起飞</b></div>";
+      html += "<div class='asm-stat-row'><span>火箭姿态</span><b>垂直 90°</b></div>";
+      html += "<div class='asm-stat-row'><span>理论加速度</span><b>" + (s.thrust > 0 && s.mass > 0 ? (s.thrust / s.mass).toFixed(1) : "0") + " m/s²</b></div>";
       html += "</div>";
     }
     if (collisionIds.size) {
@@ -1024,6 +1113,28 @@
       html += "</div>";
     }
     el.innerHTML = html;
+  }
+
+  function partDetailHTML(def, isSide) {
+    let html = "";
+    html += "<div class='detail-title'>" + (def ? def.icon + " " + def.name : "") + (isSide ? " <span style='color:#7ec8ff'>(侧挂)</span>" : "") + "</div>";
+    if (def.desc) html += "<div>" + def.desc + "</div>";
+    if (def.usage) html += "<div><span class='detail-label'>用途：</span>" + def.usage + "</div>";
+    if (def.combo) html += "<div><span class='detail-label'>组件配合：</span>" + def.combo + "</div>";
+    if (def.need) html += "<div><span class='detail-label'>是否必要：</span>" + def.need + "</div>";
+    if (def.tech) html += "<div><span class='detail-label'>解锁：</span>需要研究「" + techName(def.tech) + "」</div>";
+    return html;
+  }
+
+  function showPartDetail(partId) {
+    const el = $("asmPartDetail");
+    if (!el) return;
+    const def = getDef(partId);
+    if (!def) {
+      el.innerHTML = "<div style='color:#6d7f9e'>未知模块</div>";
+      return;
+    }
+    el.innerHTML = partDetailHTML(def, def.cat === "side");
   }
 
   function renderSelectedInfo() {
@@ -1042,14 +1153,14 @@
       el.innerHTML = "<div style='color:#6d7f9e'>未知部件</div>";
       return;
     }
-    let html = "<div class='asm-selected-name'>" + def.icon + " " + def.name + (isSide ? " <span style='color:#7ec8ff'>(侧挂)</span>" : "") + "</div>";
+    let html = "";
     html += "<div class='asm-stat-row'><span>质量</span><b>" + (def.mass + (def.fuel || 0)).toFixed(2) + " t</b></div>";
     if (def.fuel) html += "<div class='asm-stat-row'><span>燃料</span><b>" + def.fuel.toFixed(1) + " t</b></div>";
     if (def.thrust) {
       html += "<div class='asm-stat-row'><span>推力</span><b>" + def.thrust + " kN</b></div>";
       html += "<div class='asm-stat-row'><span>比冲</span><b>" + def.isp + " s</b></div>";
     }
-    html += "<div style='margin-top:6px; color:#8fa6c8; font-size:12px'>" + (def.desc || "") + "</div>";
+    html += "<div style='margin-top:8px; border-top:1px solid rgba(0,229,255,0.12); padding-top:6px'>" + partDetailHTML(def, isSide) + "</div>";
     el.innerHTML = html;
   }
 
@@ -1849,6 +1960,8 @@
       if (state.flightMode) exitFlightSim();
       else enterFlightSim();
     });
+    const autoOrbitBtn = $("asmAutoOrbit");
+    if (autoOrbitBtn) autoOrbitBtn.addEventListener("click", enterAutoOrbitDemo);
     const exitBtn = $("asmExitTest");
     if (exitBtn) exitBtn.addEventListener("click", () => {
       if (state.flightMode) exitFlightSim();

@@ -705,3 +705,48 @@ select, input[type=range] {
   background: rgba(120,80,0,0.12);
   border-color: rgba(255,210,126,0.3);
 }
+
+/* ===== 自动存档轻提示 ===== */
+.auto-save-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 70;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: rgba(200, 220, 255, 0.75);
+  background: rgba(8, 18, 38, 0.55);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 8px;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  backdrop-filter: blur(4px);
+}
+.auto-save-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.asm-part-detail {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: rgba(6, 16, 34, 0.7);
+  border: 1px solid rgba(0,229,255,0.12);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #9fb4d8;
+  min-height: 40px;
+  max-height: 130px;
+  overflow-y: auto;
+}
+.asm-part-detail .detail-title {
+  color: #e6f7ff;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+.asm-part-detail .detail-label {
+  color: #7ec8ff;
+}
