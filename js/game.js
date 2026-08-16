@@ -608,8 +608,14 @@ function loadGameFromSlot(slot) {
   applyPageZoom();
   applyTheme();
   currentSlot = slot;
+  if (rocket && !rocket.__isSatellite) {
+    const rockets = getRockets();
+    if (rockets.indexOf(rocket) < 0) rockets.push(rocket);
+    rocket = null;
+  }
+  saveRecords();
   renderSaveSlots();
-  enterOrbitView();
+  enterBuildView();
   showMsg("📂 已从存档位 " + slot + " 加载", 1800);
 }
 
@@ -670,8 +676,14 @@ function loadAutoSave() {
   applyPageZoom();
   applyTheme();
   currentSlot = "auto";
+  if (rocket && !rocket.__isSatellite) {
+    const rockets = getRockets();
+    if (rockets.indexOf(rocket) < 0) rockets.push(rocket);
+    rocket = null;
+  }
+  saveRecords();
   renderSaveSlots();
-  enterOrbitView();
+  enterBuildView();
   showMsg("📂 已从自动存档恢复", 1800);
 }
 
@@ -689,6 +701,18 @@ function enterOrbitView() {
     vesselIndex = 0;
     switchVessel(0);
   }
+}
+
+function enterBuildView() {
+  const entry = $("entryScreen");
+  if (entry) entry.style.display = "none";
+  const savePanel = $("savePanel");
+  if (savePanel) savePanel.style.display = "none";
+  buildPanel.style.display = "flex";
+  hud.style.display = "none";
+  help.style.display = "none";
+  resetBtn.style.display = "none";
+  state = "build";
 }
 
 function isNearLaunchPad(obj) {
@@ -766,7 +790,7 @@ function newGame() {
   currentSlot = null;
   parkedRocket = null;
   rocket = null;
-  state = "flight";
+  state = "build";
   timeWarp = 1;
   paused = false;
   mapView = false;
@@ -783,7 +807,7 @@ function newGame() {
   applyPageZoom();
   applyTheme();
   updateBuildUI();
-  enterOrbitView();
+  enterBuildView();
   if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("gameEntered"));
   showMsg("🆕 已新建游戏，开始你的太空计划！", 2200);
 }
