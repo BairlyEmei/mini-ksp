@@ -274,12 +274,12 @@
               <ellipse cx="132" cy="85" rx="100" ry="55" fill="none" stroke="#00e5ff" stroke-width="2.5"/>
               <circle cx="52" cy="85" r="22" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
               <circle cx="32" cy="85" r="4" fill="#7dff9a"/><text x="4" y="80" fill="#7dff9a" font-size="10">Pe</text><text x="4" y="92" fill="#7dff9a" font-size="8">近地点</text>
-              <circle cx="232" cy="85" r="4" fill="#ffd27e"/><text x="214" y="72" fill="#ffd27e" font-size="10">Ap 远地点</text>
-              <g transform="translate(196,43) rotate(24)"><polygon points="-7,-5 9,0 -7,5" fill="#fff"/></g>
-              <text x="202" y="34" fill="#fff" font-size="9">飞行器</text>
-              <line x1="196" y1="43" x2="222" y2="53" stroke="#fff" stroke-width="2"/>
-              <polygon points="222,53 211,49 216,59" fill="#fff"/>
-              <text x="214" y="66" fill="#fff" font-size="9">飞行方向</text>
+              <circle cx="232" cy="85" r="4" fill="#ffd27e"/><text x="216" y="70" fill="#ffd27e" font-size="10">Ap 远地点</text>
+              <g transform="translate(82,37) rotate(-18)"><polygon points="-7,-5 9,0 -7,5" fill="#fff"/></g>
+              <text x="58" y="30" fill="#fff" font-size="9">飞行器</text>
+              <line x1="82" y1="37" x2="112" y2="28" stroke="#fff" stroke-width="2"/>
+              <polygon points="112,28 101,26 106,35" fill="#fff"/>
+              <text x="116" y="20" fill="#fff" font-size="9">飞行方向</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">火箭围绕行星做椭圆/近圆运动，近地点 Pe 高于大气层（70 km）。</div>
             <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：离开大气层后水平加速，直到 Pe &gt; 70 km 即可入轨。</div>
@@ -291,7 +291,8 @@
               <circle cx="70" cy="95" r="50" fill="none" stroke="#2a4a6a" stroke-width="1.2" stroke-dasharray="4 5"/>
               <path d="M 105 60 C 130 85, 175 35, 240 18" fill="none" stroke="#ffb347" stroke-width="2.5"/>
               <polygon points="240,18 228,15 234,26" fill="#ffb347"/>
-              <circle cx="105" cy="60" r="5" fill="#ffd27e"/><text x="112" y="63" fill="#ffd27e" font-size="10">加速点</text>
+              <circle cx="105" cy="60" r="6" fill="none" stroke="#ffd27e" stroke-width="1.5"/>
+              <circle cx="105" cy="60" r="3" fill="#ffd27e"/><text x="112" y="66" fill="#ffd27e" font-size="10">加速点</text>
               <text x="148" y="72" fill="#ffb347" font-size="10">逃逸/转移方向</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">速度超过逃逸速度，或沿转移轨道飞向 Muna / Minmus / Duna。</div>
@@ -302,12 +303,11 @@
             <svg viewBox="0 0 260 180" style="width:100%;background:#0a1428;border-radius:8px">
               <circle cx="130" cy="165" r="60" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
               <circle cx="130" cy="165" r="85" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="5 5"/>
-              <path d="M 130 80 C 95 80, 75 115, 82 148" fill="none" stroke="#ff6b6b" stroke-width="2.5"/>
-              <polygon points="82,148 90,141 78,141" fill="#ff6b6b"/>
+              <path d="M 130 80 C 95 80, 92 115, 84 148" fill="none" stroke="#ff6b6b" stroke-width="2.5"/>
               <circle cx="130" cy="80" r="5" fill="#fff"/><text x="136" y="76" fill="#fff" font-size="10">反向减速</text>
-              <line x1="108" y1="95" x2="94" y2="108" stroke="#ff6b6b" stroke-width="2"/>
-              <polygon points="94,108 103,104 98,113" fill="#ff6b6b"/>
-              <text x="55" y="160" fill="#ff6b6b" font-size="10">进入大气/接近表面</text>
+              <line x1="108" y1="98" x2="94" y2="110" stroke="#ff6b6b" stroke-width="2"/>
+              <polygon points="94,110 103,106 98,115" fill="#ff6b6b"/>
+              <text x="48" y="158" fill="#ff6b6b" font-size="10">进入大气/接近表面</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">从轨道上反向减速，使近地点降低并最终接触地表。</div>
             <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：在远地点反向点火降低近地点，接近表面前垂直减速着陆。</div>
