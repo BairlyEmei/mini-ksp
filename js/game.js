@@ -2036,6 +2036,12 @@ function updatePhysics(r, dt) {
     ay += gdD * ddyD;
   }
 
+  // 发射台地面支撑：抵消重力，避免刚放置时出现向下的竖直速度
+  if (r.onPad) {
+    ax = 0;
+    ay = 0;
+  }
+
   // 推力
   const st = activeStage(r);
   if (st && st.fuel > 0 && r.throttle > 0) {
@@ -2119,6 +2125,10 @@ function updatePhysics(r, dt) {
     if (r.onPad) {
       // 发射台状态：不判为着陆/坠毁，允许油门累积后离地
       r.landed = false;
+      if (r.throttle <= 0) {
+        r.vx = 0;
+        r.vy = 0;
+      }
     } else if (spd < 0.02) {
       r.landed = true;
       r.throttle = 0;
