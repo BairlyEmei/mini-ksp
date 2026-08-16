@@ -316,10 +316,13 @@ select, input[type=range] {
   display: flex;
   gap: 16px;
   justify-content: center;
-  flex-wrap: wrap;
+  align-items: center;
+  flex-wrap: nowrap;
   margin-top: 10px;
 }
 .entry-actions .launchBtn {
+  flex: 0 0 auto;
+  white-space: nowrap;
   letter-spacing: 2px;
   box-shadow: 0 0 24px rgba(0, 229, 255, 0.25);
 }
