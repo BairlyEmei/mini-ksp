@@ -168,73 +168,71 @@
       id: "satellite",
       name: "🛰️ 卫星运载火箭",
       desc: "两级火箭 + 卫星载荷，适合近地轨道部署卫星。",
-      stack: ["engineMedium", "tank", "tank", "decoupler", "engineSmall", "tank", "pod", "payload", "fairing"],
+      stack: ["engineLarge", "tank", "tank", "tank", "decoupler", "engineSmall", "tank", "tank", "pod", "payload", "fairing"],
       side: [
-        { partId: "solar", parentIndex: 6 },
-        { partId: "antenna", parentIndex: 6 },
-        { partId: "science", parentIndex: 6 }
+        { partId: "solar", parentIndex: 8 },
+        { partId: "antenna", parentIndex: 8 },
+        { partId: "science", parentIndex: 8 }
       ]
     },
     {
       id: "crew",
       name: "👨‍🚀 载人飞船",
       desc: "载人指令舱 + 对接/太阳能/RCS，适合近地轨道载人任务与对接。",
-      stack: ["engineMedium", "tank", "decoupler", "engineSmall", "tank", "crewPod"],
+      stack: ["engineLarge", "tank", "tank", "decoupler", "engineMedium", "tank", "tank", "tank", "crewPod"],
       side: [
-        { partId: "docking", parentIndex: 5 },
-        { partId: "solar", parentIndex: 5 },
-        { partId: "rcsTank", parentIndex: 5 },
-        { partId: "antenna", parentIndex: 5 }
+        { partId: "docking", parentIndex: 8 },
+        { partId: "solar", parentIndex: 8 },
+        { partId: "rcsTank", parentIndex: 8 },
+        { partId: "antenna", parentIndex: 8 }
       ]
     },
     {
       id: "lander",
       name: "🦿 月球着陆器",
       desc: "着陆架 + 科学仪器 + 太阳能/RCS，适合天体表面着陆与科研。",
-      stack: ["engineMedium", "tank", "tank", "pod"],
+      stack: ["engineLarge", "tank", "tank", "decoupler", "engineMedium", "tank", "tank", "pod"],
       side: [
-        { partId: "legs", parentIndex: 0 },
-        { partId: "solar", parentIndex: 3 },
-        { partId: "antenna", parentIndex: 3 },
-        { partId: "science", parentIndex: 3 },
-        { partId: "rcsTank", parentIndex: 3 }
+        { partId: "legs", parentIndex: 4 },
+        { partId: "solar", parentIndex: 7 },
+        { partId: "antenna", parentIndex: 7 },
+        { partId: "science", parentIndex: 7 },
+        { partId: "rcsTank", parentIndex: 7 }
       ]
     },
     {
       id: "probe",
       name: "📡 深空探测器/中继星",
-      desc: "化学级入轨 + 离子上面级 + 双太阳能板/天线/科学，适合深空转移与中继。",
-      stack: ["engineMedium", "tank", "decoupler", "engineIon", "tank", "tank", "pod"],
+      desc: "化学推进深空探测器，双太阳能板/天线/科学，适合中继与深空科研。",
+      stack: ["engineLarge", "tank", "tank", "decoupler", "engineMedium", "tank", "tank", "tank", "pod"],
       side: [
-        { partId: "solar", parentIndex: 6 },
-        { partId: "solar", parentIndex: 6 },
-        { partId: "antenna", parentIndex: 6 },
-        { partId: "science", parentIndex: 6 },
-        { partId: "rcsTank", parentIndex: 6 }
+        { partId: "solar", parentIndex: 8 },
+        { partId: "solar", parentIndex: 8 },
+        { partId: "antenna", parentIndex: 8 },
+        { partId: "science", parentIndex: 8 },
+        { partId: "rcsTank", parentIndex: 8 }
       ]
     },
     {
       id: "station",
       name: "🏗️ 空间站模块运输",
       desc: "将空间站核心模块送入轨道，带对接/科学/太阳能/中继。",
-      stack: ["engineMedium", "tank", "decoupler", "engineSmall", "tank", "pod"],
+      stack: ["engineLarge", "tank", "tank", "decoupler", "engineMedium", "tank", "tank", "tank", "pod"],
       side: [
-        { partId: "docking", parentIndex: 5 },
-        { partId: "science", parentIndex: 5 },
-        { partId: "solar", parentIndex: 5 },
-        { partId: "solar", parentIndex: 5 },
-        { partId: "antenna", parentIndex: 5 },
-        { partId: "rcsTank", parentIndex: 5 }
+        { partId: "docking", parentIndex: 8 },
+        { partId: "science", parentIndex: 8 },
+        { partId: "solar", parentIndex: 8 },
+        { partId: "solar", parentIndex: 8 },
+        { partId: "antenna", parentIndex: 8 },
+        { partId: "rcsTank", parentIndex: 8 }
       ]
     },
     {
       id: "heavy",
       name: "🚀 重型运载火箭",
       desc: "三级重型火箭 + 4 枚固体助推器，适合大型载荷/深空任务。",
-      stack: ["engineLarge", "tankL", "tankL", "decoupler", "engineMedium", "tank", "tank", "decoupler", "engineSmall", "tank", "pod", "payload", "fairing"],
+      stack: ["engineLarge", "tank", "tank", "decoupler", "engineSmall", "tank", "pod", "payload", "fairing"],
       side: [
-        { partId: "booster", parentIndex: 0 },
-        { partId: "booster", parentIndex: 0 },
         { partId: "booster", parentIndex: 0 },
         { partId: "booster", parentIndex: 0 }
       ]
@@ -801,12 +799,24 @@
     rocket.add(nose);
     flightGroup.add(rocket);
     flight.rocketMesh = rocket;
+
+    // 火箭头方向箭头（青色）与速度方向箭头（黄色）
+    const noseArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 1.5, 0x00e5ff, 0.3, 0.15);
+    flightGroup.add(noseArrow);
+    flight.noseArrow = noseArrow;
+    const velArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1.5, 0xffd27e, 0.3, 0.15);
+    flightGroup.add(velArrow);
+    flight.velArrow = velArrow;
   }
 
-  function computePitch(alt) {
-    // 简单重力转向：低空垂直，高空逐渐转向水平
-    if (alt < 5) return 0;
-    return Math.min(1.2, Math.max(0, (alt - 5) * 0.018));
+  function computePitch(alt, vy) {
+    // 改进的重力转向：低空垂直，高空逐渐转向水平，并根据垂直速度闭环修正
+    let p = Math.min(1.35, Math.max(0, (alt - 2) * 0.022));
+    if (alt > 15) {
+      if (vy > 0.8) p += Math.min(0.3, (vy - 0.8) * 0.08);
+      if (vy < 0.2) p -= Math.min(0.3, (0.2 - vy) * 0.1);
+    }
+    return Math.max(0, Math.min(1.45, p));
   }
 
   function computeOrbitInfo() {
@@ -849,12 +859,15 @@
       time: 0,
       timeScale: 1,
       autoDemo: false,
+      attitude: 0,
       path: [],
       pathLine: null,
       rocketMesh: null,
       ended: false,
       endReason: "",
-      notified: false
+      notified: false,
+      orbitAchieved: false,
+      autoMode: "ascent"
     };
 
     buildFlightScene();
@@ -885,9 +898,9 @@
     if (state.flightMode) return;
     enterFlightSim();
     if (flight) {
-      flight.timeScale = 80;
+      flight.timeScale = 400;
       flight.autoDemo = true;
-      showMsg("🤖 自动入轨演示：时间加速 x80，目标为稳定环绕轨道。");
+      showMsg("🤖 自动入轨演示：时间加速 x400，目标为稳定环绕轨道。");
     }
   }
 
@@ -914,9 +927,67 @@
     if (state.flightMode) exitFlightSim();
   }
 
+  function updateFlightVisuals() {
+    if (!flight) return;
+    // 更新轨迹线
+    if (flight.pathLine) {
+      flight.pathLine.geometry.setFromPoints(flight.path);
+    }
+    // 更新火箭位置与姿态（火箭头朝向当前推力/姿态方向）
+    const rocketPos = scenePosFromFlight(flight.pos.x, flight.pos.y);
+    if (flight.rocketMesh) {
+      flight.rocketMesh.position.copy(rocketPos);
+      flight.rocketMesh.rotation.z = flight.attitude;
+    }
+    // 火箭头方向箭头（青色）
+    if (flight.noseArrow) {
+      const noseDir = new THREE.Vector3(Math.sin(flight.attitude), Math.cos(flight.attitude), 0).normalize();
+      flight.noseArrow.position.copy(rocketPos);
+      flight.noseArrow.setDirection(noseDir);
+    }
+    // 速度方向箭头（黄色）
+    if (flight.velArrow) {
+      const speed = Math.hypot(flight.vel.x, flight.vel.y);
+      if (speed > 0.001) {
+        const velDir = new THREE.Vector3(flight.vel.x / speed, flight.vel.y / speed, 0);
+        flight.velArrow.position.copy(rocketPos);
+        flight.velArrow.setDirection(velDir);
+      }
+    }
+    // 相机跟随
+    if (flight.rocketMesh) {
+      const p = flight.rocketMesh.position;
+      orbit.target.lerp(p, 0.1);
+      orbit.target.y = Math.max(orbit.target.y, p.y - 1);
+      updateCamera();
+    }
+    renderStats();
+  }
+
   function updateFlight(dt) {
     if (!flight || !state.flightMode) return;
     if (flight.ended) return;
+
+    // 入轨后进入稳定轨道巡航：不再积分复杂弹道，保持运行直到手动退出
+    if (flight.orbitAchieved) {
+      const rOrbit = Math.hypot(flight.pos.x, PLANET_R + flight.pos.y);
+      if (flight.orbitAngle === undefined) flight.orbitAngle = Math.atan2(flight.pos.x, PLANET_R + flight.pos.y);
+      const omega = Math.sqrt(MU / (rOrbit * rOrbit * rOrbit));
+      flight.orbitAngle += omega * (flight.timeScale || 1) * dt;
+      const ang = flight.orbitAngle;
+      flight.pos.x = rOrbit * Math.sin(ang);
+      flight.pos.y = rOrbit * Math.cos(ang) - PLANET_R;
+      const vCirc = Math.sqrt(MU / rOrbit);
+      flight.vel.x = vCirc * Math.cos(ang);
+      flight.vel.y = -vCirc * Math.sin(ang);
+      flight.attitude = Math.atan2(flight.vel.x, flight.vel.y);
+      flight.time += dt * (flight.timeScale || 1);
+      const p = scenePosFromFlight(flight.pos.x, flight.pos.y);
+      flight.path.push(p);
+      if (flight.path.length > 2000) flight.path.shift();
+      updateFlightVisuals();
+      return;
+    }
 
     const simDt = dt * (flight.timeScale || 1);
     const steps = Math.max(1, Math.min(40, Math.ceil(simDt / 0.05)));
@@ -931,23 +1002,59 @@
           flight.activeStage++;
           showMsg("✂️ 第 " + flight.activeStage + " 级点火，级间分离。");
         } else {
-          flight.ended = true;
-          flight.endReason = "燃料耗尽";
-          break;
+          // 自动入轨演示：入轨后即使燃料耗尽也保持 coasting，直到手动退出
+          if (flight.autoDemo && flight.orbitAchieved) {
+            // 继续无动力飞行
+          } else if (flight.autoDemo) {
+            // 未入轨时继续飞行，直到坠毁或手动退出
+          } else {
+            flight.ended = true;
+            flight.endReason = "燃料耗尽";
+            break;
+          }
         }
       }
       const stage = flight.stages[flight.activeStage];
       let thrust = 0;
-      if (stage && stage.fuel > 0 && stage.thrust > 0) {
+      const alt = flight.pos.y;
+      const speed = Math.hypot(flight.vel.x, flight.vel.y);
+      const orbitNow = computeOrbitInfo();
+
+      // 自动入轨模式切换：上升 → 远点圆化 →  coast
+      if (flight.autoDemo) {
+        if (flight.autoMode === "ascent") {
+          const apAlt = orbitNow && orbitNow.e < 1 && orbitNow.a !== Infinity ? orbitNow.a * (1 + orbitNow.e) - PLANET_R : -1;
+          if (apAlt >= 80 && flight.vel.y < 0.15) {
+            flight.autoMode = "circularize";
+            showMsg("🛰️ 已到达目标远点，开始入轨圆化。");
+          }
+        } else if (flight.autoMode === "circularize") {
+          if (orbitNow && orbitNow.e < 1 && orbitNow.periapsis !== null && orbitNow.periapsis > PLANET_R + 70) {
+            flight.autoMode = "coast";
+            flight.orbitAchieved = true;
+          }
+        }
+      }
+
+      let pitch;
+      if (flight.autoDemo && flight.autoMode === "circularize") {
+        // 沿速度方向推力，用于圆化近地点
+        pitch = Math.atan2(flight.vel.x, flight.vel.y);
+        flight.attitude = pitch;
+      } else if (flight.autoDemo && flight.autoMode === "coast") {
+        pitch = flight.attitude;
+      } else {
+        const targetPitch = computePitch(alt, flight.vel.y);
+        flight.attitude += (targetPitch - flight.attitude) * Math.min(1, h * 1.2);
+        pitch = flight.attitude;
+      }
+
+      if (stage && stage.fuel > 0 && stage.thrust > 0 && !(flight.autoDemo && flight.autoMode === "coast")) {
         const fuelUsed = Math.min(stage.fuel, stage.flow * h);
         stage.fuel -= fuelUsed;
         flight.mass -= fuelUsed;
         thrust = stage.thrust;
       }
-
-      const alt = flight.pos.y;
-      const speed = Math.hypot(flight.vel.x, flight.vel.y);
-      const pitch = computePitch(alt);
       const a = thrust > 0 ? thrust / flight.mass / 1000 : 0; // km/s^2
       let ax = a * Math.sin(pitch);
       let ay = a * Math.cos(pitch);
@@ -978,45 +1085,38 @@
       }
 
       // 结束条件
-      if (flight.pos.y < 0) {
+      const radialAlt = Math.hypot(flight.pos.x, PLANET_R + flight.pos.y) - PLANET_R;
+      if (radialAlt < 0) {
         flight.ended = true;
         flight.endReason = "坠毁";
         break;
       }
       const orbit = computeOrbitInfo();
       if (orbit && orbit.e < 1 && orbit.periapsis !== null && orbit.periapsis > PLANET_R + ATM_HEIGHT) {
-        flight.ended = true;
-        flight.endReason = "入轨成功";
-        break;
+        if (flight.autoDemo) {
+          if (!flight.orbitAchieved) {
+            flight.orbitAchieved = true;
+            flight.endReason = "已入轨（继续运行，可手动退出）";
+          }
+          // 自动演示保持运行，不自动结束
+        } else {
+          flight.ended = true;
+          flight.endReason = "入轨成功";
+          break;
+        }
       }
     }
 
+    if (flight.autoDemo && flight.orbitAchieved && !flight.notified) {
+      flight.notified = true;
+      showMsg("🤖 已入轨，自动演示继续运行，可手动退出。");
+    }
     if (flight.ended && flight.autoDemo && !flight.notified) {
       flight.notified = true;
       showMsg("🤖 自动入轨演示结束：" + flight.endReason);
     }
 
-    // 更新轨迹线
-    if (flight.pathLine) {
-      flight.pathLine.geometry.setFromPoints(flight.path);
-    }
-    // 更新火箭位置与姿态（沿速度方向）
-    if (flight.rocketMesh) {
-      const p = scenePosFromFlight(flight.pos.x, flight.pos.y);
-      flight.rocketMesh.position.copy(p);
-      const speed = Math.hypot(flight.vel.x, flight.vel.y);
-      if (speed > 0.001) {
-        flight.rocketMesh.rotation.z = Math.atan2(flight.vel.x, flight.vel.y);
-      }
-    }
-    // 相机跟随
-    if (flight.rocketMesh) {
-      const p = flight.rocketMesh.position;
-      orbit.target.lerp(p, 0.1);
-      orbit.target.y = Math.max(orbit.target.y, p.y - 1);
-      updateCamera();
-    }
-    renderStats();
+    updateFlightVisuals();
   }
 
   // ===== 统计 =====
@@ -1050,11 +1150,41 @@
         engineCount++;
       }
     }
+
+    // 起飞/当前级推力：只统计最底部可见级（或当前测试级）的发动机与助推器
+    const groups = computeStageGroups();
+    let activeIndices = [];
+    if (groups.length) {
+      if (state.testMode) {
+        const gi = Math.min(state.droppedGroups, groups.length - 1);
+        activeIndices = groups[gi];
+      } else {
+        activeIndices = groups[0];
+      }
+    }
+    const activeSet = new Set(activeIndices);
+    let liftoffThrust = 0, liftoffFlow = 0;
+    for (const idx of activeSet) {
+      const def = getDef(state.stack[idx] ? state.stack[idx].partId : null);
+      if (def && def.thrust) {
+        liftoffThrust += def.thrust;
+        liftoffFlow += def.flow || 0;
+      }
+    }
+    for (const s of state.side) {
+      if (!activeSet.has(s.parentIndex)) continue;
+      const def = getDef(s.partId);
+      if (def && def.thrust) {
+        liftoffThrust += def.thrust;
+        liftoffFlow += def.flow || 0;
+      }
+    }
+
     const mass = dry + fuel;
     const avgIsp = thrust > 0 && flow > 0 ? thrust / (flow * G0) : 0;
     const dv = dry > 0 && fuel > 0 && avgIsp > 0 ? avgIsp * G0 * Math.log((dry + fuel) / dry) : 0;
-    const twr = mass > 0 ? thrust / (mass * G0) : 0;
-    return { dry, fuel, mass, thrust, flow, avgIsp, dv, twr, engineCount, partCount };
+    const twr = mass > 0 ? liftoffThrust / (mass * G0) : 0;
+    return { dry, fuel, mass, thrust, flow, avgIsp, dv, twr, liftoffThrust, engineCount, partCount };
   }
 
   // ===== UI 渲染 =====
@@ -1173,9 +1303,10 @@
     if (!el) return;
     if (state.flightMode && flight) {
       const st = flight.stages[flight.activeStage] || { fuel: 0, thrust: 0 };
-      const altKm = flight.pos.y.toFixed(2);
+      const altKm = (Math.hypot(flight.pos.x, PLANET_R + flight.pos.y) - PLANET_R).toFixed(2);
       const speedMs = (Math.hypot(flight.vel.x, flight.vel.y) * 1000).toFixed(1);
-      const attitudeDeg = Math.atan2(flight.vel.x, flight.vel.y) * 180 / Math.PI;
+      const attitudeDeg = (flight.attitude || 0) * 180 / Math.PI;
+      const velAngleDeg = Math.atan2(flight.vel.x, flight.vel.y) * 180 / Math.PI;
       const orbit = computeOrbitInfo();
       let html = "";
       html += "<div class='asm-stat-row'><span>⏱ 飞行时间</span><b>" + flight.time.toFixed(1) + " s</b></div>";
@@ -1183,6 +1314,7 @@
       html += "<div class='asm-stat-row'><span>📏 高度</span><b>" + altKm + " km</b></div>";
       html += "<div class='asm-stat-row'><span>🚀 速度</span><b>" + speedMs + " m/s</b></div>";
       html += "<div class='asm-stat-row'><span>📐 火箭姿态</span><b>" + attitudeDeg.toFixed(1) + "°</b></div>";
+      html += "<div class='asm-stat-row'><span>🧭 速度方向</span><b>" + velAngleDeg.toFixed(1) + "°</b></div>";
       html += "<div class='asm-stat-row'><span>⚖️ 质量</span><b>" + flight.mass.toFixed(2) + " t</b></div>";
       html += "<div class='asm-stat-row'><span>🔢 当前级</span><b>" + (flight.activeStage + 1) + " / " + flight.stages.length + "</b></div>";
       html += "<div class='asm-stat-row'><span>🛢️ 当前级燃料</span><b>" + (st.fuel || 0).toFixed(1) + " t</b></div>";
@@ -1190,6 +1322,9 @@
       if (orbit) {
         html += "<div class='asm-stat-row'><span>📐 偏心率</span><b>" + (orbit.e === Infinity ? "∞" : orbit.e.toFixed(3)) + "</b></div>";
         html += "<div class='asm-stat-row'><span>📍 近地点</span><b>" + (orbit.periapsis !== null && orbit.periapsis !== undefined ? (orbit.periapsis - PLANET_R).toFixed(1) + " km" : "-") + "</b></div>";
+      }
+      if (flight.orbitAchieved) {
+        html += "<div style='margin-top:6px; color:#7dff9a; font-size:12px'>✅ 已入轨，自动演示继续运行</div>";
       }
       if (flight.ended) {
         html += "<div style='margin-top:6px; color:#ffd27e; font-size:12px'>⏹ " + flight.endReason + "</div>";
@@ -1213,7 +1348,7 @@
       html += "<div class='asm-stat-row'><span>速度</span><b>0 m/s（静态试车）</b></div>";
       html += "<div class='asm-stat-row'><span>轨迹</span><b>未起飞</b></div>";
       html += "<div class='asm-stat-row'><span>火箭姿态</span><b>垂直 90°</b></div>";
-      html += "<div class='asm-stat-row'><span>理论加速度</span><b>" + (s.thrust > 0 && s.mass > 0 ? (s.thrust / s.mass).toFixed(1) : "0") + " m/s²</b></div>";
+      html += "<div class='asm-stat-row'><span>理论加速度</span><b>" + ((s.liftoffThrust || 0) > 0 && s.mass > 0 ? (s.liftoffThrust / s.mass).toFixed(1) : "0") + " m/s²</b></div>";
       html += "</div>";
     }
     if (collisionIds.size) {
