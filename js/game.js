@@ -2332,6 +2332,13 @@ function tryDock() {
       }
       sat.docking = true;
       sat.science = sat.science || !!(rocket.parts && rocket.parts.science);
+      // 如果当前受控对象本身就是载荷，对接后它应合并进目标，不再作为独立载荷保留
+      if (rocket.__isSatellite) {
+        const idx = rocket.__satIndex;
+        const arr = getSatellites();
+        if (idx >= 0 && idx < arr.length) arr.splice(idx, 1);
+        rocket.__satIndex = -1;
+      }
       records.docks = (records.docks || 0) + 1;
       saveRecords();
       autoSave(true);

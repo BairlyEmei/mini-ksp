@@ -736,7 +736,7 @@
       for (const idx of group) {
         const def = getDef(state.stack[idx].partId);
         if (!def) continue;
-        dry += def.mass;
+        dry += def.mass + (def.payloadFuel || 0) + (def.payloadRcsFuel || 0);
         fuel += def.fuel || 0;
         if (def.thrust) {
           thrust += def.thrust;
@@ -747,7 +747,7 @@
         if (!groupSet.has(s.parentIndex)) continue;
         const def = getDef(s.partId);
         if (!def) continue;
-        dry += def.mass;
+        dry += def.mass + (def.payloadFuel || 0) + (def.payloadRcsFuel || 0);
         fuel += def.fuel || 0;
         if (def.thrust) {
           thrust += def.thrust;
@@ -1126,13 +1126,14 @@
 
   // ===== 统计 =====
   function computeStats() {
-    let dry = 0, fuel = 0, thrust = 0, flow = 0, engineCount = 0, partCount = 0;
+    let dry = 0, fuel = 0, payloadExtra = 0, thrust = 0, flow = 0, engineCount = 0, partCount = 0;
     const start = visibleStartIndex();
     for (let i = start; i < state.stack.length; i++) {
       const def = getDef(state.stack[i].partId);
       if (!def) continue;
       dry += def.mass;
       fuel += def.fuel || 0;
+      payloadExtra += (def.payloadFuel || 0) + (def.payloadRcsFuel || 0);
       partCount++;
       if (def.thrust) {
         thrust += def.thrust;
@@ -1148,6 +1149,7 @@
       if (!def) continue;
       dry += def.mass;
       fuel += def.fuel || 0;
+      payloadExtra += (def.payloadFuel || 0) + (def.payloadRcsFuel || 0);
       partCount++;
       if (def.thrust) {
         thrust += def.thrust;
@@ -1185,7 +1187,7 @@
       }
     }
 
-    const mass = dry + fuel;
+    const mass = dry + fuel + payloadExtra;
     const avgIsp = thrust > 0 && flow > 0 ? thrust / (flow * G0) : 0;
     const dv = dry > 0 && fuel > 0 && avgIsp > 0 ? avgIsp * G0 * Math.log((dry + fuel) / dry) : 0;
     const twr = mass > 0 ? liftoffThrust / (mass * G0) : 0;
