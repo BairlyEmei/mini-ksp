@@ -63,7 +63,7 @@ const DUNA = {
   orbitR: 4200,
   mu: 50,
   atmoHeight: 15,
-  angularSpeed: 0.00015,
+  angularSpeed: Math.sqrt(MU / (4200 * 4200 * 4200)),
 };
 let dunaAngle = 0.8;
 
@@ -633,7 +633,7 @@ function loadGameFromSlot(slot) {
   applyPageZoom();
   applyTheme();
   currentSlot = slot;
-  if (rocket && !rocket.__isSatellite) {
+  if (rocket && !rocket.__isSatellite && !rocket.__released && !rocket.__docked) {
     const rockets = getRockets();
     if (rockets.indexOf(rocket) < 0) rockets.push(rocket);
     rocket = null;
@@ -718,7 +718,7 @@ function loadAutoSave() {
   applyPageZoom();
   applyTheme();
   currentSlot = "auto";
-  if (rocket && !rocket.__isSatellite) {
+  if (rocket && !rocket.__isSatellite && !rocket.__released && !rocket.__docked) {
     const rockets = getRockets();
     if (rockets.indexOf(rocket) < 0) rockets.push(rocket);
     rocket = null;
@@ -1551,7 +1551,7 @@ function getBuildConfig() {
 }
 
 function buildStats(cfg) {
-  const payloadMass = cfg.payloadEnabled ? 0.5 : 0;
+  const payloadMass = cfg.payloadEnabled ? 0.5 + SATELLITE_FUEL + (cfg.rcsTankEnabled ? SATELLITE_RCS_FUEL : 0) : 0;
   const boosterMass = (cfg.boostersEnabled ? cfg.boosterCount : 0) * (BOOSTER.dry + BOOSTER.fuel);
   const boosterThrust = (cfg.boostersEnabled ? cfg.boosterCount : 0) * BOOSTER.thrust;
   const extraMass = (cfg.fairingEnabled ? EXTRA_PARTS.fairing : 0)
@@ -1566,7 +1566,7 @@ function buildStats(cfg) {
   const s3Dry = (cfg.enable3 ? POD.mass + cfg.eng3.mass + cfg.tank3 * TANK.dry : 0);
   const s3Init = s3Dry + s3Fuel;
   const s2Fuel = cfg.tank2 * TANK.fuel;
-  const s2Dry = POD.mass + cfg.eng2.mass + cfg.tank2 * TANK.dry;
+  const s2Dry = (cfg.enable3 ? cfg.eng2.mass + cfg.tank2 * TANK.dry : POD.mass + cfg.eng2.mass + cfg.tank2 * TANK.dry);
   const s2Init = s2Dry + s2Fuel;
   const s1Fuel = cfg.tank1 * TANK.fuel;
   const s1Dry = cfg.eng1.mass + cfg.tank1 * TANK.dry;
@@ -1574,10 +1574,13 @@ function buildStats(cfg) {
   const twr = (cfg.eng1.thrust + boosterThrust) / (total * G0);
   // 粗略真空 Δv（从下往上逐级计算）
   let dv = 0;
-  // 第一级（含助推器与附加部件）
+  // 第一级（含助推器与附加部件；按主发动机+助推器联合比冲估算）
   let mBefore = total;
   let mAfter = s1Dry + s2Init + s3Init + payloadMass + extraMass;
-  dv += cfg.eng1.isp * G0 * Math.log(mBefore / mAfter);
+  const mainFlow = cfg.eng1.thrust / (cfg.eng1.isp * G0);
+  const boosterFlow = boosterThrust > 0 ? boosterThrust / (BOOSTER.isp * G0) : 0;
+  const firstIsp = (cfg.eng1.thrust + boosterThrust) / ((mainFlow + boosterFlow) * G0);
+  dv += firstIsp * G0 * Math.log(mBefore / mAfter);
   // 第二级
   mBefore = s2Init + s3Init + payloadMass + extraMass;
   mAfter = s2Dry + s3Init + payloadMass + extraMass;
@@ -1632,7 +1635,7 @@ function createRocket(cfg) {
   // 第二级
   stages.unshift({
     name: "第二级",
-    dryMass: POD.mass + cfg.eng2.mass + cfg.tank2 * TANK.dry,
+    dryMass: (cfg.enable3 ? cfg.eng2.mass + cfg.tank2 * TANK.dry : POD.mass + cfg.eng2.mass + cfg.tank2 * TANK.dry),
     fuel: cfg.tank2 * TANK.fuel,
     fuelCap: cfg.tank2 * TANK.fuel,
     engine: cfg.eng2,
@@ -1670,7 +1673,7 @@ function createRocket(cfg) {
     rcsUsed: false,
     fineUsed: false,
     autoPilotUsed: false,
-    payload: { enabled: !!cfg.payloadEnabled, mass: 0.5, deployed: false },
+    payload: { enabled: !!cfg.payloadEnabled, mass: cfg.payloadEnabled ? 0.5 + SATELLITE_FUEL + (cfg.rcsTankEnabled ? SATELLITE_RCS_FUEL : 0) : 0, deployed: false },
     crewed: !!cfg.crewedEnabled,
     vehicleType: cfg.vehicleType || "custom",
     uid: "rocket_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
@@ -1696,7 +1699,7 @@ function createRocket(cfg) {
 }
 
 function rocketMass(r) {
-  if (r.__isSatellite) return r.mass || 0.8;
+  if (r.__isSatellite) return (r.mass || 0.8) + (r.fuel || 0) + (r.rcsFuel || 0);
   let m = 0;
   for (const st of r.stages) {
     if (!st.decoupled) m += st.dryMass + st.fuel;
@@ -1895,7 +1898,7 @@ function hasCommLink(satOrRocket) {
   const rr = Math.hypot(satOrRocket.x, satOrRocket.y);
   const alt = rr - PLANET_R;
   const trackingLevel = getBuildingLevel("tracking") || 1;
-  // 地面站直接覆盖低轨：Lv1=1000km, Lv2=2000km, Lv3=4000km
+  // 地面站直接覆盖低轨：Lv1=1000km, Lv2=1500km, Lv3=2000km
   const groundRange = 500 + trackingLevel * 500;
   if (alt <= groundRange) return true;
   const sats = getSatellites();
@@ -2284,7 +2287,7 @@ function updatePhysics(r, dt) {
     const sp = Math.hypot(vx, vy);
     if (sp > 0.0001) {
       // 调校过的系数，让低空不会太假
-      const aDrag = 0.00004 * rho * sp * sp / Math.max(rocketMass(r), 0.1);
+      const aDrag = 0.02 * rho * sp * sp / Math.max(rocketMass(r), 0.1);
       ax -= aDrag * vx / sp;
       ay -= aDrag * vy / sp;
     }
@@ -2297,12 +2300,14 @@ function updatePhysics(r, dt) {
     const dAlt = ddist - DUNA.radius;
     if (dAlt >= 0 && dAlt < DUNA.atmoHeight) {
       const rhoD = Math.exp(-dAlt / 6);
-      const vx = r.vx, vy = r.vy;
-      const sp = Math.hypot(vx, vy);
+      const dunaVx = -DUNA.angularSpeed * dpD.y;
+      const dunaVy = DUNA.angularSpeed * dpD.x;
+      const rvx = r.vx - dunaVx, rvy = r.vy - dunaVy;
+      const sp = Math.hypot(rvx, rvy);
       if (sp > 0.0001) {
         const aDragD = 0.00003 * rhoD * sp * sp / Math.max(rocketMass(r), 0.1);
-        ax -= aDragD * vx / sp;
-        ay -= aDragD * vy / sp;
+        ax -= aDragD * rvx / sp;
+        ay -= aDragD * rvy / sp;
       }
     }
   }
@@ -2516,17 +2521,17 @@ function releaseModule() {
     fuelCap: modFuelCap,
     rcsFuel: (rocket.parts && rocket.parts.rcsTank) ? SATELLITE_RCS_FUEL : 0,
     rcsFuelCap: (rocket.parts && rocket.parts.rcsTank) ? SATELLITE_RCS_FUEL : 0,
-    mass: rocketMass(rocket),
+    mass: Math.max(0, rocketMass(rocket) - modFuel),
     angle: rocket.angle,
     throttle: rocket.throttle || 0,
   });
   saveRecords();
+  rocket.__released = true;
   autoSave(true);
   checkFleetAchievements();
   showMsg("📦 模块已留轨：" + (vt.name || "模块"), 3000);
   if (rocket.vehicleType === "relay") unlockAchievement("relay_user");
   saveFlightRecord(rocket, "模块部署");
-  rocket.__released = true;
   backToBuild();
 }
 
@@ -2587,12 +2592,12 @@ function tryDock() {
       }
       records.docks = (records.docks || 0) + 1;
       saveRecords();
+      rocket.__docked = true;
       autoSave(true);
       if (records.docks >= 5) unlockAchievement("dock_5");
       unlockAchievement("dock_success");
       showMsg("🔗 对接成功！已合并到 " + sat.name, 3000);
       saveFlightRecord(rocket, "对接成功");
-      rocket.__docked = true;
       backToBuild();
       return;
     }
@@ -4104,7 +4109,11 @@ function onKeyDown(e) {
     for (const id of panelIds) {
       const el = $(id);
       if (el && el.style.display !== "none") {
-        el.style.display = "none";
+        if (id === "tutorialPanel" && typeof window.closeTutorial === "function") {
+          window.closeTutorial();
+        } else {
+          el.style.display = "none";
+        }
         closed = true;
       }
     }
@@ -4463,23 +4472,27 @@ function loop(now) {
         showMsg("💥 火箭坠毁了，按 Tab/R 返回建造", 4000);
       } else if (rocket.landedOnMinmus) {
         state = "landed";
+        paused = true;
         unlockAchievement("minmus_landing");
         saveFlightRecord(rocket, "Minmus 着陆");
         autoSave(true);
         showMsg("🟢 已登陆 Minmus！按 Tab/R 返回", 4000);
       } else if (rocket.landedOnMoon) {
         state = "landed";
+        paused = true;
         unlockAchievement("muna_landing");
         saveFlightRecord(rocket, "Muna 着陆");
         autoSave(true);
         showMsg("🌙 已登陆 Muna！按 Tab/R 返回", 4000);
       } else if (rocket.landedOnDuna) {
         state = "landed";
+        paused = true;
         saveFlightRecord(rocket, "Duna 着陆");
         autoSave(true);
         showMsg("🔴 已登陆 Duna！按 Tab/R 返回", 4000);
       } else if (rocket.landed) {
         state = "landed";
+        paused = true;
         if (rocket.crewed) unlockAchievement("safe_return");
         saveFlightRecord(rocket, "安全着陆");
         autoSave(true);
@@ -4673,8 +4686,12 @@ function init() {
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", () => { keys = {}; });
   updateBuildUI();
-  // 自动存档：每 60 秒
-  setInterval(() => { autoSave(false); }, 60000);
+  // 自动存档：每 60 秒（开始选择界面不自动覆盖存档）
+  setInterval(() => {
+    const entry = $("entryScreen");
+    if (entry && entry.style.display !== "none") return;
+    autoSave(false);
+  }, 60000);
   // 在轨科学模块自动产出科学点
   setInterval(() => {
     let gained = 0;

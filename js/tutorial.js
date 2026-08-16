@@ -127,6 +127,9 @@
     }
   }
 
+  // 供游戏内 Esc 等通用关闭逻辑调用，确保关闭即标记教程完成
+  window.closeTutorial = closeTutorial;
+
   function init() {
     const openBtn = document.getElementById("tutorialBtn");
     if (openBtn) openBtn.addEventListener("click", openTutorial);

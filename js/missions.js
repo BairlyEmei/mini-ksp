@@ -18,7 +18,7 @@
     { id: "m7", name: "深空挑战", desc: "先入轨，再逃逸星球", icon: "☄️", rewardFunds: 4000, rewardScience: 120,
       check: (ctx) => ctx.rocket.orbited && ctx.rocket.escaped },
     { id: "m8", name: "三级火箭", desc: "使用三级火箭进入轨道", icon: "🏗️", rewardFunds: 2000, rewardScience: 50,
-      check: (ctx) => ctx.rocket.stages.length >= 3 && ctx.orb.periapsis != null && ctx.orb.periapsis > PLANET_R + ATM_HEIGHT && ctx.orb.e < 1 },
+      check: (ctx) => ctx.rocket.stages.length >= 3 && ctx.rocket.stages[2].fuelCap > 0 && ctx.orb.periapsis != null && ctx.orb.periapsis > PLANET_R + ATM_HEIGHT && ctx.orb.e < 1 },
     { id: "m9", name: "RCS 机动", desc: "使用 RCS 平移系统", icon: "🛸", rewardFunds: 800, rewardScience: 15,
       check: (ctx) => ctx.rocket.rcsUsed },
     { id: "m10", name: "精细大师", desc: "开启精细操控模式", icon: "🎯", rewardFunds: 500, rewardScience: 10,

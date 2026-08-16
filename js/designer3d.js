@@ -242,7 +242,7 @@
     {
       id: "heavy",
       name: "🚀 重型运载火箭",
-      desc: "三级重型火箭 + 4 枚固体助推器，适合大型载荷/深空任务。",
+      desc: "两级重型火箭 + 2 枚固体助推器，适合大型载荷/深空任务。",
       stack: ["engineLarge", "tank", "tank", "decoupler", "engineSmall", "tank", "pod", "payload", "fairing"],
       side: [
         { partId: "booster", parentIndex: 0 },
@@ -592,6 +592,10 @@
   }
 
   function moveSelected(dir) {
+    if (state.selectedId && state.side.some(s => s.id === state.selectedId)) {
+      showMsg("请先选中轴向部件，侧挂部件不能独立上移/下移。");
+      return;
+    }
     const i = selectedStackIndex();
     if (i === null) {
       showMsg("请先在装配树或 3D 视图中选中一个轴向部件。");
@@ -684,6 +688,12 @@
     if (!hasCore) {
       problems.push("⚠️ 缺少控制舱/指令舱，2D 发射配置始终包含 1.2t 控制舱。");
     }
+    for (const e of state.stack) {
+      if (e.partId === "tankL") {
+        problems.push("⚠️ 大型燃料箱无法无损映射到 2D 发射配置，请先移除或改用标准燃料箱。");
+        break;
+      }
+    }
     const groups = computeStageGroups();
     if (groups.length > 3) {
       problems.push("⚠️ 当前有 " + groups.length + " 个级，2D 发射配置最多支持 3 级。");
@@ -691,18 +701,38 @@
       // 第三级需要先进火箭技术（与 2D 的 enable3 解锁一致）
       problems.push("⚠️ 第三级需要先研究「先进火箭技术」。");
     }
-    // 每级多台发动机检查
+    // 每级多台发动机/数量上限/发动机位置检查
     groups.forEach((group, gi) => {
       let engineCount = 0;
+      let tankCount = 0;
+      const engineIds = [];
       for (const idx of group) {
         const pid = state.stack[idx].partId;
-        if (pid && pid.indexOf("engine") === 0) engineCount++;
+        if (pid && pid.indexOf("engine") === 0) {
+          engineCount++;
+          const eid = partIdToEngineId(pid);
+          if (eid) engineIds.push(eid);
+        } else if (pid === "tank" || pid === "tankL") {
+          tankCount++;
+        }
       }
       if (engineCount > 1) {
         problems.push("⚠️ 第 " + (gi + 1) + " 级有 " + engineCount + " 台发动机，2D 配置每级仅支持 1 台。");
       }
       if (engineCount === 0) {
         problems.push("⚠️ 第 " + (gi + 1) + " 级缺少发动机，无法映射到 2D 发射配置。");
+      }
+      const maxTanks = gi === 0 ? 6 : (gi === 1 ? 5 : 4);
+      if (tankCount > maxTanks) {
+        problems.push("⚠️ 第 " + (gi + 1) + " 级有 " + tankCount + " 个燃料箱，2D 配置该级最多支持 " + maxTanks + " 个。");
+      }
+      if (engineIds.length > 0) {
+        if (gi === 0 && engineIds.some(id => id !== "medium" && id !== "large")) {
+          problems.push("⚠️ 第一级发动机在 2D 中仅支持中型/大型。");
+        }
+        if (gi > 0 && engineIds.some(id => id !== "small" && id !== "medium" && id !== "ion")) {
+          problems.push("⚠️ 第 " + (gi + 1) + " 级发动机在 2D 中仅支持小型/中型/离子。");
+        }
       }
     });
     return problems;
@@ -1278,7 +1308,7 @@
     const mass = dry + fuel + payloadExtra;
     const avgIsp = thrust > 0 && flow > 0 ? thrust / (flow * G0) : 0;
     const finalMass = dry + payloadExtra;
-    const dv = dry > 0 && fuel > 0 && avgIsp > 0 && finalMass > 0 ? avgIsp * G0 * Math.log((dry + fuel) / finalMass) : 0;
+    const dv = dry > 0 && fuel > 0 && avgIsp > 0 && finalMass > 0 ? avgIsp * G0 * Math.log((dry + fuel + payloadExtra) / finalMass) : 0;
     const twr = mass > 0 ? liftoffThrust / (mass * G0) : 0;
     return { dry, fuel, mass, thrust, flow, avgIsp, dv, twr, liftoffThrust, engineCount, partCount };
   }
@@ -2351,15 +2381,28 @@
       // 说明手册打开时，3D 工作台不拦截按键，交给手册处理
       const manual = $("manualPanel");
       if (manual && manual.style.display === "flex") return;
+      // 保留 3D 面板内表单控件的键盘操作，但阻止事件冒泡到主游戏
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) {
+        e.stopImmediatePropagation();
+        return;
+      }
+      // F1 交给手册系统
+      if (e.code === "F1") return;
       if (e.code === "Space") {
         e.preventDefault();
         e.stopImmediatePropagation();
         toggleFire();
-      } else if (e.key === "Escape") {
+        return;
+      }
+      if (e.key === "Escape") {
         e.preventDefault();
         e.stopImmediatePropagation();
         closePanel();
+        return;
       }
+      e.preventDefault();
+      e.stopImmediatePropagation();
     }, true);
 
     window.addEventListener("resize", () => {
