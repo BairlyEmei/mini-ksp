@@ -14,29 +14,37 @@
   }
 
   function orbitStepContent() {
-    const orbitSvg = "<svg viewBox='0 0 240 150' style='width:100%;background:#0a1428;border-radius:8px'>"
-      + "<ellipse cx='120' cy='75' rx='95' ry='50' fill='none' stroke='#00e5ff' stroke-width='2' stroke-dasharray='6 4'/>"
-      + "<circle cx='40' cy='75' r='24' fill='#1a3a5a' stroke='#4d9fff' stroke-width='2'/>"
-      + "<circle cx='25' cy='75' r='3' fill='#7dff9a'/><text x='10' y='70' fill='#7dff9a' font-size='10'>Pe 近点</text>"
-      + "<circle cx='215' cy='75' r='3' fill='#ffd27e'/><text x='198' y='70' fill='#ffd27e' font-size='10'>Ap 远点</text>"
-      + "<path d='M 120 25 Q 170 30 190 55' fill='none' stroke='#fff' stroke-width='1.5'/>"
-      + "<polygon points='193,52 194,65 183,58' fill='#fff'/>"
+    const orbitSvg = "<svg viewBox='0 0 260 170' style='width:100%;background:#0a1428;border-radius:8px'>"
+      + "<circle cx='52' cy='85' r='68' fill='none' stroke='#2a4a6a' stroke-width='1' stroke-dasharray='3 5'/>"
+      + "<ellipse cx='132' cy='85' rx='100' ry='55' fill='none' stroke='#00e5ff' stroke-width='2.5'/>"
+      + "<circle cx='52' cy='85' r='22' fill='#1a3a5a' stroke='#4d9fff' stroke-width='2'/>"
+      + "<circle cx='32' cy='85' r='4' fill='#7dff9a'/><text x='12' y='80' fill='#7dff9a' font-size='11'>Pe 近地点</text>"
+      + "<circle cx='232' cy='85' r='4' fill='#ffd27e'/><text x='210' y='80' fill='#ffd27e' font-size='11'>Ap 远地点</text>"
+      + "<g transform='translate(45,58) rotate(-43)'><polygon points='-6,-5 9,0 -6,5' fill='#fff'/></g>"
+      + "<text x='16' y='42' fill='#fff' font-size='10'>飞行器</text>"
+      + "<line x1='70' y1='70' x2='95' y2='56' stroke='#fff' stroke-width='2'/>"
+      + "<polygon points='95,56 84,54 88,63' fill='#fff'/>"
+      + "<text x='100' y='48' fill='#fff' font-size='10'>飞行方向</text>"
       + "</svg>";
-    const escapeSvg = "<svg viewBox='0 0 240 150' style='width:100%;background:#0a1428;border-radius:8px'>"
-      + "<circle cx='70' cy='100' r='26' fill='#1a3a5a' stroke='#4d9fff' stroke-width='2'/>"
-      + "<ellipse cx='70' cy='100' rx='55' ry='34' fill='none' stroke='#00e5ff' stroke-width='1.5' stroke-dasharray='4 4'/>"
-      + "<path d='M 110 76 Q 150 30 225 15' fill='none' stroke='#ffb347' stroke-width='2'/>"
-      + "<polygon points='223,12 236,11 229,22' fill='#ffb347'/>"
-      + "<circle cx='110' cy='76' r='4' fill='#ffd27e'/><text x='116' y='79' fill='#ffd27e' font-size='10'>加速点</text>"
-      + "<text x='160' y='30' fill='#ffb347' font-size='10'>逃逸/转移方向</text>"
+    const escapeSvg = "<svg viewBox='0 0 260 170' style='width:100%;background:#0a1428;border-radius:8px'>"
+      + "<circle cx='70' cy='95' r='22' fill='#1a3a5a' stroke='#4d9fff' stroke-width='2'/>"
+      + "<circle cx='70' cy='95' r='50' fill='none' stroke='#2a4a6a' stroke-width='1.2' stroke-dasharray='4 5'/>"
+      + "<path d='M 105 60 Q 150 20 240 12' fill='none' stroke='#ffb347' stroke-width='2.5'/>"
+      + "<polygon points='240,12 228,10 233,21' fill='#ffb347'/>"
+      + "<circle cx='105' cy='60' r='5' fill='#ffd27e'/><text x='112' y='63' fill='#ffd27e' font-size='10'>加速点</text>"
+      + "<line x1='130' y1='45' x2='150' y2='32' stroke='#ffb347' stroke-width='2'/>"
+      + "<polygon points='150,32 139,30 144,39' fill='#ffb347'/>"
+      + "<text x='155' y='28' fill='#ffb347' font-size='10'>逃逸/转移方向</text>"
       + "</svg>";
-    const landSvg = "<svg viewBox='0 0 240 150' style='width:100%;background:#0a1428;border-radius:8px'>"
-      + "<circle cx='120' cy='140' r='65' fill='#1a3a5a' stroke='#4d9fff' stroke-width='2'/>"
-      + "<ellipse cx='120' cy='70' rx='100' ry='40' fill='none' stroke='#00e5ff' stroke-width='2' stroke-dasharray='6 4'/>"
-      + "<path d='M 205 60 Q 160 90 120 78' fill='none' stroke='#ff6b6b' stroke-width='2'/>"
-      + "<polygon points='122,74 117,83 126,81' fill='#ff6b6b'/>"
-      + "<circle cx='205' cy='60' r='4' fill='#fff'/>"
-      + "<text x='165' y='45' fill='#ff6b6b' font-size='10'>反向减速</text>"
+    const landSvg = "<svg viewBox='0 0 260 180' style='width:100%;background:#0a1428;border-radius:8px'>"
+      + "<circle cx='130' cy='165' r='60' fill='#1a3a5a' stroke='#4d9fff' stroke-width='2'/>"
+      + "<circle cx='130' cy='165' r='85' fill='none' stroke='#00e5ff' stroke-width='1.5' stroke-dasharray='5 5'/>"
+      + "<path d='M 130 80 C 100 80, 60 95, 70 105' fill='none' stroke='#ff6b6b' stroke-width='2.5'/>"
+      + "<polygon points='70,105 76,96 66,98' fill='#ff6b6b'/>"
+      + "<circle cx='130' cy='80' r='5' fill='#fff'/><text x='136' y='76' fill='#fff' font-size='10'>反向减速</text>"
+      + "<line x1='105' y1='90' x2='90' y2='96' stroke='#ff6b6b' stroke-width='2'/>"
+      + "<polygon points='90,96 98,93 94,101' fill='#ff6b6b'/>"
+      + "<text x='42' y='118' fill='#ff6b6b' font-size='10'>进入大气/接近表面</text>"
       + "</svg>";
 
     return "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:8px'>"
@@ -54,14 +62,14 @@
 
   const STEPS = [
     { title: "欢迎来到迷你坎巴拉", content: "这是一款 2D 火箭建造与轨道飞行游戏。你将学习如何设计火箭、发射、入轨、建设空间站，并挑战更遥远的太空任务。" },
-    { title: "1. 建造火箭", content: "在建造界面选择各级发动机、燃料箱数量。注意起飞推重比（TWR）必须大于 1，否则无法升空。未在科技树中研究的部件会被禁用。" },
+    { title: "1. 建造火箭", content: "游戏默认进入轨道视图。按 Tab 切换到建造视图，在建造界面选择各级发动机、燃料箱数量。注意起飞推重比（TWR）必须大于 1，否则无法升空。未在科技树中研究的部件会被禁用。" },
     { title: "2. 载具类型与载荷", content: "可以选择卫星、探测器、载人飞船、货运飞船、着陆器、空间站模块、中继星等载具类型，预设会自动配置对应模块。也可以切回自定义手动调整。" },
-    { title: "3. 发射与控制", content: "点击「发射」后，使用 ↑/W 增加油门，↓/S 减小油门，←/→ 或 A/D 旋转火箭。按空格进行级间分离。按 H 可开启自动入轨辅助。" },
+    { title: "3. 发射与控制", content: "点击「发射」后，火箭会出现在轨道视图的发射台上；使用 ↑/W 增加油门起飞，↓/S 减小油门，←/→ 或 A/D 旋转火箭。按空格进行级间分离。按 H 可开启自动入轨辅助。" },
     { title: "4. 入轨技巧", content: "离开大气层（70 km）后，逐渐转向水平方向加速。当近地点 Pe 高于 70 km 时，就进入了稳定轨道。" },
     { title: "4.5 三种轨道图解", content: orbitStepContent() },
-    { title: "5. 辅助功能", content: "按 T 切换 SAS（保持/速度/反速度/径向），按 E/Q 时间加速，按 P 暂停，按 M 打开轨道地图，按 . 打开全局地图，按 Z/X 缩放，按 O 打开显示设置。" },
-    { title: "6. 进阶操控", content: "按 F 开启 RCS，使用 I/K/J/L 平移；按 V 开启精细操控；按 G 显示机动节点；按 Y 切换目标天体；按 [ / ] 可真正切换并控制火箭或在轨载荷（载荷自带卫星推进器，可变轨）。" },
-    { title: "7. 多次发射与空间站", content: "每次任务完成后，已部署的卫星、释放的空间站模块会永久保留。返回建造界面后仍可用 [ / ] 或 M 重新接管停放的火箭/载荷。可以多次发射逐步建设星座和空间站。携带对接端口并低速接近目标即可自动对接；控制科学载荷时按 B 可进行科学实验。" },
+    { title: "5. 辅助功能", content: "按 Tab 可在轨道/建造视图间切换；按 T 切换 SAS（保持/速度/反速度/径向），按 E/Q 时间加速，按 P 暂停，按 M 打开轨道地图，按 . 打开全局地图，按 Z/X 缩放，按 O 打开显示设置。" },
+    { title: "6. 进阶操控", content: "按 F 开启 RCS，使用 I/K/J/L 平移；按 V 开启精细操控；按 G 显示机动节点；按 Y 切换目标天体；按 [ / ] 可真正切换并控制火箭或在轨载荷（载荷自带卫星推进器，可变轨）。未受控物体会在轨道视图中继续运行。" },
+    { title: "7. 多次发射与空间站", content: "每次任务完成后，已部署的卫星、释放的空间站模块会永久保留。轨道视图左侧 HUD 小地图会显示所有星体与载荷位置，并高亮当前操纵对象。返回建造界面后仍可用 [ / ] 或 M 重新接管停放的火箭/载荷。可以多次发射逐步建设星座和空间站。携带对接端口并低速接近目标即可自动对接；控制科学载荷时按 B 可进行科学实验。" },
     { title: "8. 科技与建筑", content: "完成任务获得 Science 和 Funds。在「科技树」中研究新部件，在「建筑升级」中提升发射台、跟踪站、任务控制等级。" },
     { title: "9. 挑战与目标", content: "打开「任务」面板可以查看循序渐进的主线挑战：起飞、穿大气、入轨、环游、月球飞掠、逃逸、三级火箭、RCS 机动、空间站、中继星等。祝你好运！" },
   ];

@@ -124,7 +124,7 @@
         <h3>建造界面</h3>
         <ul>
           <li>选择载具类型、附加部件、第一/二/三级发动机与燃料箱数量。</li>
-          <li>点击「🚀 发射」进入飞行。</li>
+          <li>点击「🚀 发射」将火箭放置到发射台并进入轨道视图，按 ↑ 加大油门起飞。</li>
           <li>「💾 存设计 / 📂 读设计」保存与读取火箭设计。</li>
           <li>「🧊 3D 组装」进入 3D 自由组装与仿真工作台。</li>
           <li>「📚 手册」打开本说明手册。</li>
@@ -139,7 +139,8 @@
           <tr><td>T</td><td>切换 SAS</td></tr>
           <tr><td>E / Q</td><td>增加 / 减小时间加速</td></tr>
           <tr><td>P</td><td>暂停 / 继续</td></tr>
-          <tr><td>M</td><td>轨道地图 / 飞行视角（建造界面也可打开在轨轨道图）</td></tr>
+          <tr><td>Tab</td><td>轨道视图 / 建造视图切换</td></tr>
+          <tr><td>M</td><td>轨道地图 / 飞行视角</td></tr>
           <tr><td>Z / X</td><td>缩小 / 放大</td></tr>
           <tr><td>F</td><td>RCS 开关</td></tr>
           <tr><td>V</td><td>精细操控模式</td></tr>
@@ -154,7 +155,7 @@
           <tr><td>U</td><td>科技树</td></tr>
           <tr><td>O</td><td>显示设置</td></tr>
           <tr><td>Esc</td><td>关闭当前面板 / 手册</td></tr>
-          <tr><td>R</td><td>返回建造界面（保留停放的火箭/载荷，可用 [ / ] 或 M 重新接管）</td></tr>
+          <tr><td>R</td><td>返回建造界面（发射台附近有火箭时禁止）</td></tr>
           <tr><td>F1</td><td>打开 / 关闭说明手册（任何界面可用）</td></tr>
         </table>
         <h3>3D 工作台操作</h3>
@@ -198,7 +199,7 @@
           <li><b>点火测试</b>：静态试车，显示速度/轨迹/姿态/理论加速度。</li>
           <li><b>级分离测试</b>：验证多级分离逻辑。</li>
           <li><b>发射仿真</b>：真实弹道仿真，包含燃料消耗、重力、阻力、级间分离。</li>
-          <li><b>自动入轨演示</b>：时间加速 x400，自动验证能否稳定入轨。</li>
+          <li><b>自动入轨演示</b>：时间加速可在 x5 ~ x50 间以每档 x5 调节，自动验证能否稳定入轨。</li>
         </ul>
         <h3>沙盒模式</h3>
         <ul>
@@ -267,39 +268,47 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px">
           <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
             <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🛰️ 环绕轨道</div>
-            <svg viewBox="0 0 240 150" style="width:100%;background:#0a1428;border-radius:8px">
-              <ellipse cx="120" cy="75" rx="95" ry="50" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="6 4"/>
-              <circle cx="40" cy="75" r="24" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
-              <circle cx="25" cy="75" r="3" fill="#7dff9a"/><text x="10" y="70" fill="#7dff9a" font-size="10">Pe 近点</text>
-              <circle cx="215" cy="75" r="3" fill="#ffd27e"/><text x="198" y="70" fill="#ffd27e" font-size="10">Ap 远点</text>
-              <path d="M 120 25 Q 170 30 190 55" fill="none" stroke="#fff" stroke-width="1.5"/>
-              <polygon points="193,52 194,65 186,58" fill="#fff"/>
+            <svg viewBox="0 0 260 170" style="width:100%;background:#0a1428;border-radius:8px">
+              <circle cx="52" cy="85" r="68" fill="none" stroke="#2a4a6a" stroke-width="1" stroke-dasharray="3 5"/>
+              <ellipse cx="132" cy="85" rx="100" ry="55" fill="none" stroke="#00e5ff" stroke-width="2.5"/>
+              <circle cx="52" cy="85" r="22" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
+              <circle cx="32" cy="85" r="4" fill="#7dff9a"/><text x="12" y="80" fill="#7dff9a" font-size="11">Pe 近地点</text>
+              <circle cx="232" cy="85" r="4" fill="#ffd27e"/><text x="210" y="80" fill="#ffd27e" font-size="11">Ap 远地点</text>
+              <g transform="translate(45,58) rotate(-43)"><polygon points="-6,-5 9,0 -6,5" fill="#fff"/></g>
+              <text x="16" y="42" fill="#fff" font-size="10">飞行器</text>
+              <line x1="70" y1="70" x2="95" y2="56" stroke="#fff" stroke-width="2"/>
+              <polygon points="95,56 84,54 88,63" fill="#fff"/>
+              <text x="100" y="48" fill="#fff" font-size="10">飞行方向</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">火箭围绕行星做椭圆/近圆运动，近地点 Pe 高于大气层（70 km）。</div>
             <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：离开大气层后水平加速，直到 Pe &gt; 70 km 即可入轨。</div>
           </div>
           <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
             <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🌌 逃逸（转移）轨道</div>
-            <svg viewBox="0 0 240 150" style="width:100%;background:#0a1428;border-radius:8px">
-              <circle cx="70" cy="100" r="26" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
-              <ellipse cx="70" cy="100" rx="55" ry="34" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="4 4"/>
-              <path d="M 110 76 Q 150 30 225 15" fill="none" stroke="#ffb347" stroke-width="2"/>
-              <polygon points="223,12 236,11 229,22" fill="#ffb347"/>
-              <circle cx="110" cy="76" r="4" fill="#ffd27e"/><text x="116" y="79" fill="#ffd27e" font-size="10">加速点</text>
-              <text x="160" y="30" fill="#ffb347" font-size="10">逃逸/转移方向</text>
+            <svg viewBox="0 0 260 170" style="width:100%;background:#0a1428;border-radius:8px">
+              <circle cx="70" cy="95" r="22" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
+              <circle cx="70" cy="95" r="50" fill="none" stroke="#2a4a6a" stroke-width="1.2" stroke-dasharray="4 5"/>
+              <path d="M 105 60 Q 150 20 240 12" fill="none" stroke="#ffb347" stroke-width="2.5"/>
+              <polygon points="240,12 228,10 233,21" fill="#ffb347"/>
+              <circle cx="105" cy="60" r="5" fill="#ffd27e"/><text x="112" y="63" fill="#ffd27e" font-size="10">加速点</text>
+              <line x1="130" y1="45" x2="150" y2="32" stroke="#ffb347" stroke-width="2"/>
+              <polygon points="150,32 139,30 144,39" fill="#ffb347"/>
+              <text x="155" y="28" fill="#ffb347" font-size="10">逃逸/转移方向</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">速度超过逃逸速度，或沿转移轨道飞向 Muna / Minmus / Duna。</div>
             <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：在近地点沿速度方向加速，直到轨道变为双曲线/转移轨道。</div>
           </div>
           <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
             <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🦿 降落轨道</div>
-            <svg viewBox="0 0 240 150" style="width:100%;background:#0a1428;border-radius:8px">
-              <circle cx="120" cy="140" r="65" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
-              <ellipse cx="120" cy="70" rx="100" ry="40" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="6 4"/>
-              <path d="M 205 60 Q 160 90 120 78" fill="none" stroke="#ff6b6b" stroke-width="2"/>
-              <polygon points="122,74 117,83 126,81" fill="#ff6b6b"/>
-              <circle cx="205" cy="60" r="4" fill="#fff"/>
-              <text x="165" y="45" fill="#ff6b6b" font-size="10">反向减速</text>
+            <svg viewBox="0 0 260 180" style="width:100%;background:#0a1428;border-radius:8px">
+              <circle cx="130" cy="165" r="60" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
+              <circle cx="130" cy="165" r="85" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="5 5"/>
+              <path d="M 130 80 C 100 80, 60 95, 70 105" fill="none" stroke="#ff6b6b" stroke-width="2.5"/>
+              <polygon points="70,105 76,96 66,98" fill="#ff6b6b"/>
+              <circle cx="130" cy="80" r="5" fill="#fff"/><text x="136" y="76" fill="#fff" font-size="10">反向减速</text>
+              <line x1="105" y1="90" x2="90" y2="96" stroke="#ff6b6b" stroke-width="2"/>
+              <polygon points="90,96 98,93 94,101" fill="#ff6b6b"/>
+              <text x="42" y="118" fill="#ff6b6b" font-size="10">进入大气/接近表面</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">从轨道上反向减速，使近地点降低并最终接触地表。</div>
             <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：在远地点反向点火降低近地点，接近表面前垂直减速着陆。</div>
@@ -355,6 +364,9 @@
         </ul>
         <h3>在轨资产与多飞行器控制</h3>
         <ul>
+          <li>游戏默认先进入轨道视图；新存档的发射台为空，需在建造页面建造并“发射”后，火箭才会出现在发射台。</li>
+          <li>轨道视图左侧 HUD 顶部有小地图，实时显示星体、火箭和载荷位置，并高亮当前操纵对象。</li>
+          <li>在轨道视图中，未受控制的火箭/载荷会按原有轨道状态继续运动；离开轨道视图后全部暂停。</li>
           <li>可部署卫星、建立空间站、中继网络。</li>
           <li>在轨载荷自带小型推进器与 RCS 燃料，可用 <b>[ / ]</b> 切换控制权，进行变轨、对接、着陆等操作。</li>
           <li>返回建造界面后，停放的火箭和在轨载荷仍可通过 <b>[ / ]</b> 或 <b>M</b> 重新接管。</li>

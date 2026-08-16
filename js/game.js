@@ -196,7 +196,7 @@ function loadAchievements() {
 }
 function loadRecords() {
   return Object.assign(
-    { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
+    { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], rockets:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
     loadJSON(REC_KEY, {})
   );
 }
@@ -516,7 +516,7 @@ let currentSlot = null; // 当前正在使用的存档位，null 表示尚未绑
 function defaultRecords() {
   return {
     flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0,
-    history:[], funds:10000, science:0, reputation:0, satellites:[], docks:0,
+    history:[], funds:10000, science:0, reputation:0, satellites:[], rockets:[], docks:0,
     buildings:{ pad:1, tracking:1, mission:1 }
   };
 }
@@ -584,7 +584,7 @@ function loadGameFromSlot(slot) {
     return;
   }
   records = Object.assign(
-    { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
+    { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], rockets:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
     data.records || {}
   );
   achievements = data.achievements || {};
@@ -606,7 +606,7 @@ function loadGameFromSlot(slot) {
   applyTheme();
   currentSlot = slot;
   renderSaveSlots();
-  enterMainBuild();
+  enterOrbitView();
   showMsg("📂 已从存档位 " + slot + " 加载", 1800);
 }
 
@@ -643,7 +643,7 @@ function loadAutoSave() {
     return;
   }
   records = Object.assign(
-    { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
+    { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], rockets:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
     data.records || {}
   );
   achievements = data.achievements || {};
@@ -665,19 +665,86 @@ function loadAutoSave() {
   applyTheme();
   currentSlot = "auto";
   renderSaveSlots();
-  enterMainBuild();
+  enterOrbitView();
   showMsg("📂 已从自动存档恢复", 1800);
 }
 
-function enterMainBuild() {
+function enterOrbitView() {
   const entry = $("entryScreen");
   if (entry) entry.style.display = "none";
   const savePanel = $("savePanel");
   if (savePanel) savePanel.style.display = "none";
+  buildPanel.style.display = "none";
+  hud.style.display = "block";
+  help.style.display = "block";
+  resetBtn.style.display = "block";
+  state = "flight";
+  if (!rocket && getVesselCount() > 0) {
+    vesselIndex = 0;
+    switchVessel(0);
+  }
+}
+
+function isNearLaunchPad(obj) {
+  if (!obj) return false;
+  return Math.hypot(obj.x - 0, obj.y - PLANET_R) < 15;
+}
+
+function canSwitchToBuild() {
+  if (rocket && isNearLaunchPad(rocket)) return false;
+  for (const r of getRockets()) {
+    if (isNearLaunchPad(r)) return false;
+  }
+  for (const s of getSatellites()) {
+    if (isNearLaunchPad(s)) return false;
+  }
+  return true;
+}
+
+function switchToBuildView() {
+  if (state === "build") return false;
+  if (!canSwitchToBuild()) {
+    showMsg("🚫 发射台附近有火箭，无法返回建造", 1800);
+    return false;
+  }
+  saveActiveSatellite();
+  if (rocket && !rocket.__isSatellite && !rocket.crashed) {
+    parkActiveRocket();
+  }
+  saveRecords();
+  state = "build";
+  rocket = null;
+  timeWarp = 1;
+  paused = false;
+  mapView = false;
+  globalMap = false;
+  rcsOn = false;
+  fineMode = false;
+  showNode = false;
+  autoPilot = false;
+  vesselIndex = 0;
+  particles = [];
   buildPanel.style.display = "flex";
   hud.style.display = "none";
   help.style.display = "none";
   resetBtn.style.display = "none";
+  msgBox.style.display = "none";
+  updateBuildUI();
+  return true;
+}
+
+function switchToOrbitView() {
+  if (state !== "build") return false;
+  state = "flight";
+  buildPanel.style.display = "none";
+  hud.style.display = "block";
+  help.style.display = "block";
+  resetBtn.style.display = "block";
+  if (!rocket && getVesselCount() > 0) {
+    vesselIndex = 0;
+    switchVessel(0);
+  }
+  return true;
 }
 
 function newGame() {
@@ -693,7 +760,7 @@ function newGame() {
   currentSlot = null;
   parkedRocket = null;
   rocket = null;
-  state = "build";
+  state = "flight";
   timeWarp = 1;
   paused = false;
   mapView = false;
@@ -710,7 +777,7 @@ function newGame() {
   applyPageZoom();
   applyTheme();
   updateBuildUI();
-  enterMainBuild();
+  enterOrbitView();
   if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("gameEntered"));
   showMsg("🆕 已新建游戏，开始你的太空计划！", 2200);
 }
@@ -765,6 +832,7 @@ function renderSaveSlots() {
     const funds = data && data.records ? (data.records.funds || 0) : 0;
     const science = data && data.records ? (data.records.science || 0) : 0;
     const sats = data && data.records && data.records.satellites ? data.records.satellites.length : 0;
+    const rockets = data && data.records && data.records.rockets ? data.records.rockets.length : 0;
     const historyCount = data && data.records && data.records.history ? data.records.history.length : 0;
     const isCurrent = currentSlot === i;
     const borderColor = isCurrent ? "#00e5ff" : (occupied ? "#2d4a75" : "#1d3152");
@@ -774,7 +842,7 @@ function renderSaveSlots() {
     html += "<div style='color:#8fa6c8; font-size:12px'>" + (occupied ? "有存档" : "空存档") + (isCurrent ? " · 当前" : "") + "</div>";
     html += "</div>";
     if (occupied) {
-      html += "<div style='color:#8fa6c8; font-size:12px; margin-top:4px'>" + time + " | 发射 " + flights + " 次 | 历史 " + historyCount + " 条 | 💰 " + funds + " | 🔬 " + science + " | 🛰️ " + sats + "</div>";
+      html += "<div style='color:#8fa6c8; font-size:12px; margin-top:4px'>" + time + " | 发射 " + flights + " 次 | 历史 " + historyCount + " 条 | 💰 " + funds + " | 🔬 " + science + " | 🛰️ " + sats + " | 🚀 " + rockets + "</div>";
     } else {
       html += "<div style='color:#8fa6c8; font-size:12px; margin-top:4px'>空存档位，可保存当前进度到这里</div>";
     }
@@ -1504,6 +1572,11 @@ function getSatellites() {
   return records.satellites;
 }
 
+function getRockets() {
+  records.rockets = records.rockets || [];
+  return records.rockets;
+}
+
 function normalizeSatellite(sat) {
   if (!sat) return sat;
   const vt = VEHICLE_TYPES[sat.type] || VEHICLE_TYPES.satellite;
@@ -1523,6 +1596,13 @@ function normalizeSatellite(sat) {
   if (typeof sat.landedOnMinmus !== "boolean") sat.landedOnMinmus = false;
   if (typeof sat.crashed !== "boolean") sat.crashed = false;
   if (typeof sat.name !== "string" || !sat.name) sat.name = (vt.name || "卫星") + " 载荷";
+  // 让载荷也能被统一物理积分：补上空级/助推器结构
+  if (!Array.isArray(sat.stages)) sat.stages = [];
+  if (!sat.boosters) sat.boosters = { enabled:false, count:0, fuel:0, fuelCap:0, jettisoned:true };
+  if (!sat.payload) sat.payload = { enabled:false, mass:0, deployed:true };
+  if (typeof sat.crewed !== "boolean") sat.crewed = false;
+  if (!sat.milestones) sat.milestones = { launch:true, atmo:true, orbit:true, escape:false };
+  sat.__isSatellite = true;
   return sat;
 }
 
@@ -1586,15 +1666,36 @@ function saveActiveSatellite() {
   saveRecords();
 }
 
+function getAllVesselEntries() {
+  const entries = [];
+  if (rocket && !rocket.__isSatellite) {
+    entries.push({ kind: "activeRocket", data: rocket });
+  }
+  const rockets = getRockets();
+  for (let i = 0; i < rockets.length; i++) {
+    entries.push({ kind: "rocket", index: i, data: rockets[i] });
+  }
+  const sats = getSatellites();
+  for (let i = 0; i < sats.length; i++) {
+    if (rocket && rocket.__isSatellite && rocket.__satIndex === i) {
+      entries.push({ kind: "activeSatellite", satIndex: i, data: rocket });
+    } else {
+      entries.push({ kind: "satellite", satIndex: i, data: sats[i] });
+    }
+  }
+  return entries;
+}
+
 function getVesselCount() {
-  return 1 + getSatellites().length;
+  return getAllVesselEntries().length;
 }
 
 function getVesselName(index) {
-  if (index === 0) return "火箭";
-  const sats = getSatellites();
-  const sat = sats[index - 1];
-  return sat ? (sat.name || "卫星 " + index) : "火箭";
+  const entries = getAllVesselEntries();
+  const e = entries[index];
+  if (!e) return "未知";
+  if (e.data && e.data.name) return e.data.name;
+  return (e.kind === "activeRocket" || e.kind === "rocket") ? "火箭" : "载荷";
 }
 
 function hasCommLink(satOrRocket) {
@@ -1616,40 +1717,50 @@ function hasCommLink(satOrRocket) {
   return false;
 }
 
-function switchVessel(index) {
-  const sats = getSatellites();
-  const total = getVesselCount();
-  if (index < 0 || index >= total) return;
-  // 先保存当前正在控制的在轨载荷
+function saveActiveVessel() {
   saveActiveSatellite();
-  if (index === 0) {
-    // 切回火箭：优先恢复之前停放的火箭；没有则返回建造界面
-    if (parkedRocket) {
-      rocket = parkedRocket;
-      parkedRocket = null;
-      vesselIndex = 0;
-      state = "flight";
-      globalMap = false;
-      mapView = false;
-      buildPanel.style.display = "none";
-      hud.style.display = "block";
-      help.style.display = "block";
-      resetBtn.style.display = "block";
-      showMsg("当前飞行器：火箭", 800);
-    } else {
-      vesselIndex = 0;
-      showMsg("没有正在飞行的火箭，返回建造界面", 1200);
-      backToBuild();
-    }
+}
+
+function parkActiveRocket() {
+  if (rocket && !rocket.__isSatellite) {
+    const rockets = getRockets();
+    if (rockets.indexOf(rocket) < 0) rockets.push(rocket);
+  }
+}
+
+function switchVessel(index) {
+  const entries = getAllVesselEntries();
+  if (index < 0 || index >= entries.length) return;
+  const target = entries[index];
+  // 目标就是当前活动物体时无需切换
+  if ((target.kind === "activeRocket" && rocket && !rocket.__isSatellite) ||
+      (target.kind === "activeSatellite" && rocket && rocket.__isSatellite && rocket.__satIndex === target.satIndex)) {
+    vesselIndex = index;
     return;
   }
-  // 当前是火箭且要切到在轨载荷：把火箭停放起来，避免丢失
+  // 保存当前活动载荷
+  saveActiveSatellite();
+  // 当前是普通火箭且要切走：放入停放火箭列表，保证切换过程中不丢失
   if (rocket && !rocket.__isSatellite) {
-    parkedRocket = rocket;
+    const rockets = getRockets();
+    if (rockets.indexOf(rocket) < 0) rockets.push(rocket);
+    saveRecords();
   }
-  const sat = sats[index - 1];
-  if (!sat) return;
-  rocket = satelliteToRocket(sat, index - 1);
+  rocket = null;
+  // 重新获取列表（普通火箭可能已进入 records.rockets）
+  const entries2 = getAllVesselEntries();
+  const target2 = entries2[index];
+  if (!target2) return;
+  if (target2.kind === "rocket") {
+    const rockets = getRockets();
+    rocket = rockets[target2.index];
+    rockets.splice(target2.index, 1);
+  } else if (target2.kind === "satellite" || target2.kind === "activeSatellite") {
+    const sats = getSatellites();
+    rocket = satelliteToRocket(sats[target2.satIndex], target2.satIndex);
+  } else if (target2.kind === "activeRocket") {
+    rocket = target2.data;
+  }
   vesselIndex = index;
   state = "flight";
   sasMode = 0;
@@ -1666,7 +1777,7 @@ function switchVessel(index) {
   hud.style.display = "block";
   help.style.display = "block";
   resetBtn.style.display = "block";
-  trajectoryPoints = computeTrajectory(rocket);
+  if (rocket) trajectoryPoints = computeTrajectory(rocket);
   showMsg("已切换控制：" + getVesselName(index), 1200);
 }
 
@@ -2175,6 +2286,7 @@ function tryDock() {
   if (rocket.crashed || rocket.landed || rocket.landedOnMoon || rocket.landedOnMinmus) return;
   const sats = getSatellites();
   for (let i = 0; i < sats.length; i++) {
+    if (rocket.__isSatellite && rocket.__satIndex === i) continue;
     const sat = sats[i];
     if (!sat.docking) continue;
     const dist = Math.hypot(rocket.x - sat.x, rocket.y - sat.y);
@@ -3126,18 +3238,21 @@ function drawMap() {
     ctx.stroke();
   }
 
-  // 已部署卫星
-  const sats = getSatellites();
-  for (let i = 0; i < sats.length; i++) {
-    const sat = sats[i];
-    const sp = mapWorldToScreen(sat.x, sat.y);
-    const isStation = sat.type === "station" || (typeof sat.name === "string" && sat.name.indexOf("空间站") >= 0);
-    ctx.fillStyle = sat.relay ? "#ffaa55" : (isStation ? "#ffd27e" : "#6ec6ff");
+  // 所有在轨飞行器/载荷（受控火箭已单独绘制）
+  const entries = getAllVesselEntries();
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    if (e.kind === "activeRocket") continue;
+    const d = e.data;
+    if (!d) continue;
+    const sp = mapWorldToScreen(d.x, d.y);
+    const isStation = d.type === "station" || (typeof d.name === "string" && d.name.indexOf("空间站") >= 0);
+    ctx.fillStyle = d.relay ? "#ffaa55" : (isStation ? "#ffd27e" : "#6ec6ff");
     const r = isStation ? 5 : 3;
     ctx.beginPath();
     ctx.arc(sp.x, sp.y, r, 0, Math.PI*2);
     ctx.fill();
-    if (vesselIndex === i + 1) {
+    if (vesselIndex === i) {
       ctx.strokeStyle = "#ffd27e";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -3224,16 +3339,17 @@ function drawGlobalMap() {
     ctx.fillText(b.def.name, bx + 8, by - 8);
   }
 
-  // 在轨载荷
-  const sats = getSatellites();
-  for (let i = 0; i < sats.length; i++) {
-    const sat = sats[i];
-    const sx = toX(sat.x), sy = toY(sat.y);
-    ctx.fillStyle = sat.relay ? "#ffaa55" : "#6ec6ff";
+  // 所有在轨飞行器/载荷（当前受控火箭由下方单独绘制）
+  const entries = getAllVesselEntries();
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    if (!e.data || e.kind === "activeRocket") continue;
+    const sx = toX(e.data.x), sy = toY(e.data.y);
+    ctx.fillStyle = e.data.relay ? "#ffaa55" : ((e.kind === "activeRocket" || e.kind === "rocket") ? "#ff9d7e" : "#6ec6ff");
     ctx.beginPath();
     ctx.arc(sx, sy, 3, 0, Math.PI*2);
     ctx.fill();
-    if (vesselIndex === i + 1) {
+    if (vesselIndex === i) {
       ctx.strokeStyle = "#ffd27e";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -3243,13 +3359,20 @@ function drawGlobalMap() {
   }
 
   // 当前火箭 / 停放火箭
-  const displayRocket = rocket || parkedRocket;
+  const displayRocket = rocket || getRockets()[0];
   if (displayRocket) {
     const rx = toX(displayRocket.x), ry = toY(displayRocket.y);
     ctx.fillStyle = "#ffd27e";
     ctx.beginPath();
     ctx.arc(rx, ry, 5, 0, Math.PI*2);
     ctx.fill();
+    if (rocket && vesselIndex === 0) {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rx, ry, 9, 0, Math.PI*2);
+      ctx.stroke();
+    }
     ctx.font = "bold 12px sans-serif";
     ctx.fillText(vesselName(), rx + 8, ry - 8);
   }
@@ -3257,6 +3380,83 @@ function drawGlobalMap() {
   ctx.fillStyle = "rgba(255,255,255,0.6)";
   ctx.font = "12px sans-serif";
   ctx.fillText("🌍 全局地图（. 关闭，Z/X 缩放）", 14, 30);
+}
+
+function drawMiniMap() {
+  const cv = $("miniMap");
+  if (!cv) return;
+  const mctx = cv.getContext("2d");
+  const w = cv.width, h = cv.height;
+  mctx.clearRect(0, 0, w, h);
+  mctx.fillStyle = "rgba(3,8,18,0.92)";
+  mctx.fillRect(0, 0, w, h);
+  const maxR = DUNA.orbitR * 1.15;
+  const scale = Math.min(w, h) * 0.38 / maxR;
+  const cx = w / 2, cy = h / 2;
+  const X = wx => cx + wx * scale;
+  const Y = wy => cy - wy * scale;
+
+  // 天体轨道参考线
+  mctx.strokeStyle = "rgba(120,160,220,0.25)";
+  mctx.lineWidth = 1;
+  mctx.setLineDash([3, 3]);
+  for (const b of [MOON, MINMUS, DUNA]) {
+    mctx.beginPath();
+    mctx.arc(cx, cy, b.orbitR * scale, 0, Math.PI * 2);
+    mctx.stroke();
+  }
+  mctx.setLineDash([]);
+
+  // 行星
+  const pr = Math.max(2, PLANET_R * scale);
+  mctx.fillStyle = "#2a4d7a";
+  mctx.beginPath();
+  mctx.arc(cx, cy, pr, 0, Math.PI * 2);
+  mctx.fill();
+  mctx.strokeStyle = "rgba(120,180,255,0.5)";
+  mctx.lineWidth = 1;
+  mctx.stroke();
+
+  // 星体实时位置
+  const bodies = [
+    { def: MOON, pos: getMoonPos(), color: "#cfe4ff" },
+    { def: MINMUS, pos: getMinmusPos(), color: "#a8e6a0" },
+    { def: DUNA, pos: getDunaPos(), color: "#ff9d7e" },
+  ];
+  for (const b of bodies) {
+    const bx = X(b.pos.x), by = Y(b.pos.y);
+    mctx.fillStyle = b.color;
+    mctx.beginPath();
+    mctx.arc(bx, by, Math.max(1.5, b.def.radius * scale), 0, Math.PI * 2);
+    mctx.fill();
+  }
+
+  // 发射台标记
+  const padX = X(0), padY = Y(PLANET_R);
+  mctx.fillStyle = "rgba(255,255,255,0.5)";
+  mctx.fillRect(padX - 1.5, padY - 1.5, 3, 3);
+
+  // 所有飞行器/载荷位置
+  const entries = getAllVesselEntries();
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    if (!e.data) continue;
+    const vx = X(e.data.x), vy = Y(e.data.y);
+    const isCurrent = (i === vesselIndex);
+    mctx.beginPath();
+    mctx.arc(vx, vy, isCurrent ? 4 : 2.5, 0, Math.PI * 2);
+    mctx.fillStyle = isCurrent ? "#ffd27e" : (e.kind === "activeRocket" || e.kind === "rocket" ? "#ff9d7e" : "#6ec6ff");
+    mctx.fill();
+    if (isCurrent) {
+      mctx.strokeStyle = "#ffffff";
+      mctx.lineWidth = 1;
+      mctx.stroke();
+    }
+  }
+
+  mctx.fillStyle = "rgba(255,255,255,0.45)";
+  mctx.font = "9px sans-serif";
+  mctx.fillText("小地图", 6, 12);
 }
 
 function draw() {
@@ -3268,21 +3468,39 @@ function draw() {
     drawGlobalMap();
     return;
   }
-  if (!rocket) return;
+  // 轨道视图允许没有活动火箭（新存档 / 刚从建造返回）
+  const viewR = rocket || { x:0, y:PLANET_R, vx:0, vy:0, angle:Math.PI/2 };
   if (mapView) {
-    drawMap();
+    if (rocket) {
+      drawMap();
+    } else {
+      drawGlobalMap();
+    }
     return;
   }
-  drawPlanet(rocket);
-  drawMuna(rocket);
-  drawMinmus(rocket);
-  drawDunaBody(rocket);
+  drawPlanet(viewR);
+  drawMuna(viewR);
+  drawMinmus(viewR);
+  drawDunaBody(viewR);
   if (state === "flight" || state === "crashed" || state === "orbited" || state === "landed") {
-    if (settings.showTrajectory) drawTrajectory(rocket);
-    if (settings.showVelocity) drawVelocityVector(rocket);
-    drawRocket(rocket);
-    if (settings.showAttitude) drawAttitudeIndicator(rocket);
-    drawParticles(rocket);
+    if (rocket) {
+      if (settings.showTrajectory) drawTrajectory(rocket);
+      if (settings.showVelocity) drawVelocityVector(rocket);
+      drawRocket(rocket);
+      if (settings.showAttitude) drawAttitudeIndicator(rocket);
+      drawParticles(rocket);
+    }
+    // 非受控物体也在轨道视图中显示为小点
+    const entries = getAllVesselEntries();
+    for (const e of entries) {
+      if (!e.data || e.data === rocket) continue;
+      const sp = worldToScreen(viewR, e.data.x, e.data.y);
+      if (sp.x < -20 || sp.x > W + 20 || sp.y < -20 || sp.y > H + 20) continue;
+      ctx.fillStyle = (e.kind === "activeRocket" || e.kind === "rocket") ? "#ff9d7e" : "#6ec6ff";
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 }
 
@@ -3291,8 +3509,54 @@ function vesselName() {
 }
 
 // ===== HUD =====
+function updateEmptyHUD() {
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set("hTime", "0.0 s");
+  set("hWarp", "x" + timeWarp);
+  set("hPause", paused ? "⏸ 已暂停" : "运行中");
+  set("hView", mapView ? "🗺 地图" : "轨道");
+  set("hAlt", "- km");
+  set("hSpeed", "- m/s");
+  set("hVSpeed", "- m/s");
+  set("hHSpeed", "- m/s");
+  set("hAngle", "-");
+  set("hStage", "-");
+  set("hFuel", "- t");
+  set("hMass", "- t");
+  set("hPe", "-");
+  set("hAp", "-");
+  set("hEcc", "-");
+  set("hPeriod", "-");
+  set("hThrottle", "0%");
+  const tb = $("throttleBar"); if (tb) tb.style.width = "0%";
+  set("hSas", "关闭");
+  const sb = $("sasBar"); if (sb) sb.style.width = "0%";
+  set("hRcs", "关闭");
+  set("hComm", "无活动飞行器");
+  set("hFine", "关闭");
+  set("hAuto", "关闭");
+  set("hPayload", "无");
+  set("hCrew", "无");
+  set("hOrbit", "等待建造火箭");
+  set("hTarget", targetBody);
+  set("hVessel", "无活动飞行器");
+  set("hVehicleType", "-");
+  set("hMoonDist", "-");
+  set("hMoonRel", "-");
+  set("hRendezvous", "-");
+  set("msLaunch", "⬜ 发射");
+  set("msAtmo", "⬜ 穿过大气层");
+  set("msOrbit", "⬜ 进入轨道");
+  set("msEscape", "⬜ 逃逸星球");
+  set("msMoon", "⬜ 接近月球");
+}
+
 function updateHUD(r) {
-  if (!r) return;
+  if (!r) {
+    updateEmptyHUD();
+    drawMiniMap();
+    return;
+  }
   const rr = Math.hypot(r.x, r.y);
   const alt = Math.max(0, rr - PLANET_R);
   const speed = Math.hypot(r.vx, r.vy);
@@ -3438,6 +3702,7 @@ function updateHUD(r) {
   if (speed * 1000 > records.bestSpeed) { records.bestSpeed = speed * 1000; recordChanged = true; }
   if (r.time > records.bestTime) { records.bestTime = r.time; recordChanged = true; }
   if (recordChanged) saveRecords();
+  drawMiniMap();
 }
 
 function showMsg(text, duration=1800) {
@@ -3473,9 +3738,23 @@ function onKeyDown(e) {
       return;
     }
   }
-  // R 在飞行、坠毁、入轨后都应能返回建造
+  // Tab：轨道视图 / 建造视图切换
+  if (e.code === "Tab") {
+    e.preventDefault();
+    if (state === "build") {
+      switchToOrbitView();
+    } else {
+      switchToBuildView();
+    }
+    return;
+  }
+  // R 在轨道视图返回建造（发射台附近有火箭时禁止）
   if (e.code === "KeyR") {
-    backToBuild();
+    if (state === "build") {
+      showMsg("已在建造界面", 800);
+    } else {
+      switchToBuildView();
+    }
     return;
   }
   if (e.code === "KeyC") {
@@ -3497,39 +3776,28 @@ function onKeyDown(e) {
   }
   // 建造界面也可以选择并接管在轨载荷 / 停放的火箭
   if (state === "build" && (e.code === "BracketLeft" || e.code === "BracketRight")) {
-    const sats = getSatellites();
-    const hasParked = !!parkedRocket;
-    if (sats.length === 0 && !hasParked) {
-      showMsg("没有在轨飞行器，先发射一个吧", 1600);
+    const total = getVesselCount();
+    if (total === 0) {
+      showMsg("没有在轨飞行器，先建造并发射一个吧", 1600);
       return;
     }
-    if (hasParked) {
-      const total = sats.length + 1;
-      vesselIndex = (e.code === "BracketLeft" ? vesselIndex - 1 + total : vesselIndex + 1) % total;
-    } else {
-      if (e.code === "BracketLeft") {
-        vesselIndex = vesselIndex <= 1 ? sats.length : vesselIndex - 1;
-      } else {
-        vesselIndex = vesselIndex >= sats.length ? 1 : vesselIndex + 1;
-      }
-    }
+    vesselIndex = (e.code === "BracketLeft" ? vesselIndex - 1 + total : vesselIndex + 1) % total;
     switchVessel(vesselIndex);
     return;
   }
   if (state === "build" && e.code === "KeyM") {
-    const sats = getSatellites();
-    const hasParked = !!parkedRocket;
-    if (sats.length === 0 && !hasParked) {
+    const total = getVesselCount();
+    if (total === 0) {
       showMsg("没有在轨飞行器，无法打开轨道地图", 1600);
       return;
     }
-    if (!hasParked && (vesselIndex < 1 || vesselIndex > sats.length)) vesselIndex = 1;
+    if (vesselIndex < 0 || vesselIndex >= total) vesselIndex = 0;
     switchVessel(vesselIndex);
     mapView = true;
     showMsg("🗺 轨道地图：" + getVesselName(vesselIndex), 1000);
     return;
   }
-  if (state !== "flight") return;
+  if (state === "build") return;
   if (e.code === "KeyP" || e.code === "Pause") {
     paused = !paused;
     showMsg(paused ? "⏸ 已暂停" : "▶ 继续", 1200);
@@ -3720,95 +3988,108 @@ function loop(now) {
   lastFrame = now;
   hideMsgIfExpired(now);
 
-  if ((state === "flight" || state === "landed") && rocket && !rocket.crashed && !paused) {
-    handleInput(rocket, dtReal);
-    // 物理子步（支持时间加速）
+  if ((state === "flight" || state === "landed") && !paused) {
+    // 所有在轨物体共同推进：受控物体接收输入，未受控物体按原有状态继续运行
     const simDt = dtReal * timeWarp;
     updateMoon(simDt);
     const steps = Math.max(1, Math.round(simDt / DT));
     const subDt = DT;
-    for (let i=0;i<steps;i++) updatePhysics(rocket, subDt);
-    // 尾焰粒子
-    const actSt = activeStage(rocket);
-    if (actSt && actSt.fuel > 0 && rocket.throttle > 0 && !rocket.crashed) {
-      const dx = Math.cos(rocket.angle), dy = Math.sin(rocket.angle);
-      for (let i=0;i<2;i++) {
-        const ox = (Math.random()-0.5)*0.008;
-        const oy = (Math.random()-0.5)*0.008;
-        spawnParticle(
-          rocket.x - dx*0.02 + ox,
-          rocket.y - dy*0.02 + oy,
-          -dx*(0.001+Math.random()*0.002) + rocket.vx*0.1,
-          -dy*(0.001+Math.random()*0.002) + rocket.vy*0.1,
-          0.4+Math.random()*0.6,
-          2+Math.random()*3,
-          Math.random()<0.3 ? "#7ec8ff" : "#ffb347"
-        );
+    if (rocket && !rocket.crashed) handleInput(rocket, dtReal);
+    for (let i=0;i<steps;i++) {
+      if (rocket && !rocket.crashed) updatePhysics(rocket, subDt);
+      const rockets = getRockets();
+      for (const r of rockets) {
+        if (!r.crashed) updatePhysics(r, subDt);
+      }
+      const sats = getSatellites();
+      for (let si=0; si<sats.length; si++) {
+        if (rocket && rocket.__isSatellite && rocket.__satIndex === si) continue;
+        if (!sats[si].crashed) updatePhysics(sats[si], subDt);
       }
     }
-    if (rocket.__isSatellite && rocket.fuel > 0 && rocket.throttle > 0 && !rocket.crashed) {
-      const dx = Math.cos(rocket.angle), dy = Math.sin(rocket.angle);
-      for (let i=0;i<1;i++) {
-        const ox = (Math.random()-0.5)*0.004;
-        const oy = (Math.random()-0.5)*0.004;
-        spawnParticle(
-          rocket.x - dx*0.012 + ox,
-          rocket.y - dy*0.012 + oy,
-          -dx*(0.0004+Math.random()*0.0006) + rocket.vx*0.1,
-          -dy*(0.0004+Math.random()*0.0006) + rocket.vy*0.1,
-          0.3+Math.random()*0.4,
-          1+Math.random()*2,
-          "#9fe8ff"
-        );
+    // 尾焰粒子（只给当前受控物体生成）
+    if (rocket && !rocket.crashed) {
+      const actSt = activeStage(rocket);
+      if (actSt && actSt.fuel > 0 && rocket.throttle > 0) {
+        const dx = Math.cos(rocket.angle), dy = Math.sin(rocket.angle);
+        for (let i=0;i<2;i++) {
+          const ox = (Math.random()-0.5)*0.008;
+          const oy = (Math.random()-0.5)*0.008;
+          spawnParticle(
+            rocket.x - dx*0.02 + ox,
+            rocket.y - dy*0.02 + oy,
+            -dx*(0.001+Math.random()*0.002) + rocket.vx*0.1,
+            -dy*(0.001+Math.random()*0.002) + rocket.vy*0.1,
+            0.4+Math.random()*0.6,
+            2+Math.random()*3,
+            Math.random()<0.3 ? "#7ec8ff" : "#ffb347"
+          );
+        }
       }
-    }
-    updateParticles(simDt);
-    tryDock();
-    if (state !== "flight") return; // 对接/释放后本帧直接结束
-    // 检查轨道达成
-    const orb = orbitalElements(rocket);
-    if (orb.periapsis != null && orb.periapsis > PLANET_R + ATM_HEIGHT && orb.e < 1 && !rocket.orbited) {
-      rocket.orbited = true;
-      records.orbits++;
-      saveRecords();
-      autoSave(true);
-      if (rocket.crewed) unlockAchievement("crewed_orbit");
-      showMsg("🎉 已进入稳定轨道！", 3000);
-    }
-    if (orb.periapsis != null && orb.periapsis > PLANET_R && orb.e >= 1 && !rocket.escaped) {
-      rocket.escaped = true;
-      records.escapes++;
-      saveRecords();
-      autoSave(true);
-      showMsg("🌌 已逃逸星球引力！", 3000);
-    }
-    // 定期更新轨迹
-    if (Math.floor(now/500) !== Math.floor((now-dtReal*1000)/500)) {
-      trajectoryPoints = computeTrajectory(rocket);
-    }
-    if (rocket.crashed) {
-      state = "crashed";
-      saveFlightRecord(rocket, "坠毁");
-      autoSave(true);
-      showMsg("💥 火箭坠毁了，按 R 重新建造", 4000);
-    } else if (rocket.landedOnMinmus) {
-      state = "landed";
-      unlockAchievement("minmus_landing");
-      saveFlightRecord(rocket, "Minmus 着陆");
-      autoSave(true);
-      showMsg("🟢 已登陆 Minmus！按 R 返回", 4000);
-    } else if (rocket.landedOnMoon) {
-      state = "landed";
-      unlockAchievement("muna_landing");
-      saveFlightRecord(rocket, "Muna 着陆");
-      autoSave(true);
-      showMsg("🌙 已登陆 Muna！按 R 返回", 4000);
-    } else if (rocket.landed) {
-      state = "landed";
-      if (rocket.crewed) unlockAchievement("safe_return");
-      saveFlightRecord(rocket, "安全着陆");
-      autoSave(true);
-      showMsg("🛬 安全着陆！按 R 返回", 4000);
+      if (rocket.__isSatellite && rocket.fuel > 0 && rocket.throttle > 0) {
+        const dx = Math.cos(rocket.angle), dy = Math.sin(rocket.angle);
+        for (let i=0;i<1;i++) {
+          const ox = (Math.random()-0.5)*0.004;
+          const oy = (Math.random()-0.5)*0.004;
+          spawnParticle(
+            rocket.x - dx*0.012 + ox,
+            rocket.y - dy*0.012 + oy,
+            -dx*(0.0004+Math.random()*0.0006) + rocket.vx*0.1,
+            -dy*(0.0004+Math.random()*0.0006) + rocket.vy*0.1,
+            0.3+Math.random()*0.4,
+            1+Math.random()*2,
+            "#9fe8ff"
+          );
+        }
+      }
+      updateParticles(simDt);
+      tryDock();
+      if (state === "build") return; // 对接/释放后若已切到建造，本帧结束
+      // 检查轨道达成
+      const orb = orbitalElements(rocket);
+      if (orb.periapsis != null && orb.periapsis > PLANET_R + ATM_HEIGHT && orb.e < 1 && !rocket.orbited) {
+        rocket.orbited = true;
+        records.orbits++;
+        saveRecords();
+        autoSave(true);
+        if (rocket.crewed) unlockAchievement("crewed_orbit");
+        showMsg("🎉 已进入稳定轨道！", 3000);
+      }
+      if (orb.periapsis != null && orb.periapsis > PLANET_R && orb.e >= 1 && !rocket.escaped) {
+        rocket.escaped = true;
+        records.escapes++;
+        saveRecords();
+        autoSave(true);
+        showMsg("🌌 已逃逸星球引力！", 3000);
+      }
+      // 定期更新轨迹
+      if (Math.floor(now/500) !== Math.floor((now-dtReal*1000)/500)) {
+        trajectoryPoints = computeTrajectory(rocket);
+      }
+      if (rocket.crashed) {
+        state = "crashed";
+        saveFlightRecord(rocket, "坠毁");
+        autoSave(true);
+        showMsg("💥 火箭坠毁了，按 Tab/R 返回建造", 4000);
+      } else if (rocket.landedOnMinmus) {
+        state = "landed";
+        unlockAchievement("minmus_landing");
+        saveFlightRecord(rocket, "Minmus 着陆");
+        autoSave(true);
+        showMsg("🟢 已登陆 Minmus！按 Tab/R 返回", 4000);
+      } else if (rocket.landedOnMoon) {
+        state = "landed";
+        unlockAchievement("muna_landing");
+        saveFlightRecord(rocket, "Muna 着陆");
+        autoSave(true);
+        showMsg("🌙 已登陆 Muna！按 Tab/R 返回", 4000);
+      } else if (rocket.landed) {
+        state = "landed";
+        if (rocket.crewed) unlockAchievement("safe_return");
+        saveFlightRecord(rocket, "安全着陆");
+        autoSave(true);
+        showMsg("🛬 安全着陆！按 Tab/R 返回", 4000);
+      }
     }
   }
   updateHUD(rocket);
@@ -3843,7 +4124,7 @@ function startFlight() {
   parkedRocket = null;
   globalMap = false;
   particles = [];
-  rocket.throttle = 1.0; // 默认全油门，方便直接起飞
+  rocket.throttle = 0; // 先放置在发射台，由玩家在轨道视图中手动起飞
 
   records.flights++;
   saveRecords();
@@ -3879,7 +4160,7 @@ function startFlight() {
   hud.style.display = "block";
   help.style.display = "block";
   resetBtn.style.display = "block";
-  showMsg("🚀 发射！全油门起飞，按 ↓ 可减速，按空格分离", 2500);
+  showMsg("🚀 火箭已放置在发射台！按 ↑ 加大油门起飞，Tab 可返回建造", 2500);
 }
 
 function backToBuild() {
@@ -3898,8 +4179,10 @@ function backToBuild() {
   // 普通火箭返回建造后仍保留在“停放”状态，可从建造界面用 [ / ] 或 M 重新接管；
   // 只有发射新火箭时才会丢弃这枚旧火箭。
   if (rocket && !rocket.__isSatellite && !rocket.crashed) {
-    parkedRocket = rocket;
+    const rockets = getRockets();
+    if (rockets.indexOf(rocket) < 0) rockets.push(rocket);
   }
+  saveRecords();
   state = "build";
   rocket = null;
   timeWarp = 1;
@@ -3986,7 +4269,7 @@ function init() {
   $("loadDesignBtn").addEventListener("click", loadDesign);
   $("statsBtn").addEventListener("click", toggleStats);
   $("closeStats").addEventListener("click", () => { $("statsPanel").style.display = "none"; });
-  resetBtn.addEventListener("click", backToBuild);
+  resetBtn.addEventListener("click", () => switchToBuildView());
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", () => { keys = {}; });

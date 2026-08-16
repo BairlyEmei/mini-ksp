@@ -261,6 +261,21 @@
             <button class="mini-btn" id="asmTestFire">🔥 测试点火</button>
             <button class="mini-btn" id="asmStageSep">✂️ 级分离测试</button>
             <button class="mini-btn" id="asmLaunchSim">🚀 发射仿真</button>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px">
+              <label style="color:#8fa6c8;white-space:nowrap">自动倍速</label>
+              <select id="asmAutoSpeed" style="flex:1">
+                <option value="5">x5</option>
+                <option value="10">x10</option>
+                <option value="15">x15</option>
+                <option value="20">x20</option>
+                <option value="25">x25</option>
+                <option value="30">x30</option>
+                <option value="35">x35</option>
+                <option value="40">x40</option>
+                <option value="45">x45</option>
+                <option value="50" selected>x50</option>
+              </select>
+            </div>
             <button class="mini-btn" id="asmAutoOrbit">🤖 自动入轨测试</button>
             <button class="mini-btn" id="asmExitTest">⏹ 退出测试</button>
             <button class="mini-btn" id="asmResetView">🎥 重置视角</button>
@@ -341,6 +356,7 @@
   </div>
 
   <div id="hud" class="panel">
+    <canvas id="miniMap" width="230" height="150" style="display:block; width:100%; max-width:230px; height:auto; background:rgba(3,8,18,0.92); border:1px solid rgba(0,229,255,0.25); border-radius:8px; margin-bottom:8px;"></canvas>
     <div class="title">📡 飞行数据</div>
     <div class="row-hud"><span>时间</span><span id="hTime">0.0 s</span></div>
     <div class="row-hud"><span>时间加速</span><span id="hWarp">x1</span></div>
@@ -408,18 +424,20 @@
     G 机动节点规划<br>
     Y 切换目标天体<br>
     [ / ] 切换并控制飞行器<br>
-    M 轨道地图（建造界面也可打开）<br>
+    M 轨道地图 / 飞行视角<br>
     . 全局地图 / 关闭<br>
+    Tab 轨道视图 / 建造视图切换<br>
     N 任务面板<br>
     C 成就 / 记录<br>
     U 科技树<br>
     O 显示设置<br>
     Esc 关闭当前面板<br>
-    R 返回建造（保留停放的火箭/载荷）<br>
+    R 返回建造（发射台附近有火箭时禁止）<br>
     <br>
     <b>提示</b><br>
     离开大气层后向侧方加速<br>让近地点高于 70 km 即可入轨<br>
-    携带对接端口并低速接近目标可自动对接
+    携带对接端口并低速接近目标可自动对接<br>
+    HUD 顶部小地图显示星体/载荷位置，黄点=当前操纵
   </div>
 </div>
 
