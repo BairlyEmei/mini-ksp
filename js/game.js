@@ -4053,19 +4053,19 @@ function onKeyDown(e) {
       return;
     }
     const now = performance.now();
-    if (tabTimer && now - lastTabTime < 200) {
+    if (tabTimer && now - lastTabTime < 300) {
       // 双击 Tab：切换控制目标
       clearTimeout(tabTimer);
       tabTimer = null;
       cycleVessel(1);
       return;
     }
-    // 第一次 Tab：延迟 200ms 后如果没有第二次，则切换到建造视图
+    // 第一次 Tab：延迟 300ms 后如果没有第二次，则切换到建造视图
     lastTabTime = now;
     tabTimer = setTimeout(() => {
       tabTimer = null;
       switchToBuildView();
-    }, 200);
+    }, 300);
     return;
   }
   // R 在轨道视图返回建造（发射台附近有火箭时禁止）
