@@ -1747,8 +1747,10 @@
       window.openPanel("assembly3DPanel");
       panel.classList.remove("panel-anim");
     } else {
-      panel.style.display = "block";
+      panel.style.display = "flex";
     }
+    // 该面板使用 flex 布局，不能使用通用 openPanel 的 block 显示
+    panel.style.display = "flex";
     state.panelOpen = true;
     if (!renderer) initScene();
     if (!renderer) {
