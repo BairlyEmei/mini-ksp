@@ -484,13 +484,13 @@ function loadDesign() {
       alert("还没有保存过的设计");
       return;
     }
-    $("eng1").value = data.eng1 || "large";
-    $("tank1").value = data.tank1 || 3;
-    $("eng2").value = data.eng2 || "small";
-    $("tank2").value = data.tank2 || 2;
+    $("eng1").value = data.eng1 != null ? data.eng1 : "large";
+    $("tank1").value = data.tank1 != null ? data.tank1 : 3;
+    $("eng2").value = data.eng2 != null ? data.eng2 : "small";
+    $("tank2").value = data.tank2 != null ? data.tank2 : 2;
     if ($("enable3")) $("enable3").checked = !!data.enable3;
-    if ($("eng3")) $("eng3").value = data.eng3 || "small";
-    if ($("tank3")) $("tank3").value = data.tank3 || 1;
+    if ($("eng3")) $("eng3").value = data.eng3 != null ? data.eng3 : "small";
+    if ($("tank3")) $("tank3").value = data.tank3 != null ? data.tank3 : 1;
     if ($("payloadEnabled")) $("payloadEnabled").checked = !!data.payloadEnabled;
     if ($("crewedEnabled")) $("crewedEnabled").checked = !!data.crewedEnabled;
     if ($("boostersEnabled")) $("boostersEnabled").checked = !!data.boostersEnabled;
@@ -555,17 +555,28 @@ function getCurrentDesignData() {
 
 function applyDesignData(d) {
   if (!d) return;
-  $("eng1").value = d.eng1 || "large";
-  $("tank1").value = d.tank1 || 3;
-  $("eng2").value = d.eng2 || "small";
-  $("tank2").value = d.tank2 || 2;
+  $("eng1").value = d.eng1 != null ? d.eng1 : "large";
+  $("tank1").value = d.tank1 != null ? d.tank1 : 3;
+  $("eng2").value = d.eng2 != null ? d.eng2 : "small";
+  $("tank2").value = d.tank2 != null ? d.tank2 : 2;
   if ($("enable3")) $("enable3").checked = !!d.enable3;
-  if ($("eng3")) $("eng3").value = d.eng3 || "small";
-  if ($("tank3")) $("tank3").value = d.tank3 || 1;
+  if ($("eng3")) $("eng3").value = d.eng3 != null ? d.eng3 : "small";
+  if ($("tank3")) $("tank3").value = d.tank3 != null ? d.tank3 : 1;
   if ($("payloadEnabled")) $("payloadEnabled").checked = !!d.payloadEnabled;
   if ($("crewedEnabled")) $("crewedEnabled").checked = !!d.crewedEnabled;
+  if ($("boostersEnabled")) $("boostersEnabled").checked = !!d.boostersEnabled;
+  if ($("boosterCount")) $("boosterCount").value = d.boosterCount != null ? d.boosterCount : 0;
+  if ($("fairingEnabled")) $("fairingEnabled").checked = !!d.fairingEnabled;
+  if ($("legsEnabled")) $("legsEnabled").checked = !!d.legsEnabled;
   if ($("parachuteEnabled")) $("parachuteEnabled").checked = !!d.parachuteEnabled;
+  if ($("solarEnabled")) $("solarEnabled").checked = !!d.solarEnabled;
+  if ($("dockingEnabled")) $("dockingEnabled").checked = !!d.dockingEnabled;
+  if ($("scienceEnabled")) $("scienceEnabled").checked = !!d.scienceEnabled;
+  if ($("antennaEnabled")) $("antennaEnabled").checked = !!d.antennaEnabled;
+  if ($("rcsTankEnabled")) $("rcsTankEnabled").checked = !!d.rcsTankEnabled;
+  if ($("vehicleType")) $("vehicleType").value = d.vehicleType || "custom";
   updateBuildUI();
+  if (typeof applyTechToUI === "function") applyTechToUI();
 }
 
 function saveGameToSlot(slot) {
@@ -580,6 +591,9 @@ function saveGameToSlot(slot) {
     design: getCurrentDesignData(),
     tech: unlockedTech,
     activeRocket: (rocket && !rocket.__isSatellite) ? rocket : null,
+    moonAngle: moonAngle,
+    minmusAngle: minmusAngle,
+    dunaAngle: dunaAngle,
   };
   saveJSON(SAVE_SLOT_PREFIX + slot, data);
   currentSlot = slot;
@@ -597,6 +611,9 @@ function loadGameFromSlot(slot) {
     { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], rockets:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
     data.records || {}
   );
+  moonAngle = data.moonAngle != null ? data.moonAngle : 1.0;
+  minmusAngle = data.minmusAngle != null ? data.minmusAngle : 2.0;
+  dunaAngle = data.dunaAngle != null ? data.dunaAngle : 0.8;
   rocket = data.activeRocket || null;
   achievements = data.achievements || {};
   settings = Object.assign(
@@ -622,6 +639,17 @@ function loadGameFromSlot(slot) {
     rocket = null;
   }
   saveRecords();
+  timeWarp = 1;
+  paused = false;
+  mapView = false;
+  globalMap = false;
+  rcsOn = false;
+  fineMode = false;
+  showNode = false;
+  autoPilot = false;
+  sasMode = 0;
+  vesselIndex = 0;
+  particles = [];
   renderSaveSlots();
   enterBuildView();
   showMsg("📂 已从存档位 " + slot + " 加载", 1800);
@@ -639,6 +667,9 @@ function autoSave(silent) {
     design: getCurrentDesignData(),
     tech: unlockedTech,
     activeRocket: (rocket && !rocket.__isSatellite) ? rocket : null,
+    moonAngle: moonAngle,
+    minmusAngle: minmusAngle,
+    dunaAngle: dunaAngle,
     auto: true,
   };
   saveJSON(AUTO_SAVE_KEY, data);
@@ -665,6 +696,9 @@ function loadAutoSave() {
     { flights:0, bestAltitude:0, bestSpeed:0, bestTime:0, orbits:0, escapes:0, history:[], funds:10000, science:0, reputation:0, satellites:[], rockets:[], docks:0, buildings:{ pad:1, tracking:1, mission:1 } },
     data.records || {}
   );
+  moonAngle = data.moonAngle != null ? data.moonAngle : 1.0;
+  minmusAngle = data.minmusAngle != null ? data.minmusAngle : 2.0;
+  dunaAngle = data.dunaAngle != null ? data.dunaAngle : 0.8;
   rocket = data.activeRocket || null;
   achievements = data.achievements || {};
   settings = Object.assign(
@@ -690,6 +724,17 @@ function loadAutoSave() {
     rocket = null;
   }
   saveRecords();
+  timeWarp = 1;
+  paused = false;
+  mapView = false;
+  globalMap = false;
+  rcsOn = false;
+  fineMode = false;
+  showNode = false;
+  autoPilot = false;
+  sasMode = 0;
+  vesselIndex = 0;
+  particles = [];
   renderSaveSlots();
   enterBuildView();
   showMsg("📂 已从自动存档恢复", 1800);
@@ -755,7 +800,7 @@ function switchToBuildView() {
     return false;
   }
   saveActiveSatellite();
-  if (rocket && !rocket.__isSatellite && !rocket.crashed) {
+  if (rocket && !rocket.__isSatellite && !rocket.crashed && !rocket.__docked && !rocket.__released) {
     parkActiveRocket();
   }
   saveRecords();
@@ -1540,7 +1585,7 @@ function buildStats(cfg) {
   // 第三级
   if (cfg.enable3 && s3Fuel > 0) {
     mBefore = s3Init + payloadMass + extraMass;
-    mAfter = s3Dry;
+    mAfter = s3Dry + payloadMass + extraMass;
     dv += cfg.eng3.isp * G0 * Math.log(mBefore / mAfter);
   }
   return { total, twr, dv, s1Fuel, s2Fuel, s3Fuel, s2Init, s1Dry, s2Dry, s3Init, s3Dry, enable3: !!cfg.enable3, boosterMass, boosterThrust, boosterCount: cfg.boostersEnabled ? cfg.boosterCount : 0 };
@@ -1618,6 +1663,7 @@ function createRocket(cfg) {
     landed: false,
     landedOnMoon: false,
     landedOnMinmus: false,
+    landedOnDuna: false,
     orbited: false,
     escaped: false,
     recorded: false,
@@ -1722,6 +1768,7 @@ function normalizeSatellite(sat) {
   if (typeof sat.landed !== "boolean") sat.landed = false;
   if (typeof sat.landedOnMoon !== "boolean") sat.landedOnMoon = false;
   if (typeof sat.landedOnMinmus !== "boolean") sat.landedOnMinmus = false;
+  if (typeof sat.landedOnDuna !== "boolean") sat.landedOnDuna = false;
   if (typeof sat.crashed !== "boolean") sat.crashed = false;
   if (typeof sat.name !== "string" || !sat.name) sat.name = (vt.name || "卫星") + " 载荷";
   if (!sat.uid) sat.uid = "sat_" + (sat.time || 0) + "_" + (sat.x || 0) + "_" + (sat.y || 0) + "_" + Math.random().toString(36).slice(2, 8);
@@ -1741,6 +1788,10 @@ function satelliteToRocket(sat, index) {
     __isSatellite: true,
     __satIndex: index,
     uid: sat.uid,
+    name: sat.name,
+    relay: !!sat.relay,
+    docking: !!sat.docking,
+    science: !!sat.science,
     stages: [],
     x: sat.x, y: sat.y,
     vx: sat.vx, vy: sat.vy,
@@ -1751,6 +1802,7 @@ function satelliteToRocket(sat, index) {
     landed: !!sat.landed,
     landedOnMoon: !!sat.landedOnMoon,
     landedOnMinmus: !!sat.landedOnMinmus,
+    landedOnDuna: !!sat.landedOnDuna,
     orbited: true,
     escaped: false,
     recorded: true,
@@ -1788,6 +1840,7 @@ function saveActiveSatellite() {
   sat.landed = !!rocket.landed;
   sat.landedOnMoon = !!rocket.landedOnMoon;
   sat.landedOnMinmus = !!rocket.landedOnMinmus;
+  sat.landedOnDuna = !!rocket.landedOnDuna;
   sat.crashed = !!rocket.crashed;
   sat.rcsUsed = rocket.rcsUsed || sat.rcsUsed || false;
   sat.fineUsed = rocket.fineUsed || sat.fineUsed || false;
@@ -2154,7 +2207,7 @@ function updatePhysics(r, dt) {
   const mdy = mp.y - ry;
   const rm = Math.hypot(mdx, mdy);
   if (rm > MOON.radius) {
-    const gm = -MOON.mu / (rm*rm*rm);
+    const gm = MOON.mu / (rm*rm*rm);
     ax += gm * mdx;
     ay += gm * mdy;
   }
@@ -2165,7 +2218,7 @@ function updatePhysics(r, dt) {
   const mdyMin = mpMin.y - ry;
   const rmMin = Math.hypot(mdxMin, mdyMin);
   if (rmMin > MINMUS.radius && MINMUS.mu > 0) {
-    const gmMin = -MINMUS.mu / (rmMin*rmMin*rmMin);
+    const gmMin = MINMUS.mu / (rmMin*rmMin*rmMin);
     ax += gmMin * mdxMin;
     ay += gmMin * mdyMin;
   }
@@ -2176,7 +2229,7 @@ function updatePhysics(r, dt) {
   const ddyD = dpDuna.y - ry;
   const rdD = Math.hypot(ddxD, ddyD);
   if (rdD > DUNA.radius && DUNA.mu > 0) {
-    const gdD = -DUNA.mu / (rdD*rdD*rdD);
+    const gdD = DUNA.mu / (rdD*rdD*rdD);
     ax += gdD * ddxD;
     ay += gdD * ddyD;
   }
@@ -2330,6 +2383,29 @@ function updatePhysics(r, dt) {
       r.throttle = 0;
     }
   }
+
+  // Duna 着陆 / 撞毁（有稀薄大气，允许降落伞辅助）
+  const dp2 = getDunaPos();
+  const ddx2 = dp2.x - r.x, ddy2 = dp2.y - r.y;
+  const rd2 = Math.hypot(ddx2, ddy2);
+  if (rd2 <= DUNA.radius + 0.05) {
+    const dunaVx = -DUNA.angularSpeed * dp2.y;
+    const dunaVy = DUNA.angularSpeed * dp2.x;
+    const relVD = Math.hypot(r.vx - dunaVx, r.vy - dunaVy);
+    if (canSoftLandHome(r, relVD)) {
+      r.landedOnDuna = true;
+      r.throttle = 0;
+      const surfR = DUNA.radius;
+      if (rd2 > 0.01) {
+        r.x = dp2.x + (ddx2 / rd2) * surfR;
+        r.y = dp2.y + (ddy2 / rd2) * surfR;
+      }
+      r.vx = dunaVx; r.vy = dunaVy;
+    } else {
+      r.crashed = true;
+      r.throttle = 0;
+    }
+  }
 }
 
 function stageRocket(r) {
@@ -2412,7 +2488,7 @@ function releaseModule() {
   const alt = rr - PLANET_R;
   const orb = orbitalElements(rocket);
   const inOrbit = orb.periapsis != null && orb.periapsis > PLANET_R + ATM_HEIGHT && orb.e < 1;
-  const onSurface = rocket.landed || rocket.landedOnMoon || rocket.landedOnMinmus;
+  const onSurface = rocket.landed || rocket.landedOnMoon || rocket.landedOnMinmus || rocket.landedOnDuna;
   if (!inOrbit && !onSurface) {
     showMsg("需要进入轨道或着陆后才能释放模块", 1500);
     return;
@@ -2450,6 +2526,7 @@ function releaseModule() {
   showMsg("📦 模块已留轨：" + (vt.name || "模块"), 3000);
   if (rocket.vehicleType === "relay") unlockAchievement("relay_user");
   saveFlightRecord(rocket, "模块部署");
+  rocket.__released = true;
   backToBuild();
 }
 
@@ -2480,7 +2557,7 @@ function runPayloadAction() {
 
 function tryDock() {
   if (!rocket || !rocket.parts || !rocket.parts.docking) return;
-  if (rocket.crashed || rocket.landed || rocket.landedOnMoon || rocket.landedOnMinmus) return;
+  if (rocket.crashed || rocket.landed || rocket.landedOnMoon || rocket.landedOnMinmus || rocket.landedOnDuna) return;
   const sats = getSatellites();
   for (let i = 0; i < sats.length; i++) {
     if (rocket.__isSatellite && rocket.__satIndex === i) continue;
@@ -2515,6 +2592,7 @@ function tryDock() {
       unlockAchievement("dock_success");
       showMsg("🔗 对接成功！已合并到 " + sat.name, 3000);
       saveFlightRecord(rocket, "对接成功");
+      rocket.__docked = true;
       backToBuild();
       return;
     }
@@ -3918,6 +3996,9 @@ function updateHUD(r) {
   } else if (r.landedOnMoon) {
     $("hOrbit").textContent = "🌙 Muna 着陆";
     $("hOrbit").className = "good";
+  } else if (r.landedOnDuna) {
+    $("hOrbit").textContent = "🔴 Duna 着陆";
+    $("hOrbit").className = "good";
   } else if (r.landed) {
     $("hOrbit").textContent = "🛬 已着陆";
     $("hOrbit").className = "good";
@@ -4049,7 +4130,7 @@ function onKeyDown(e) {
       }
     }
   }
-  // Tab：单击切换轨道/建造视图；在轨道视图中双击 Tab 切换控制目标
+  // Tab：双击切换控制目标（轨道/建造视图切换由 R 负责）
   if (e.code === "Tab") {
     e.preventDefault();
     if (e.repeat) return;
@@ -4180,11 +4261,15 @@ function onKeyDown(e) {
   }
   if (paused) return;
   if (e.code === "Space") {
-    if (stageRocket(rocket)) {
+    if (rocket && stageRocket(rocket)) {
       // 保持油门
     }
   }
   if (e.code === "KeyT") {
+    if (!rocket) {
+      showMsg("当前没有可控制的飞行器", 1000);
+      return;
+    }
     sasMode = (sasMode + 1) % 6;
     if (sasMode === 1) sasTargetAngle = rocket.angle;
     const sasNames = ["SAS 关闭", "SAS 保持姿态", "SAS 对准速度", "SAS 对准反速度", "SAS 径向向外", "SAS 径向向内"];
@@ -4388,6 +4473,11 @@ function loop(now) {
         saveFlightRecord(rocket, "Muna 着陆");
         autoSave(true);
         showMsg("🌙 已登陆 Muna！按 Tab/R 返回", 4000);
+      } else if (rocket.landedOnDuna) {
+        state = "landed";
+        saveFlightRecord(rocket, "Duna 着陆");
+        autoSave(true);
+        showMsg("🔴 已登陆 Duna！按 Tab/R 返回", 4000);
       } else if (rocket.landed) {
         state = "landed";
         if (rocket.crewed) unlockAchievement("safe_return");
@@ -4477,6 +4567,7 @@ function backToBuild() {
     if (rocket.crashed) result = "坠毁";
     else if (rocket.landedOnMinmus) result = "Minmus 着陆";
     else if (rocket.landedOnMoon) result = "Muna 着陆";
+    else if (rocket.landedOnDuna) result = "Duna 着陆";
     else if (rocket.landed) result = "安全着陆";
     else if (rocket.orbited) result = "入轨";
     else if (rocket.escaped) result = "逃逸";
@@ -4484,7 +4575,7 @@ function backToBuild() {
   }
   // 普通火箭返回建造后仍保留在“停放”状态，可从建造界面用 [ / ] 或 M 重新接管；
   // 只有发射新火箭时才会丢弃这枚旧火箭。
-  if (rocket && !rocket.__isSatellite && !rocket.crashed) {
+  if (rocket && !rocket.__isSatellite && !rocket.crashed && !rocket.__docked && !rocket.__released) {
     const rockets = getRockets();
     if (rockets.indexOf(rocket) < 0) rockets.push(rocket);
   }

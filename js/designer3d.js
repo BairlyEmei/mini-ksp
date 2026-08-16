@@ -701,6 +701,9 @@
       if (engineCount > 1) {
         problems.push("⚠️ 第 " + (gi + 1) + " 级有 " + engineCount + " 台发动机，2D 配置每级仅支持 1 台。");
       }
+      if (engineCount === 0) {
+        problems.push("⚠️ 第 " + (gi + 1) + " 级缺少发动机，无法映射到 2D 发射配置。");
+      }
     });
     return problems;
   }
@@ -1024,7 +1027,7 @@
     const rocketPos = scenePosFromFlight(flight.pos.x, flight.pos.y);
     if (flight.rocketMesh) {
       flight.rocketMesh.position.copy(rocketPos);
-      flight.rocketMesh.rotation.z = flight.attitude;
+      flight.rocketMesh.rotation.z = -flight.attitude;
     }
     // 火箭头方向箭头（青色）
     if (flight.noseArrow) {
@@ -1087,7 +1090,7 @@
           // 分离时抛弃当前级干质量
           if (st) flight.mass = Math.max(0.1, flight.mass - st.dry);
           flight.activeStage++;
-          showMsg("✂️ 第 " + flight.activeStage + " 级点火，级间分离。");
+          showMsg("✂️ 第 " + (flight.activeStage + 1) + " 级点火，级间分离。");
         } else {
           // 自动入轨演示：入轨后即使燃料耗尽也保持 coasting，直到手动退出
           if (flight.autoDemo && flight.orbitAchieved) {
@@ -1103,7 +1106,8 @@
       }
       const stage = flight.stages[flight.activeStage];
       let thrust = 0;
-      const alt = flight.pos.y;
+      const radialY = PLANET_R + flight.pos.y;
+      const alt = Math.hypot(flight.pos.x, radialY) - PLANET_R;
       const speed = Math.hypot(flight.vel.x, flight.vel.y);
       const orbitNow = computeOrbitInfo();
 
@@ -1148,8 +1152,10 @@
 
       const r = PLANET_R + alt;
       const g = MU / (r * r);
-      ax += g * (-flight.pos.x / r);
-      ay += g * (-(PLANET_R + alt) / r);
+      const radX = flight.pos.x;
+      const radY = PLANET_R + flight.pos.y;
+      ax += g * (-radX / r);
+      ay += g * (-radY / r);
 
       // 简易大气阻力
       const rho = 1.2 * Math.exp(-alt / ATM_SCALE);
@@ -1271,7 +1277,8 @@
 
     const mass = dry + fuel + payloadExtra;
     const avgIsp = thrust > 0 && flow > 0 ? thrust / (flow * G0) : 0;
-    const dv = dry > 0 && fuel > 0 && avgIsp > 0 ? avgIsp * G0 * Math.log((dry + fuel) / dry) : 0;
+    const finalMass = dry + payloadExtra;
+    const dv = dry > 0 && fuel > 0 && avgIsp > 0 && finalMass > 0 ? avgIsp * G0 * Math.log((dry + fuel) / finalMass) : 0;
     const twr = mass > 0 ? liftoffThrust / (mass * G0) : 0;
     return { dry, fuel, mass, thrust, flow, avgIsp, dv, twr, liftoffThrust, engineCount, partCount };
   }
@@ -1565,7 +1572,7 @@
         const def = getDef(s.partId);
         if (!def) return;
         const angle = (i / Math.max(1, list.length)) * Math.PI * 2 + 0.3;
-        const r = parentDef.radius + (def.cat === "booster" ? def.radius + 0.05 : def.radius + 0.08);
+        const r = parentDef.radius + (s.partId === "booster" ? def.radius + 0.05 : def.radius + 0.08);
         const yOff = def.partId === "legs" ? -parentDef.height / 2 + def.height / 2 : 0;
         const group = createPartMesh(s.partId);
         group.position.set(Math.cos(angle) * r, centerYByIndex[parentIndex] + yOff, Math.sin(angle) * r);
@@ -2095,7 +2102,7 @@
     // 第一级
     state.stack.push({ id: uid(), partId: engineIdToPartId(engineObjectToId(cfg.eng1)) });
     for (let i = 0; i < cfg.tank1; i++) state.stack.push({ id: uid(), partId: "tank" });
-    if (cfg.enable3 || cfg.tank2 > 0) state.stack.push({ id: uid(), partId: "decoupler" });
+    state.stack.push({ id: uid(), partId: "decoupler" });
     // 第二级
     state.stack.push({ id: uid(), partId: engineIdToPartId(engineObjectToId(cfg.eng2)) });
     for (let i = 0; i < cfg.tank2; i++) state.stack.push({ id: uid(), partId: "tank" });

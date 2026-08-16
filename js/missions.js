@@ -114,7 +114,7 @@
   }
 
   function checkMissions() {
-    if (!rocket || state !== "flight") return;
+    if (!rocket || (state !== "flight" && state !== "landed")) return;
     const mission = currentMission();
     if (!mission) return;
     if (missionState.completed.indexOf(mission.id) >= 0) return;

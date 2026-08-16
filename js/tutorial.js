@@ -138,7 +138,11 @@
     if (skipBtn) skipBtn.addEventListener("click", closeTutorial);
     // 首次访问自动打开（等进入游戏后）
     if (!isDone()) {
-      const tryOpen = () => setTimeout(openTutorial, 300);
+      const tryOpen = () => {
+        if (isDone()) return;
+        window.removeEventListener("gameEntered", tryOpen);
+        setTimeout(openTutorial, 300);
+      };
       const entry = document.getElementById("entryScreen");
       if (entry && entry.style.display !== "none") {
         window.addEventListener("gameEntered", tryOpen);
