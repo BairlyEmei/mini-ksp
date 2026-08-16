@@ -50,29 +50,68 @@
         <h3>常用单位</h3>
         <table>
           <tr><th>量</th><th>单位</th><th>说明</th></tr>
-          <tr><td>质量</td><td>t（吨）</td><td>火箭/航天器总质量</td></tr>
+          <tr><td>质量</td><td>t（吨）</td><td>火箭/航天器总质量（含燃料）</td></tr>
+          <tr><td>干质量</td><td>t</td><td>不含燃料的结构/发动机/载荷质量</td></tr>
           <tr><td>推力</td><td>kN</td><td>发动机产生的推力</td></tr>
+          <tr><td>比冲 Isp</td><td>s</td><td>发动机效率，越高越省燃料</td></tr>
           <tr><td>速度</td><td>m/s</td><td>飞行速度，HUD 中显示</td></tr>
+          <tr><td>Δv</td><td>m/s</td><td>速度增量预算，决定能完成多少机动</td></tr>
           <tr><td>高度/距离</td><td>km</td><td>距行星表面高度</td></tr>
           <tr><td>时间</td><td>s</td><td>任务时间</td></tr>
+          <tr><td>角度</td><td>°</td><td>火箭姿态角/轨道倾角等</td></tr>
         </table>
-        <h3>行星参数</h3>
+
+        <h3>天体参数</h3>
         <table>
-          <tr><th>参数</th><th>值</th></tr>
-          <tr><td>母星半径</td><td>600 km</td></tr>
-          <tr><td>大气层高度</td><td>70 km</td></tr>
-          <tr><td>表面重力加速度</td><td>9.8 m/s²</td></tr>
-          <tr><td>引力常数 μ</td><td>3528 km³/s²</td></tr>
-          <tr><td>近地轨道参考速度</td><td>约 2.2 km/s</td></tr>
+          <tr><th>天体</th><th>半径 (km)</th><th>轨道半径 (km)</th><th>μ (km³/s²)</th><th>大气高度 (km)</th></tr>
+          <tr><td>母星</td><td>600</td><td>-</td><td>3528</td><td>70</td></tr>
+          <tr><td>Muna</td><td>80</td><td>1200</td><td>18</td><td>0</td></tr>
+          <tr><td>Minmus</td><td>60</td><td>1700</td><td>8</td><td>0</td></tr>
+          <tr><td>Duna</td><td>120</td><td>4200</td><td>50</td><td>15</td></tr>
         </table>
+
+        <h3>发动机参数</h3>
+        <table>
+          <tr><th>发动机</th><th>质量 (t)</th><th>推力 (kN)</th><th>比冲 (s)</th></tr>
+          <tr><td>小型发动机</td><td>0.4</td><td>70</td><td>300</td></tr>
+          <tr><td>中型发动机</td><td>1.0</td><td>180</td><td>320</td></tr>
+          <tr><td>大型发动机</td><td>2.5</td><td>450</td><td>310</td></tr>
+          <tr><td>离子推进器</td><td>0.3</td><td>2</td><td>1200</td></tr>
+          <tr><td>固体助推器</td><td>干 0.5 + 燃料 3.0</td><td>120</td><td>240</td></tr>
+        </table>
+
+        <h3>常用物理量说明</h3>
+        <ul>
+          <li><b>质量流量</b>：发动机每秒消耗的燃料量，单位 t/s，由推力与比冲决定：ṁ = F / (Isp × g₀)。</li>
+          <li><b>推重比 TWR</b>：推力与重力的比值。TWR &gt; 1 才能起飞；入轨过程中建议保持 TWR &gt; 1.2~1.5。</li>
+          <li><b>Δv</b>：火箭能做多少速度变化，是所有任务规划的“预算”。</li>
+          <li><b>近地点 Pe / 远地点 Ap</b>：椭圆轨道上离天体最近/最远的点。</li>
+          <li><b>离心率 e</b>：0 为圆轨道，0&lt;e&lt;1 为椭圆，e≥1 为逃逸轨道。</li>
+          <li><b>轨道周期 T</b>：绕一圈所需时间。</li>
+        </ul>
+
         <h3>核心公式</h3>
         <ul>
-          <li><b>推重比</b>：TWR = 总推力 /（总质量 × g₀）。TWR &gt; 1 才能起飞。</li>
-          <li><b>火箭方程</b>：Δv = Isp × g₀ × ln(湿质量 / 干质量)。Δv 决定你能做多少速度增量。</li>
-          <li><b>重力加速度</b>：g = μ / r²，随高度增加而减小。</li>
-          <li><b>轨道能量</b>：E = v²/2 - μ/r。E &lt; 0 为椭圆轨道，E ≥ 0 为逃逸/双曲线轨道。</li>
-          <li><b>近地点/远地点</b>：由轨道半长轴 a 与离心率 e 决定：Pe = a(1-e)，Ap = a(1+e)。</li>
+          <li><b>推重比</b>：TWR = F / (m × g₀)，其中 F 为总推力，m 为总质量。</li>
+          <li><b>质量流量</b>：ṁ = F / (Isp × g₀)。</li>
+          <li><b>火箭方程</b>：Δv = Isp × g₀ × ln(m₀ / m₁)，m₀ 为初始质量，m₁ 为最终质量。</li>
+          <li><b>重力加速度</b>：g = μ / r²，r 为到天体中心的距离。</li>
+          <li><b>圆轨道速度</b>：v = √(μ / r)。</li>
+          <li><b>逃逸速度</b>：v<sub>esc</sub> = √(2μ / r)。</li>
+          <li><b>活力公式（vis-viva）</b>：v² = μ(2/r − 1/a)，a 为轨道半长轴。</li>
+          <li><b>轨道周期</b>：T = 2π√(a³ / μ)。</li>
+          <li><b>轨道能量</b>：ε = v²/2 − μ/r = −μ/(2a)。ε &lt; 0 为椭圆轨道，ε ≥ 0 为逃逸轨道。</li>
+          <li><b>近/远点</b>：Pe = a(1−e)，Ap = a(1+e)。</li>
         </ul>
+
+        <h3>常用参考值</h3>
+        <ul>
+          <li>母星近地轨道速度：约 2.2 km/s。</li>
+          <li>母星逃逸速度（地表）：约 3.43 km/s（√(2×3528/600)）。</li>
+          <li>入轨最低 Δv 参考：约 3500 m/s（含重力/阻力损耗）。</li>
+          <li>Muna 转移窗口参考：先入 70 km 近地轨道，再在近地点加速进入转移轨道。</li>
+        </ul>
+
         <div class="tip">入轨的关键不是“飞得高”，而是在足够高度获得足够水平速度，让近地点高于大气层。</div>
       `
     },
@@ -134,6 +173,47 @@
       `
     },
     {
+      id: "workbench",
+      title: "3D 工作台指南",
+      icon: "🧊",
+      html: `
+        <h2>🧊 3D 工作台指南</h2>
+        <p>3D 工作台是独立的自由组装与仿真子版块，适合验证复杂设计、学习模块配合、进行沙盒测试。</p>
+        <h3>基本操作</h3>
+        <ul>
+          <li>左侧模块库：点击或拖拽到 3D 视口添加模块。</li>
+          <li>装配树：点击选择、拖拽排序、上移/下移、删除。</li>
+          <li>3D 视口：左键旋转、滚轮缩放、右键平移、左键点选部件。</li>
+          <li>右侧面板：查看选中部件详情、总体参数、涂装、测试操作。</li>
+        </ul>
+        <h3>辅助可视化</h3>
+        <ul>
+          <li>🟡 黄色球体：当前装配体质心。</li>
+          <li>🔵 蓝色线 + 箭头：推力线。</li>
+          <li>💥 红色线框：部件冲突/重叠。</li>
+        </ul>
+        <h3>测试功能</h3>
+        <ul>
+          <li><b>点火测试</b>：静态试车，显示速度/轨迹/姿态/理论加速度。</li>
+          <li><b>级分离测试</b>：验证多级分离逻辑。</li>
+          <li><b>发射仿真</b>：真实弹道仿真，包含燃料消耗、重力、阻力、级间分离。</li>
+          <li><b>自动入轨演示</b>：时间加速 x80，自动验证能否稳定入轨。</li>
+        </ul>
+        <h3>沙盒模式</h3>
+        <ul>
+          <li>开启后所有模块可用，不受科技树限制。</li>
+          <li>适合测试 3 级以上、多发动机、非常规载荷等设计。</li>
+          <li>载入预制火箭时会自动开启沙盒模式。</li>
+        </ul>
+        <h3>与 2D 配置同步</h3>
+        <ul>
+          <li>「📥 读取当前设计」：从 2D 建造台导入。</li>
+          <li>「🚀 应用到发射配置」：将 3D 设计写回 2D 并可直接发射。</li>
+          <li>2D 兼容性检查会提示无法无损映射的内容。</li>
+        </ul>
+      `
+    },
+    {
       id: "attitude",
       title: "推荐姿态控制方案",
       icon: "🧭",
@@ -186,38 +266,39 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px">
           <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
             <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🛰️ 环绕轨道</div>
-            <svg viewBox="0 0 220 140" style="width:100%;background:#0a1428;border-radius:8px">
-              <circle cx="110" cy="70" r="28" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
-              <ellipse cx="110" cy="70" rx="80" ry="45" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="6 4"/>
-              <circle cx="110" cy="25" r="3" fill="#ffd27e"/><text x="116" y="28" fill="#ffd27e" font-size="10">Ap 远点</text>
-              <circle cx="110" cy="115" r="3" fill="#7dff9a"/><text x="116" y="118" fill="#7dff9a" font-size="10">Pe 近点</text>
-              <path d="M 150 45 L 165 35" stroke="#fff" stroke-width="2"/>
-              <polygon points="165,32 172,35 165,39" fill="#fff"/>
+            <svg viewBox="0 0 240 150" style="width:100%;background:#0a1428;border-radius:8px">
+              <ellipse cx="120" cy="75" rx="95" ry="50" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="6 4"/>
+              <circle cx="40" cy="75" r="24" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
+              <circle cx="25" cy="75" r="3" fill="#7dff9a"/><text x="10" y="70" fill="#7dff9a" font-size="10">Pe 近点</text>
+              <circle cx="215" cy="75" r="3" fill="#ffd27e"/><text x="198" y="70" fill="#ffd27e" font-size="10">Ap 远点</text>
+              <path d="M 120 25 Q 170 30 190 55" fill="none" stroke="#fff" stroke-width="1.5"/>
+              <polygon points="193,52 194,65 186,58" fill="#fff"/>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">火箭围绕行星做椭圆/近圆运动，近地点 Pe 高于大气层（70 km）。</div>
             <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：离开大气层后水平加速，直到 Pe &gt; 70 km 即可入轨。</div>
           </div>
           <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
             <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🌌 逃逸（转移）轨道</div>
-            <svg viewBox="0 0 220 140" style="width:100%;background:#0a1428;border-radius:8px">
-              <circle cx="60" cy="100" r="30" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
-              <path d="M 60 70 Q 90 20 180 10" fill="none" stroke="#ffb347" stroke-width="2"/>
-              <polygon points="178,8 190,7 184,17" fill="#ffb347"/>
-              <circle cx="60" cy="70" r="3" fill="#ffd27e"/><text x="66" y="73" fill="#ffd27e" font-size="10">加速点</text>
-              <text x="140" y="25" fill="#ffb347" font-size="10">逃逸/转移方向</text>
+            <svg viewBox="0 0 240 150" style="width:100%;background:#0a1428;border-radius:8px">
+              <circle cx="70" cy="100" r="26" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
+              <ellipse cx="70" cy="100" rx="55" ry="34" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path d="M 110 76 Q 150 30 225 15" fill="none" stroke="#ffb347" stroke-width="2"/>
+              <polygon points="223,12 236,11 229,22" fill="#ffb347"/>
+              <circle cx="110" cy="76" r="4" fill="#ffd27e"/><text x="116" y="79" fill="#ffd27e" font-size="10">加速点</text>
+              <text x="160" y="30" fill="#ffb347" font-size="10">逃逸/转移方向</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">速度超过逃逸速度，或沿转移轨道飞向 Muna / Minmus / Duna。</div>
             <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：在近地点沿速度方向加速，直到轨道变为双曲线/转移轨道。</div>
           </div>
           <div style="background:#0d1626;border:1px solid #2d4a75;border-radius:10px;padding:10px">
             <div style="color:#9fe8ff;font-weight:bold;margin-bottom:6px">🦿 降落轨道</div>
-            <svg viewBox="0 0 220 140" style="width:100%;background:#0a1428;border-radius:8px">
-              <circle cx="110" cy="150" r="70" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
-              <ellipse cx="110" cy="70" rx="90" ry="35" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="6 4"/>
-              <path d="M 180 60 Q 140 80 110 78" fill="none" stroke="#ff6b6b" stroke-width="2"/>
-              <polygon points="112,74 108,82 116,81" fill="#ff6b6b"/>
-              <circle cx="180" cy="60" r="3" fill="#fff"/>
-              <text x="150" y="45" fill="#ff6b6b" font-size="10">反向减速</text>
+            <svg viewBox="0 0 240 150" style="width:100%;background:#0a1428;border-radius:8px">
+              <circle cx="120" cy="140" r="65" fill="#1a3a5a" stroke="#4d9fff" stroke-width="2"/>
+              <ellipse cx="120" cy="70" rx="100" ry="40" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="6 4"/>
+              <path d="M 205 60 Q 160 90 120 78" fill="none" stroke="#ff6b6b" stroke-width="2"/>
+              <polygon points="122,74 117,83 126,81" fill="#ff6b6b"/>
+              <circle cx="205" cy="60" r="4" fill="#fff"/>
+              <text x="165" y="45" fill="#ff6b6b" font-size="10">反向减速</text>
             </svg>
             <div style="color:#c6d6f0;font-size:13px;margin-top:6px">从轨道上反向减速，使近地点降低并最终接触地表。</div>
             <div style="color:#ffd27e;font-size:13px;margin-top:4px">🎮 操作：在远地点反向点火降低近地点，接近表面前垂直减速着陆。</div>
