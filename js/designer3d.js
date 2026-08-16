@@ -1979,6 +1979,9 @@
     // 面板打开时拦截主游戏快捷键
     window.addEventListener("keydown", (e) => {
       if (!state.panelOpen) return;
+      // 说明手册打开时，3D 工作台不拦截按键，交给手册处理
+      const manual = $("manualPanel");
+      if (manual && manual.style.display === "flex") return;
       if (e.code === "Space") {
         e.preventDefault();
         e.stopImmediatePropagation();

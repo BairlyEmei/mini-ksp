@@ -1,0 +1,436 @@
+// ===== 游戏说明手册 =====
+// 按 F1 或点击「📚 手册」打开；可在任何界面使用。
+(function () {
+  "use strict";
+
+  const SECTIONS = [
+    {
+      id: "intro",
+      title: "游戏简介",
+      icon: "🚀",
+      html: `
+        <h2>🚀 游戏简介</h2>
+        <p>《迷你坎巴拉太空计划》是一款极简风格的太空工程沙盒游戏。你可以在 2D 建造台中快速设计火箭，也可以在独立的 3D 组装与仿真工作台中自由堆叠模块、检查质心/推力线、进行点火测试、发射弹道仿真和自动入轨演示。</p>
+        <p>游戏的核心循环是：<b>设计火箭 → 发射 → 入轨/着陆 → 部署载荷/空间站 → 获取资金与科学 → 解锁科技 → 设计更强大的火箭</b>。</p>
+        <div class="note">本作同时包含 2D 主游戏与 3D 独立子版块。两者共享火箭设计数据，但 3D 工作台更强调自由组装与仿真验证。</div>
+      `
+    },
+    {
+      id: "goal",
+      title: "基本目标",
+      icon: "🎯",
+      html: `
+        <h2>🎯 基本目标</h2>
+        <h3>短期目标</h3>
+        <ul>
+          <li>建造一枚推重比 &gt; 1 的火箭并成功发射。</li>
+          <li>穿过大气层（70 km），进入稳定近地轨道。</li>
+          <li>部署卫星载荷，完成首次入轨任务。</li>
+        </ul>
+        <h3>中期目标</h3>
+        <ul>
+          <li>研究科技，解锁大型发动机、助推器、载人任务、先进部件。</li>
+          <li>前往 Muna / Minmus / Duna，完成飞掠、入轨或着陆。</li>
+          <li>建立空间站、中继网络，在轨自动产出科学点数。</li>
+        </ul>
+        <h3>长期目标</h3>
+        <ul>
+          <li>完成主线任务、成就与生涯挑战。</li>
+          <li>用 3D 工作台设计并验证复杂多级火箭。</li>
+          <li>在沙盒模式中自由测试所有模块，直到能稳定入轨。</li>
+        </ul>
+      `
+    },
+    {
+      id: "physics",
+      title: "物理定律",
+      icon: "🧮",
+      html: `
+        <h2>🧮 物理定律与单位</h2>
+        <h3>常用单位</h3>
+        <table>
+          <tr><th>量</th><th>单位</th><th>说明</th></tr>
+          <tr><td>质量</td><td>t（吨）</td><td>火箭/航天器总质量</td></tr>
+          <tr><td>推力</td><td>kN</td><td>发动机产生的推力</td></tr>
+          <tr><td>速度</td><td>m/s</td><td>飞行速度，HUD 中显示</td></tr>
+          <tr><td>高度/距离</td><td>km</td><td>距行星表面高度</td></tr>
+          <tr><td>时间</td><td>s</td><td>任务时间</td></tr>
+        </table>
+        <h3>行星参数</h3>
+        <table>
+          <tr><th>参数</th><th>值</th></tr>
+          <tr><td>母星半径</td><td>600 km</td></tr>
+          <tr><td>大气层高度</td><td>70 km</td></tr>
+          <tr><td>表面重力加速度</td><td>9.8 m/s²</td></tr>
+          <tr><td>引力常数 μ</td><td>3528 km³/s²</td></tr>
+          <tr><td>近地轨道参考速度</td><td>约 2.2 km/s</td></tr>
+        </table>
+        <h3>核心公式</h3>
+        <ul>
+          <li><b>推重比</b>：TWR = 总推力 /（总质量 × g₀）。TWR &gt; 1 才能起飞。</li>
+          <li><b>火箭方程</b>：Δv = Isp × g₀ × ln(湿质量 / 干质量)。Δv 决定你能做多少速度增量。</li>
+          <li><b>重力加速度</b>：g = μ / r²，随高度增加而减小。</li>
+          <li><b>轨道能量</b>：E = v²/2 - μ/r。E &lt; 0 为椭圆轨道，E ≥ 0 为逃逸/双曲线轨道。</li>
+          <li><b>近地点/远地点</b>：由轨道半长轴 a 与离心率 e 决定：Pe = a(1-e)，Ap = a(1+e)。</li>
+        </ul>
+        <div class="tip">入轨的关键不是“飞得高”，而是在足够高度获得足够水平速度，让近地点高于大气层。</div>
+      `
+    },
+    {
+      id: "controls",
+      title: "操作说明",
+      icon: "🎮",
+      html: `
+        <h2>🎮 操作说明</h2>
+        <h3>建造界面</h3>
+        <ul>
+          <li>选择载具类型、附加部件、第一/二/三级发动机与燃料箱数量。</li>
+          <li>点击「🚀 发射」进入飞行。</li>
+          <li>「💾 存设计 / 📂 读设计」保存与读取火箭设计。</li>
+          <li>「🧊 3D 组装」进入 3D 自由组装与仿真工作台。</li>
+          <li>「📚 手册」打开本说明手册。</li>
+        </ul>
+        <h3>飞行键位</h3>
+        <table>
+          <tr><th>按键</th><th>功能</th></tr>
+          <tr><td>↑ / W</td><td>增加油门</td></tr>
+          <tr><td>↓ / S</td><td>减小油门</td></tr>
+          <tr><td>← / → / A / D</td><td>旋转火箭姿态</td></tr>
+          <tr><td>空格</td><td>级间分离 / 3D 中触发点火测试</td></tr>
+          <tr><td>T</td><td>切换 SAS</td></tr>
+          <tr><td>E / Q</td><td>增加 / 减小时间加速</td></tr>
+          <tr><td>P</td><td>暂停 / 继续</td></tr>
+          <tr><td>M</td><td>轨道地图 / 飞行视角</td></tr>
+          <tr><td>Z / X</td><td>缩小 / 放大</td></tr>
+          <tr><td>F</td><td>RCS 开关</td></tr>
+          <tr><td>V</td><td>精细操控模式</td></tr>
+          <tr><td>I / K / J / L</td><td>RCS 平移</td></tr>
+          <tr><td>B</td><td>部署卫星载荷 / 释放模块</td></tr>
+          <tr><td>H</td><td>自动驾驶 / 手动</td></tr>
+          <tr><td>G</td><td>机动节点规划</td></tr>
+          <tr><td>Y</td><td>切换目标天体</td></tr>
+          <tr><td>[ / ]</td><td>切换飞行器 / 在轨卫星</td></tr>
+          <tr><td>.</td><td>全局地图</td></tr>
+          <tr><td>C</td><td>成就 / 记录</td></tr>
+          <tr><td>U</td><td>科技树</td></tr>
+          <tr><td>O</td><td>显示设置</td></tr>
+          <tr><td>R</td><td>返回建造界面</td></tr>
+          <tr><td>F1</td><td>打开 / 关闭说明手册（任何界面可用）</td></tr>
+        </table>
+        <h3>3D 工作台操作</h3>
+        <table>
+          <tr><th>操作</th><th>方式</th></tr>
+          <tr><td>旋转视角</td><td>鼠标左键拖拽</td></tr>
+          <tr><td>缩放</td><td>滚轮</td></tr>
+          <tr><td>平移视角</td><td>鼠标右键拖拽</td></tr>
+          <tr><td>选择部件</td><td>左键点击 3D 模型或装配树</td></tr>
+          <tr><td>添加模块</td><td>点击模块库，或拖拽模块到 3D 视口</td></tr>
+          <tr><td>调整堆叠顺序</td><td>装配树中拖拽轴向部件</td></tr>
+          <tr><td>点火测试</td><td>点击「🔥 测试点火」或按空格</td></tr>
+          <tr><td>发射仿真</td><td>点击「🚀 发射仿真」</td></tr>
+          <tr><td>自动入轨演示</td><td>点击「🤖 自动入轨测试」</td></tr>
+          <tr><td>退出测试/仿真</td><td>点击「⏹ 退出测试」或按 Esc</td></tr>
+        </table>
+      `
+    },
+    {
+      id: "attitude",
+      title: "推荐姿态控制方案",
+      icon: "🧭",
+      html: `
+        <h2>🧭 推荐姿态控制方案</h2>
+        <h3>1. 大气层内垂直上升（0 ~ 10 km）</h3>
+        <ul>
+          <li>保持火箭基本垂直，减少空气阻力侧向损耗。</li>
+          <li>油门建议 100%，直到穿过最稠密大气。</li>
+          <li>可开启 SAS 保持姿态。</li>
+        </ul>
+        <h3>2. 重力转向（10 ~ 40 km）</h3>
+        <ul>
+          <li>离开低空后缓慢向水平方向压坡度。</li>
+          <li>推荐俯仰角从 90° 逐渐转向 45°，再转向 20°。</li>
+          <li>目的是把推力从“对抗重力”逐步转为“增加水平速度”。</li>
+        </ul>
+        <h3>3. 入轨加速（40 km ~ 70 km+）</h3>
+        <ul>
+          <li>接近大气层顶时，重点增加水平速度。</li>
+          <li>当近地点 Pe 高于 70 km，即可关闭发动机进入轨道。</li>
+          <li>推荐使用自动入轨辅助（H）作为参考。</li>
+        </ul>
+        <h3>4. 轨道机动</h3>
+        <ul>
+          <li>远地点加速可抬高近地点；近地点加速可抬高远地点。</li>
+          <li>使用机动节点（G）规划 Δv。</li>
+        </ul>
+        <h3>5. 交会对接</h3>
+        <ul>
+          <li>先让轨道与目标接近，再使用 RCS（F 开启，I/K/J/L 平移）。</li>
+          <li>低速接近目标后会自动对接。</li>
+          <li>精细操控模式（V）可提高控制精度。</li>
+        </ul>
+        <h3>6. 着陆</h3>
+        <ul>
+          <li>使用反推减速，保持垂直速度可控。</li>
+          <li>着陆架用于缓冲；着陆前速度越低越安全。</li>
+        </ul>
+        <div class="tip">3D 工作台的发射仿真会自动执行“垂直上升 → 重力转向 → 入轨”的简化方案，可作为设计验证参考。</div>
+      `
+    },
+    {
+      id: "mechanics",
+      title: "游戏机制",
+      icon: "⚙️",
+      html: `
+        <h2>⚙️ 游戏机制</h2>
+        <h3>生涯资源</h3>
+        <table>
+          <tr><th>资源</th><th>作用</th></tr>
+          <tr><td>💰 资金</td><td>升级建筑、执行任务消耗</td></tr>
+          <tr><td>🔬 科学</td><td>研究科技树解锁新部件</td></tr>
+          <tr><td>⭐ 声望</td><td>生涯进度与成就表现</td></tr>
+        </table>
+        <h3>科技树</h3>
+        <ul>
+          <li>先进火箭技术：大型发动机、第三级。</li>
+          <li>固体推进：固体助推器。</li>
+          <li>卫星技术：卫星载荷。</li>
+          <li>载人航天：载人任务。</li>
+          <li>先进部件：整流罩、着陆架、太阳能板、对接端口、科学仪器、天线、RCS 燃料箱。</li>
+        </ul>
+        <h3>建筑升级</h3>
+        <ul>
+          <li>发射台：提高可发射总质量上限。</li>
+          <li>跟踪站：增强轨道与卫星追踪。</li>
+          <li>任务控制：解锁更多任务与合同。</li>
+        </ul>
+        <h3>任务 / 成就</h3>
+        <ul>
+          <li>主线任务逐步引导你完成发射、入轨、登月、空间站等目标。</li>
+          <li>成就会记录首次发射、入轨、逃逸、极速、时间加速、月球飞掠、设计师等里程碑。</li>
+        </ul>
+        <h3>存档</h3>
+        <ul>
+          <li>手动存档：10 个存档位。</li>
+          <li>自动存档：关键事件自动保存 + 每 60 秒临时存档。</li>
+          <li>自动存档使用右下角轻提示，不打断游戏。</li>
+        </ul>
+        <h3>多天体系统</h3>
+        <ul>
+          <li>Muna、Minmus、Duna 参与引力场。</li>
+          <li>地图视图显示 SOI 引力影响球。</li>
+          <li>不同天体有不同半径、引力、大气与任务难度。</li>
+        </ul>
+        <h3>在轨资产</h3>
+        <ul>
+          <li>可部署卫星、建立空间站、中继网络。</li>
+          <li>科学模块在轨自动产出 Science。</li>
+          <li>对接端口 + RCS 可实现交会对接与模块合并。</li>
+        </ul>
+      `
+    },
+    {
+      id: "modules",
+      title: "组装模块大全",
+      icon: "🧩",
+      html: `
+        <h2>🧩 组装模块大全</h2>
+        <p>3D 工作台提供两类模块：<b>轴向主体</b>（上下堆叠）和 <b>侧挂/径向</b>（捆绑在主体周围）。</p>
+        <h3>轴向模块</h3>
+        <table>
+          <tr><th>模块</th><th>用途</th><th>是否必要</th></tr>
+          <tr><td>🛰️ 控制舱</td><td>无人/通用控制核心，提供飞控与遥测</td><td>必需（至少一个）</td></tr>
+          <tr><td>👨‍🚀 载人指令舱</td><td>载人任务控制舱</td><td>载人任务必需</td></tr>
+          <tr><td>🛢️ 燃料箱</td><td>储存推进剂</td><td>必需（有发动机就需要）</td></tr>
+          <tr><td>🛢️ 大型燃料箱</td><td>更大容量，适合重型运载</td><td>可选</td></tr>
+          <tr><td>🔥 小型发动机</td><td>上面级/真空段发动机</td><td>推荐</td></tr>
+          <tr><td>🔥 中型发动机</td><td>均衡通用发动机</td><td>推荐</td></tr>
+          <tr><td>🚀 大型发动机</td><td>起飞级大推力</td><td>重型任务推荐</td></tr>
+          <tr><td>✨ 离子推进器</td><td>高比冲低推力，适合深空</td><td>可选</td></tr>
+          <tr><td>✂️ 级间分离器</td><td>多级分离</td><td>多级火箭必需</td></tr>
+          <tr><td>🧊 整流罩</td><td>保护载荷、改善气动</td><td>可选</td></tr>
+          <tr><td>🛰️ 卫星载荷</td><td>入轨后可部署</td><td>卫星任务必需</td></tr>
+        </table>
+        <h3>侧挂/径向模块</h3>
+        <table>
+          <tr><th>模块</th><th>用途</th><th>是否必要</th></tr>
+          <tr><td>🧨 固体助推器</td><td>起飞额外推力</td><td>重型起飞推荐</td></tr>
+          <tr><td>🦿 着陆架</td><td>着陆缓冲</td><td>着陆任务必需</td></tr>
+          <tr><td>☀️ 太阳能板</td><td>发电</td><td>长期任务推荐</td></tr>
+          <tr><td>🔗 对接端口</td><td>在轨对接</td><td>对接/空间站任务必需</td></tr>
+          <tr><td>🔬 科学仪器</td><td>在轨产出科学</td><td>科研任务推荐</td></tr>
+          <tr><td>📡 通讯天线</td><td>深空通信/中继</td><td>远程/中继任务必需</td></tr>
+          <tr><td>🧪 RCS 燃料箱</td><td>姿态控制/平移推进剂</td><td>对接/精细操控推荐</td></tr>
+        </table>
+        <h3>模块配合建议</h3>
+        <ul>
+          <li><b>单级入轨</b>：控制舱 + 中型发动机 + 2~3 个燃料箱。</li>
+          <li><b>两级入轨</b>：第一级大型发动机 + 大型燃料箱 + 助推器；第二级小型发动机 + 标准燃料箱 + 控制舱。</li>
+          <li><b>卫星任务</b>：控制舱 + 燃料箱 + 小型发动机 + 太阳能板 + 天线 + 卫星载荷（可加整流罩）。</li>
+          <li><b>空间站对接</b>：控制舱 + RCS 燃料箱 + 对接端口 + 太阳能板 + 科学仪器。</li>
+          <li><b>着陆任务</b>：控制舱 + 着陆架 + 中等燃料箱 + 可节流发动机。</li>
+        </ul>
+        <div class="note">在 3D 工作台中，鼠标悬停模块可查看详细用途、组件配合与必要性；未解锁模块在沙盒模式下也可自由测试。</div>
+      `
+    },
+    {
+      id: "faq",
+      title: "常见问题与技巧",
+      icon: "💡",
+      html: `
+        <h2>💡 常见问题与技巧</h2>
+        <h3>为什么火箭飞不起来？</h3>
+        <ul>
+          <li>推重比 ≤ 1：请增加发动机推力或减少燃料/载荷。</li>
+          <li>忘记放控制舱：火箭无法受控。</li>
+          <li>未解锁大型发动机：先研究科技。</li>
+        </ul>
+        <h3>为什么入轨失败？</h3>
+        <ul>
+          <li>水平速度不足：近地点低于大气层。</li>
+          <li>上升太陡：浪费太多 Δv 对抗重力。</li>
+          <li>Δv 不够：增加燃料箱或使用更高效的上面级发动机。</li>
+        </ul>
+        <h3>3D 冲突检测有什么用？</h3>
+        <ul>
+          <li>避免侧挂部件过多导致重叠。</li>
+          <li>红色线框表示冲突部件，应移除或调整。</li>
+        </ul>
+        <h3>沙盒模式怎么用？</h3>
+        <ul>
+          <li>开启「🔓 沙盒测试」后可无视科技限制添加所有模块。</li>
+          <li>适合验证多级、多发动机、复杂载荷等非常规设计。</li>
+          <li>自动入轨测试可快速判断设计是否能稳定入轨。</li>
+        </ul>
+        <h3>如何快速验证火箭？</h3>
+        <ol>
+          <li>在 3D 工作台组装火箭。</li>
+          <li>查看质心/推力线是否合理。</li>
+          <li>进行点火测试，确认推重比与理论加速度。</li>
+          <li>点击「🤖 自动入轨测试」加速验证能否入轨。</li>
+        </ol>
+      `
+    },
+    {
+      id: "shortcuts",
+      title: "快捷键速查",
+      icon: "⌨️",
+      html: `
+        <h2>⌨️ 快捷键速查</h2>
+        <table>
+          <tr><th>按键</th><th>功能</th></tr>
+          <tr><td>↑ / W</td><td>油门增加</td></tr>
+          <tr><td>↓ / S</td><td>油门减小</td></tr>
+          <tr><td>← / → / A / D</td><td>旋转火箭</td></tr>
+          <tr><td>空格</td><td>级间分离 / 3D 点火测试</td></tr>
+          <tr><td>T</td><td>SAS 开关</td></tr>
+          <tr><td>E / Q</td><td>时间加速增加/减小</td></tr>
+          <tr><td>P</td><td>暂停</td></tr>
+          <tr><td>M</td><td>地图/飞行视角</td></tr>
+          <tr><td>Z / X</td><td>缩放</td></tr>
+          <tr><td>F</td><td>RCS</td></tr>
+          <tr><td>V</td><td>精细操控</td></tr>
+          <tr><td>I / K / J / L</td><td>RCS 平移</td></tr>
+          <tr><td>B</td><td>部署载荷</td></tr>
+          <tr><td>H</td><td>自动驾驶</td></tr>
+          <tr><td>G</td><td>机动节点</td></tr>
+          <tr><td>Y</td><td>切换目标</td></tr>
+          <tr><td>[ / ]</td><td>切换飞行器</td></tr>
+          <tr><td>.</td><td>全局地图</td></tr>
+          <tr><td>C</td><td>成就</td></tr>
+          <tr><td>U</td><td>科技树</td></tr>
+          <tr><td>O</td><td>设置</td></tr>
+          <tr><td>R</td><td>返回建造</td></tr>
+          <tr><td>F1</td><td>说明手册</td></tr>
+          <tr><td>Esc</td><td>关闭当前面板/手册</td></tr>
+        </table>
+      `
+    }
+  ];
+
+  let activeSection = SECTIONS[0].id;
+
+  function $id(id) {
+    return document.getElementById(id);
+  }
+
+  function renderToc() {
+    const toc = $id("manualToc");
+    if (!toc) return;
+    let html = "<div class='toc-title'>📑 目录</div>";
+    for (const s of SECTIONS) {
+      html += "<button class='toc-item" + (s.id === activeSection ? " active" : "") + "' data-section='" + s.id + "'>" + s.icon + " " + s.title + "</button>";
+    }
+    toc.innerHTML = html;
+    toc.querySelectorAll(".toc-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSection = btn.dataset.section;
+        renderToc();
+        renderContent();
+      });
+    });
+  }
+
+  function renderContent() {
+    const content = $id("manualContent");
+    if (!content) return;
+    const sec = SECTIONS.find(s => s.id === activeSection) || SECTIONS[0];
+    content.innerHTML = sec.html;
+    content.scrollTop = 0;
+  }
+
+  function openManual() {
+    const panel = $id("manualPanel");
+    if (!panel) return;
+    panel.style.display = "flex";
+    renderToc();
+    renderContent();
+  }
+
+  function closeManual() {
+    const panel = $id("manualPanel");
+    if (panel) panel.style.display = "none";
+  }
+
+  function toggleManual() {
+    const panel = $id("manualPanel");
+    if (!panel) return;
+    if (panel.style.display === "flex") closeManual();
+    else openManual();
+  }
+
+  function init() {
+    const btn = $id("manualBtn");
+    if (btn) btn.addEventListener("click", toggleManual);
+    const close = $id("closeManual");
+    if (close) close.addEventListener("click", closeManual);
+
+    // 任何界面按 F1 打开/关闭手册；手册打开时成为模态，拦截游戏快捷键
+    window.addEventListener("keydown", (e) => {
+      const panel = $id("manualPanel");
+      const isOpen = panel && panel.style.display === "flex";
+      if (isOpen) {
+        if (e.code === "F1") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          toggleManual();
+        } else if (e.code === "Escape") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          closeManual();
+        } else {
+          e.stopImmediatePropagation();
+        }
+      } else if (e.code === "F1") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        toggleManual();
+      }
+    }, true);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
