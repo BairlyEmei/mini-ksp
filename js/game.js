@@ -43,8 +43,11 @@ const MOON = {
   mu: 18,
   atmoHeight: 0,
   angularSpeed: Math.sqrt(MU / (1200 * 1200 * 1200)),
+  // 潮汐锁定：自转周期 = 公转周期
+  rotationPeriod: 2 * Math.PI / Math.sqrt(MU / (1200 * 1200 * 1200)),
 };
 let moonAngle = 1.0;
+let moonRot = 0;
 
 const MINMUS = {
   name: "Minmus",
@@ -53,8 +56,11 @@ const MINMUS = {
   mu: 8,
   atmoHeight: 0,
   angularSpeed: Math.sqrt(MU / (1700 * 1700 * 1700)),
+  // 潮汐锁定：自转周期 = 公转周期
+  rotationPeriod: 2 * Math.PI / Math.sqrt(MU / (1700 * 1700 * 1700)),
 };
 let minmusAngle = 2.0;
+let minmusRot = 0;
 
 // Duna：远距离行星，参与引力与稀薄大气
 const DUNA = {
@@ -64,13 +70,30 @@ const DUNA = {
   mu: 50,
   atmoHeight: 15,
   angularSpeed: Math.sqrt(MU / (4200 * 4200 * 4200)),
+  // 类火星星球：自转周期取 8 小时（游戏时间）
+  rotationPeriod: 8 * 3600,
 };
 let dunaAngle = 0.8;
+let dunaRot = 0;
+
+// 母星：自转周期 6 小时（KSP 风格）
+const HOME_ROT_PERIOD = 6 * 3600;
+const HOME_ROT_SPEED = 2 * Math.PI / HOME_ROT_PERIOD;
+let homeRot = 0;
+
+function bodyRotationSpeed(body) {
+  if (body.rotationSpeed != null) return body.rotationSpeed;
+  return 2 * Math.PI / body.rotationPeriod;
+}
 
 function updateMoon(dt) {
   moonAngle += MOON.angularSpeed * dt;
   minmusAngle += MINMUS.angularSpeed * dt;
   dunaAngle += DUNA.angularSpeed * dt;
+  homeRot += HOME_ROT_SPEED * dt;
+  moonRot += bodyRotationSpeed(MOON) * dt;
+  minmusRot += bodyRotationSpeed(MINMUS) * dt;
+  dunaRot += bodyRotationSpeed(DUNA) * dt;
 }
 function getMoonPos() {
   return {
@@ -597,6 +620,10 @@ function saveGameToSlot(slot) {
     moonAngle: moonAngle,
     minmusAngle: minmusAngle,
     dunaAngle: dunaAngle,
+    homeRot: homeRot,
+    moonRot: moonRot,
+    minmusRot: minmusRot,
+    dunaRot: dunaRot,
   };
   saveJSON(SAVE_SLOT_PREFIX + slot, data);
   currentSlot = slot;
@@ -617,6 +644,10 @@ function loadGameFromSlot(slot) {
   moonAngle = data.moonAngle != null ? data.moonAngle : 1.0;
   minmusAngle = data.minmusAngle != null ? data.minmusAngle : 2.0;
   dunaAngle = data.dunaAngle != null ? data.dunaAngle : 0.8;
+  homeRot = data.homeRot != null ? data.homeRot : 0;
+  moonRot = data.moonRot != null ? data.moonRot : 0;
+  minmusRot = data.minmusRot != null ? data.minmusRot : 0;
+  dunaRot = data.dunaRot != null ? data.dunaRot : 0;
   rocket = data.activeRocket || null;
   achievements = data.achievements || {};
   settings = Object.assign(
@@ -702,6 +733,10 @@ function loadAutoSave() {
   moonAngle = data.moonAngle != null ? data.moonAngle : 1.0;
   minmusAngle = data.minmusAngle != null ? data.minmusAngle : 2.0;
   dunaAngle = data.dunaAngle != null ? data.dunaAngle : 0.8;
+  homeRot = data.homeRot != null ? data.homeRot : 0;
+  moonRot = data.moonRot != null ? data.moonRot : 0;
+  minmusRot = data.minmusRot != null ? data.minmusRot : 0;
+  dunaRot = data.dunaRot != null ? data.dunaRot : 0;
   rocket = data.activeRocket || null;
   achievements = data.achievements || {};
   settings = Object.assign(
@@ -802,6 +837,7 @@ function switchToBuildView() {
     showMsg("发射台附近有火箭，无法返回建造", 1800);
     return false;
   }
+  saveControlStateToVessel(rocket);
   saveActiveSatellite();
   if (rocket && !rocket.__isSatellite && !rocket.crashed && !rocket.__docked && !rocket.__released) {
     parkActiveRocket();
@@ -1676,6 +1712,10 @@ function createRocket(cfg) {
     rcsUsed: false,
     fineUsed: false,
     autoPilotUsed: false,
+    _sasMode: 0,
+    _rcsOn: false,
+    _fineMode: false,
+    _autoPilot: false,
     payload: { enabled: !!cfg.payloadEnabled, mass: cfg.payloadEnabled ? 0.5 + SATELLITE_FUEL + (cfg.rcsTankEnabled ? SATELLITE_RCS_FUEL : 0) : 0, deployed: false },
     crewed: !!cfg.crewedEnabled,
     vehicleType: cfg.vehicleType || "custom",
@@ -1809,12 +1849,19 @@ function satelliteToRocket(sat, index) {
     landedOnMoon: !!sat.landedOnMoon,
     landedOnMinmus: !!sat.landedOnMinmus,
     landedOnDuna: !!sat.landedOnDuna,
+    parentBody: sat.parentBody,
+    surfaceAngle: sat.surfaceAngle,
+    surfaceDist: sat.surfaceDist,
     orbited: true,
     escaped: false,
     recorded: true,
     rcsUsed: sat.rcsUsed || false,
     fineUsed: sat.fineUsed || false,
     autoPilotUsed: sat.autoPilotUsed || false,
+    _sasMode: sat._sasMode || 0,
+    _rcsOn: !!sat._rcsOn,
+    _fineMode: !!sat._fineMode,
+    _autoPilot: !!sat._autoPilot,
     lastExperimentAt: sat.lastExperimentAt || 0,
     payload: { enabled: false, mass: 0, deployed: true },
     crewed: false,
@@ -1847,10 +1894,17 @@ function saveActiveSatellite() {
   sat.landedOnMoon = !!rocket.landedOnMoon;
   sat.landedOnMinmus = !!rocket.landedOnMinmus;
   sat.landedOnDuna = !!rocket.landedOnDuna;
+  sat.parentBody = rocket.parentBody;
+  sat.surfaceAngle = rocket.surfaceAngle;
+  sat.surfaceDist = rocket.surfaceDist;
   sat.crashed = !!rocket.crashed;
   sat.rcsUsed = rocket.rcsUsed || sat.rcsUsed || false;
   sat.fineUsed = rocket.fineUsed || sat.fineUsed || false;
   sat.autoPilotUsed = rocket.autoPilotUsed || sat.autoPilotUsed || false;
+  sat._sasMode = rocket._sasMode || 0;
+  sat._rcsOn = !!rocket._rcsOn;
+  sat._fineMode = !!rocket._fineMode;
+  sat._autoPilot = !!rocket._autoPilot;
   sat.lastExperimentAt = rocket.lastExperimentAt || sat.lastExperimentAt || 0;
   saveRecords();
 }
@@ -1876,7 +1930,11 @@ function getAllVesselEntries() {
 }
 
 function isVesselIgnored(entry) {
-  return !!(entry.data && entry.data.uid && ignoredVessels.has(entry.data.uid));
+  if (!entry.data) return false;
+  const d = entry.data;
+  // 坠毁/着陆后的航天器自动从可控制列表中忽略
+  if (d.crashed || d.landed || d.landedOnMoon || d.landedOnMinmus || d.landedOnDuna) return true;
+  return !!(d.uid && ignoredVessels.has(d.uid));
 }
 
 function getSelectableVesselEntries() {
@@ -1940,6 +1998,14 @@ function parkActiveRocket() {
   }
 }
 
+function saveControlStateToVessel(r) {
+  if (!r) return;
+  r._sasMode = sasMode;
+  r._rcsOn = rcsOn;
+  r._fineMode = fineMode;
+  r._autoPilot = autoPilot;
+}
+
 function switchVessel(index) {
   const entries = getAllVesselEntries();
   if (index < 0 || index >= entries.length) return;
@@ -1950,7 +2016,8 @@ function switchVessel(index) {
     vesselIndex = index;
     return;
   }
-  // 保存当前活动载荷
+  // 保存当前活动载荷与控制设置
+  saveControlStateToVessel(rocket);
   saveActiveSatellite();
   // 当前是普通火箭且要切走：放入停放火箭列表，保证切换过程中不丢失
   if (rocket && !rocket.__isSatellite) {
@@ -1984,15 +2051,15 @@ function switchVessel(index) {
   }
   if (vesselIndex < 0) vesselIndex = 0;
   state = "flight";
-  sasMode = 0;
-  timeWarp = 1;
-  paused = false;
+  // 恢复该航天器自身的控制设置（SAS/RCS/精细/自动驾驶）
+  sasMode = rocket._sasMode || 0;
+  rcsOn = !!rocket._rcsOn;
+  fineMode = !!rocket._fineMode;
+  autoPilot = !!rocket._autoPilot;
+  // 切换控制不改变时间流速/暂停状态
   mapView = false;
   globalMap = false;
-  rcsOn = false;
-  fineMode = false;
   showNode = false;
-  autoPilot = false;
   particles = [];
   buildPanel.style.display = "none";
   hud.style.display = "block";
@@ -2198,6 +2265,44 @@ function canSoftLandAirless(r, spd) {
   return spd <= 0.005;
 }
 
+function getBodyState(id) {
+  if (id === "muna") {
+    const p = getMoonPos();
+    return { x: p.x, y: p.y, vx: -MOON.angularSpeed * p.y, vy: MOON.angularSpeed * p.x, rot: moonRot, radius: MOON.radius, rotationSpeed: bodyRotationSpeed(MOON) };
+  }
+  if (id === "minmus") {
+    const p = getMinmusPos();
+    return { x: p.x, y: p.y, vx: -MINMUS.angularSpeed * p.y, vy: MINMUS.angularSpeed * p.x, rot: minmusRot, radius: MINMUS.radius, rotationSpeed: bodyRotationSpeed(MINMUS) };
+  }
+  if (id === "duna") {
+    const p = getDunaPos();
+    return { x: p.x, y: p.y, vx: -DUNA.angularSpeed * p.y, vy: DUNA.angularSpeed * p.x, rot: dunaRot, radius: DUNA.radius, rotationSpeed: bodyRotationSpeed(DUNA) };
+  }
+  return { x: 0, y: 0, vx: 0, vy: 0, rot: homeRot, radius: PLANET_R, rotationSpeed: HOME_ROT_SPEED };
+}
+
+function attachToBody(r, id) {
+  const b = getBodyState(id);
+  const dx = r.x - b.x, dy = r.y - b.y;
+  const angle = Math.atan2(dy, dx);
+  r.parentBody = id;
+  r.surfaceAngle = angle - b.rot;
+  r.surfaceDist = b.radius;
+}
+
+function updateGroundedVessel(r, dt) {
+  const b = getBodyState(r.parentBody);
+  const angle = r.surfaceAngle + b.rot;
+  const R = r.surfaceDist || b.radius;
+  r.x = b.x + Math.cos(angle) * R;
+  r.y = b.y + Math.sin(angle) * R;
+  const rotVx = b.rotationSpeed * R * (-Math.sin(angle));
+  const rotVy = b.rotationSpeed * R * Math.cos(angle);
+  r.vx = b.vx + rotVx;
+  r.vy = b.vy + rotVy;
+  r.time += dt;
+}
+
 function updatePhysics(r, dt) {
   const rx = r.x, ry = r.y;
   const rr = Math.hypot(rx, ry);
@@ -2351,6 +2456,7 @@ function updatePhysics(r, dt) {
   const mdx2 = mp2.x - r.x, mdy2 = mp2.y - r.y;
   const rm2 = Math.hypot(mdx2, mdy2);
   if (rm2 <= MOON.radius + 0.05) {
+    attachToBody(r, "muna");
     const moonVx = -MOON.angularSpeed * mp2.y;
     const moonVy = MOON.angularSpeed * mp2.x;
     const relV = Math.hypot(r.vx - moonVx, r.vy - moonVy);
@@ -2374,6 +2480,7 @@ function updatePhysics(r, dt) {
   const mdxMin2 = mpMin2.x - r.x, mdyMin2 = mpMin2.y - r.y;
   const rmMin2 = Math.hypot(mdxMin2, mdyMin2);
   if (rmMin2 <= MINMUS.radius + 0.05) {
+    attachToBody(r, "minmus");
     const minVx = -MINMUS.angularSpeed * mpMin2.y;
     const minVy = MINMUS.angularSpeed * mpMin2.x;
     const relVMin = Math.hypot(r.vx - minVx, r.vy - minVy);
@@ -2397,6 +2504,7 @@ function updatePhysics(r, dt) {
   const ddx2 = dp2.x - r.x, ddy2 = dp2.y - r.y;
   const rd2 = Math.hypot(ddx2, ddy2);
   if (rd2 <= DUNA.radius + 0.05) {
+    attachToBody(r, "duna");
     const dunaVx = -DUNA.angularSpeed * dp2.y;
     const dunaVy = DUNA.angularSpeed * dp2.x;
     const relVD = Math.hypot(r.vx - dunaVx, r.vy - dunaVy);
@@ -2855,7 +2963,7 @@ function drawPlanet(r) {
   ctx.strokeStyle = "rgba(255,255,255,0.05)";
   ctx.lineWidth = 1;
   for (let i=0;i<10;i++) {
-    const ang = i*0.6;
+    const ang = i*0.6 + homeRot;
     ctx.beginPath();
     ctx.moveTo(c.x + Math.cos(ang)*rad*0.5, c.y + Math.sin(ang)*rad*0.5);
     ctx.lineTo(c.x + Math.cos(ang)*rad*1.2, c.y + Math.sin(ang)*rad*1.2);
@@ -2899,7 +3007,7 @@ function drawPlanet(r) {
   // 地表环形山 / 陨石坑（缩放够大时才显示）
   if (rad > 60) {
     for (let i=0;i<26;i++) {
-      const ang = i * 2.399 + 0.3;
+      const ang = i * 2.399 + 0.3 + homeRot;
       const rr = rad * (0.72 + 0.22 * ((i*7)%10)/10);
       const cx = c.x + Math.cos(ang)*rr;
       const cy = c.y + Math.sin(ang)*rr;
@@ -2913,7 +3021,7 @@ function drawPlanet(r) {
     // 大气云层（带缓慢飘动）
     const cloudT = performance.now() / 10000;
     for (let i=0;i<20;i++) {
-      const ang = i * 0.9 + cloudT + 0.2;
+      const ang = i * 0.9 + cloudT + 0.2 + homeRot;
       const rr = rad * (0.94 + 0.03 * ((i*3)%5)/5);
       const cx = c.x + Math.cos(ang)*rr;
       const cy = c.y + Math.sin(ang)*rr;
@@ -2964,8 +3072,10 @@ function drawMuna(r) {
   ctx.fillStyle = "rgba(90,100,115,0.5)";
   const craters = [[0.3,-0.2,0.16],[-0.35,0.25,0.12],[0.1,0.4,0.08],[0.5,0.15,0.09],[-0.1,-0.45,0.07],[0.55,-0.35,0.06],[-0.55,0.05,0.05],[0.05,0.1,0.04]];
   for (const [cx, cy, cr] of craters) {
+    const a = Math.atan2(cy, cx) + moonRot;
+    const rr = Math.hypot(cx, cy);
     ctx.beginPath();
-    ctx.arc(s.x + cx*mr, s.y + cy*mr, cr*mr, 0, Math.PI*2);
+    ctx.arc(s.x + Math.cos(a)*rr*mr, s.y + Math.sin(a)*rr*mr, cr*mr, 0, Math.PI*2);
     ctx.fill();
   }
   // 名字
@@ -2997,8 +3107,10 @@ function drawMinmus(r) {
   ctx.fillStyle = "rgba(70,110,80,0.5)";
   const minCraters = [[0.3,-0.2,0.12],[-0.35,0.25,0.1],[0.1,0.4,0.07],[-0.1,-0.4,0.06],[0.5,0.1,0.05]];
   for (const [cx, cy, cr] of minCraters) {
+    const a = Math.atan2(cy, cx) + minmusRot;
+    const rr = Math.hypot(cx, cy);
     ctx.beginPath();
-    ctx.arc(s.x + cx*mr, s.y + cy*mr, cr*mr, 0, Math.PI*2);
+    ctx.arc(s.x + Math.cos(a)*rr*mr, s.y + Math.sin(a)*rr*mr, cr*mr, 0, Math.PI*2);
     ctx.fill();
   }
   ctx.font = "11px sans-serif";
@@ -3026,6 +3138,16 @@ function drawDunaBody(r) {
   ctx.beginPath();
   ctx.arc(s.x, s.y, dr, 0, Math.PI*2);
   ctx.fill();
+  // 表面纹理随自转缓慢移动
+  ctx.fillStyle = "rgba(120,60,40,0.4)";
+  const dunaSpots = [[0.3,-0.25,0.12],[-0.35,0.2,0.09],[0.1,0.4,0.07],[-0.15,-0.4,0.06]];
+  for (const [cx, cy, cr] of dunaSpots) {
+    const a = Math.atan2(cy, cx) + dunaRot;
+    const rr = Math.hypot(cx, cy);
+    ctx.beginPath();
+    ctx.arc(s.x + Math.cos(a)*rr*dr, s.y + Math.sin(a)*rr*dr, cr*dr, 0, Math.PI*2);
+    ctx.fill();
+  }
   ctx.font = "11px sans-serif";
   ctx.fillStyle = "rgba(255,255,255,0.7)";
   ctx.fillText(DUNA.name, s.x + dr + 6, s.y - dr - 4);
@@ -4390,7 +4512,7 @@ function loop(now) {
   lastFrame = now;
   hideMsgIfExpired(now);
 
-  if ((state === "flight" || state === "landed") && !paused) {
+  if ((state === "flight" || state === "landed" || state === "crashed") && !paused) {
     // 所有在轨物体共同推进：受控物体接收输入，未受控物体按原有状态继续运行
     const simDt = dtReal * timeWarp;
     updateMoon(simDt);
@@ -4398,15 +4520,21 @@ function loop(now) {
     const subDt = DT;
     if (rocket && !rocket.crashed) handleInput(rocket, dtReal);
     for (let i=0;i<steps;i++) {
-      if (rocket && !rocket.crashed) updatePhysics(rocket, subDt);
+      if (rocket) {
+        if (rocket.parentBody && rocket.parentBody !== "home") updateGroundedVessel(rocket, subDt);
+        else if (!rocket.crashed) updatePhysics(rocket, subDt);
+      }
       const rockets = getRockets();
       for (const r of rockets) {
-        if (!r.crashed) updatePhysics(r, subDt);
+        if (r.parentBody && r.parentBody !== "home") updateGroundedVessel(r, subDt);
+        else if (!r.crashed) updatePhysics(r, subDt);
       }
       const sats = getSatellites();
       for (let si=0; si<sats.length; si++) {
         if (rocket && rocket.__isSatellite && rocket.__satIndex === si) continue;
-        if (!sats[si].crashed) updatePhysics(sats[si], subDt);
+        const s = sats[si];
+        if (s.parentBody && s.parentBody !== "home") updateGroundedVessel(s, subDt);
+        else if (!s.crashed) updatePhysics(s, subDt);
       }
     }
     // 尾焰粒子（只给当前受控物体生成）
@@ -4468,7 +4596,7 @@ function loop(now) {
       if (Math.floor(now/500) !== Math.floor((now-dtReal*1000)/500)) {
         trajectoryPoints = computeTrajectory(rocket);
       }
-      if (rocket.crashed) {
+      if (rocket.crashed && state !== "crashed") {
         state = "crashed";
         saveFlightRecord(rocket, "坠毁");
         autoSave(true);
@@ -4576,7 +4704,8 @@ function startFlight() {
 }
 
 function backToBuild() {
-  // 若正在控制某个在轨载荷，先把状态写回存档
+  // 若正在控制某个在轨载荷，先把状态与控制设置写回存档
+  saveControlStateToVessel(rocket);
   saveActiveSatellite();
   if (rocket && (state === "flight" || state === "crashed" || state === "landed")) {
     let result = "返回";

@@ -63,11 +63,11 @@
 
         <h3>天体参数</h3>
         <table>
-          <tr><th>天体</th><th>半径 (km)</th><th>轨道半径 (km)</th><th>μ (km³/s²)</th><th>大气高度 (km)</th></tr>
-          <tr><td>母星</td><td>600</td><td>-</td><td>3528</td><td>70</td></tr>
-          <tr><td>Muna</td><td>80</td><td>1200</td><td>18</td><td>0</td></tr>
-          <tr><td>Minmus</td><td>60</td><td>1700</td><td>8</td><td>0</td></tr>
-          <tr><td>Duna</td><td>120</td><td>4200</td><td>50</td><td>15</td></tr>
+          <tr><th>天体</th><th>半径 (km)</th><th>轨道半径 (km)</th><th>μ (km³/s²)</th><th>大气高度 (km)</th><th>自转周期</th><th>同步轨道高度 (km)</th></tr>
+          <tr><td>母星</td><td>600</td><td>-</td><td>3528</td><td>70</td><td>6 h</td><td>约 2868</td></tr>
+          <tr><td>Muna</td><td>80</td><td>1200</td><td>18</td><td>0</td><td>约 1.22 h（潮汐锁定）</td><td>约 127</td></tr>
+          <tr><td>Minmus</td><td>60</td><td>1700</td><td>8</td><td>0</td><td>约 2.06 h（潮汐锁定）</td><td>约 163</td></tr>
+          <tr><td>Duna</td><td>120</td><td>4200</td><td>50</td><td>15</td><td>8 h</td><td>约 897</td></tr>
         </table>
 
         <h3>发动机参数</h3>
