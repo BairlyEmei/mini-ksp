@@ -1061,10 +1061,15 @@ function toggleVesselList() {
 
 function toggleIgnoreVessel(uid) {
   if (!uid) return;
+  const all = getAllVesselEntries();
+  const entry = all.find(e => e.data && e.data.uid === uid);
+  const d = entry ? entry.data : null;
   if (ignoredVessels.has(uid)) {
     ignoredVessels.delete(uid);
+    if (d) d._userUnignored = true;
   } else {
     ignoredVessels.add(uid);
+    if (d) d._userUnignored = false;
   }
   renderVesselList();
 }
@@ -1875,6 +1880,7 @@ function satelliteToRocket(sat, index) {
     _rcsOn: !!sat._rcsOn,
     _fineMode: !!sat._fineMode,
     _autoPilot: !!sat._autoPilot,
+    _userUnignored: !!sat._userUnignored,
     lastExperimentAt: sat.lastExperimentAt || 0,
     payload: { enabled: false, mass: 0, deployed: true },
     crewed: false,
@@ -1918,6 +1924,7 @@ function saveActiveSatellite() {
   sat._rcsOn = !!rocket._rcsOn;
   sat._fineMode = !!rocket._fineMode;
   sat._autoPilot = !!rocket._autoPilot;
+  sat._userUnignored = !!rocket._userUnignored;
   sat.lastExperimentAt = rocket.lastExperimentAt || sat.lastExperimentAt || 0;
   saveRecords();
 }
@@ -1945,8 +1952,10 @@ function getAllVesselEntries() {
 function isVesselIgnored(entry) {
   if (!entry.data) return false;
   const d = entry.data;
-  // 坠毁/着陆后的航天器自动从可控制列表中忽略
-  if (d.crashed || d.landed || d.landedOnMoon || d.landedOnMinmus || d.landedOnDuna) return true;
+  // 坠毁/着陆后的航天器默认自动加入忽略列表；手动“恢复”后可重新出现在切换候选里
+  if (d.uid && (d.crashed || d.landed || d.landedOnMoon || d.landedOnMinmus || d.landedOnDuna) && !d._userUnignored) {
+    ignoredVessels.add(d.uid);
+  }
   return !!(d.uid && ignoredVessels.has(d.uid));
 }
 
