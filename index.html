@@ -52,21 +52,21 @@
             <option value="relay">中继星</option>
           </select>
         </div>
-        <label class="check-line"><input type="checkbox" id="payloadEnabled">携带卫星载荷（B 部署）</label>
-        <label class="check-line"><input type="checkbox" id="crewedEnabled">载人任务</label>
+        <label class="check-line"><input type="checkbox" id="payloadEnabled"><span id="lockPayload" class="lock-mark" style="display:none">🔒</span>携带卫星载荷（B 部署）</label>
+        <label class="check-line"><input type="checkbox" id="crewedEnabled"><span id="lockCrew" class="lock-mark" style="display:none">🔒</span>载人任务</label>
       </div>
 
       <div class="card">
         <div class="card-title">附加部件</div>
         <div class="check-grid">
-          <label><input type="checkbox" id="fairingEnabled">整流罩</label>
-          <label><input type="checkbox" id="legsEnabled">着陆架</label>
-          <label><input type="checkbox" id="parachuteEnabled">降落伞</label>
-          <label><input type="checkbox" id="solarEnabled">太阳能</label>
-          <label><input type="checkbox" id="dockingEnabled">对接</label>
-          <label><input type="checkbox" id="scienceEnabled">科学</label>
-          <label><input type="checkbox" id="antennaEnabled">天线</label>
-          <label><input type="checkbox" id="rcsTankEnabled">RCS 箱</label>
+          <label><input type="checkbox" id="fairingEnabled"><span id="lockFairing" class="lock-mark" style="display:none">🔒</span>整流罩</label>
+          <label><input type="checkbox" id="legsEnabled"><span id="lockLegs" class="lock-mark" style="display:none">🔒</span>着陆架</label>
+          <label><input type="checkbox" id="parachuteEnabled"><span id="lockParachute" class="lock-mark" style="display:none">🔒</span>降落伞</label>
+          <label><input type="checkbox" id="solarEnabled"><span id="lockSolar" class="lock-mark" style="display:none">🔒</span>太阳能</label>
+          <label><input type="checkbox" id="dockingEnabled"><span id="lockDocking" class="lock-mark" style="display:none">🔒</span>对接</label>
+          <label><input type="checkbox" id="scienceEnabled"><span id="lockScience" class="lock-mark" style="display:none">🔒</span>科学</label>
+          <label><input type="checkbox" id="antennaEnabled"><span id="lockAntenna" class="lock-mark" style="display:none">🔒</span>天线</label>
+          <label><input type="checkbox" id="rcsTankEnabled"><span id="lockRcsTank" class="lock-mark" style="display:none">🔒</span>RCS 箱</label>
         </div>
       </div>
     </div>
@@ -86,7 +86,7 @@
           <input type="range" id="tank1" min="0" max="6" value="3" step="1">
           <span id="tank1v">3</span>
         </div>
-        <label class="check-line"><input type="checkbox" id="boostersEnabled">固体助推器</label>
+        <label class="check-line"><input type="checkbox" id="boostersEnabled"><span id="lockBoosters" class="lock-mark" style="display:none">🔒</span>固体助推器</label>
         <div class="row">
           <label>助推器数</label>
           <input type="range" id="boosterCount" min="0" max="4" value="2" step="1">
@@ -113,7 +113,7 @@
 
       <div class="card">
         <div class="card-title">🟦 第三级（可选 / 深空级）</div>
-        <label class="check-line"><input type="checkbox" id="enable3">启用第三级</label>
+        <label class="check-line"><input type="checkbox" id="enable3"><span id="lockEnable3" class="lock-mark" style="display:none">🔒</span>启用第三级</label>
         <div class="row">
           <label>发动机</label>
           <select id="eng3">

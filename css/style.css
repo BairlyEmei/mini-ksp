@@ -448,6 +448,9 @@ select, input[type=range] {
   gap: 6px 12px;
   font-size: 13px;
 }
+.lock-mark {
+  margin-right: 4px;
+}
 .row {
   margin: 6px 0;
 }

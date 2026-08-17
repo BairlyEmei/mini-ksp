@@ -410,22 +410,35 @@ function toggleBuildings() {
   }
 }
 
+function setTechLock(lockId, unlocked) {
+  const el = $(lockId);
+  if (el) el.style.display = unlocked ? "none" : "inline";
+}
+
 function applyTechToUI() {
   // 大型发动机选项
   const largeOptions = document.querySelectorAll("option[value='large']");
   for (const opt of largeOptions) opt.disabled = !hasTech("advRocketry");
-  if ($("enable3")) $("enable3").disabled = !hasTech("advRocketry");
-  if ($("boostersEnabled")) $("boostersEnabled").disabled = !hasTech("boosters");
-  if ($("payloadEnabled")) $("payloadEnabled").disabled = !hasTech("payload");
-  if ($("crewedEnabled")) $("crewedEnabled").disabled = !hasTech("crew");
-  if ($("fairingEnabled")) $("fairingEnabled").disabled = !hasTech("parts");
-  if ($("legsEnabled")) $("legsEnabled").disabled = !hasTech("parts");
-  if ($("parachuteEnabled")) $("parachuteEnabled").disabled = !hasTech("parts");
-  if ($("solarEnabled")) $("solarEnabled").disabled = !hasTech("parts");
-  if ($("dockingEnabled")) $("dockingEnabled").disabled = !hasTech("parts");
-  if ($("scienceEnabled")) $("scienceEnabled").disabled = !hasTech("parts");
-  if ($("antennaEnabled")) $("antennaEnabled").disabled = !hasTech("parts");
-  if ($("rcsTankEnabled")) $("rcsTankEnabled").disabled = !hasTech("parts");
+  const techLocks = [
+    ["enable3", "lockEnable3", "advRocketry"],
+    ["boostersEnabled", "lockBoosters", "boosters"],
+    ["payloadEnabled", "lockPayload", "payload"],
+    ["crewedEnabled", "lockCrew", "crew"],
+    ["fairingEnabled", "lockFairing", "parts"],
+    ["legsEnabled", "lockLegs", "parts"],
+    ["parachuteEnabled", "lockParachute", "parts"],
+    ["solarEnabled", "lockSolar", "parts"],
+    ["dockingEnabled", "lockDocking", "parts"],
+    ["scienceEnabled", "lockScience", "parts"],
+    ["antennaEnabled", "lockAntenna", "parts"],
+    ["rcsTankEnabled", "lockRcsTank", "parts"],
+  ];
+  for (const [checkboxId, lockId, techId] of techLocks) {
+    const unlocked = hasTech(techId);
+    const cb = $(checkboxId);
+    if (cb) cb.disabled = !unlocked;
+    setTechLock(lockId, unlocked);
+  }
 
   // 如果当前选中的是未解锁项，自动切到第一个可用项
   ["eng1","eng2","eng3"].forEach(id => {
