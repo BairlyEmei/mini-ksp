@@ -985,6 +985,7 @@
       endReason: "",
       notified: false,
       orbitAchieved: false,
+      thrust: 0,
       autoMode: "ascent"
     };
 
@@ -1086,7 +1087,7 @@
 
   function updateFlight(dt) {
     if (!flight || !state.flightMode) return;
-    if (flight.ended) return;
+    if (flight.ended || dt <= 0) return;
 
     // 入轨后进入稳定轨道巡航：不再积分复杂弹道，保持运行直到手动退出
     if (flight.orbitAchieved) {
@@ -1122,12 +1123,8 @@
           flight.activeStage++;
           showMsg("第 " + (flight.activeStage + 1) + " 级点火，级间分离。");
         } else {
-          // 自动入轨演示：入轨后即使燃料耗尽也保持 coasting，直到手动退出
-          if (flight.autoDemo && flight.orbitAchieved) {
-            // 继续无动力飞行
-          } else if (flight.autoDemo) {
-            // 未入轨时继续飞行，直到坠毁或手动退出
-          } else {
+          flight.thrust = 0;
+          if (!flight.autoDemo) {
             flight.ended = true;
             flight.endReason = "燃料耗尽";
             break;
@@ -1141,51 +1138,47 @@
       const speed = Math.hypot(flight.vel.x, flight.vel.y);
       const orbitNow = computeOrbitInfo();
 
-      // 自动入轨模式切换：上升 → 远点圆化 →  coast
-      if (flight.autoDemo) {
-        if (flight.autoMode === "ascent") {
-          const apAlt = orbitNow && orbitNow.e < 1 && orbitNow.a !== Infinity ? orbitNow.a * (1 + orbitNow.e) - PLANET_R : -1;
-          if (apAlt >= 80 && flight.vel.y < 0.15) {
-            flight.autoMode = "circularize";
-            showMsg("已到达目标远点，开始入轨圆化。");
-          }
-        } else if (flight.autoMode === "circularize") {
-          if (orbitNow && orbitNow.e < 1 && orbitNow.periapsis !== null && orbitNow.periapsis > PLANET_R + 70) {
-            flight.autoMode = "coast";
-            flight.orbitAchieved = true;
-          }
-        }
+      // 以当地水平线为基准。飞离发射台后，世界坐标的 vy 不再是爬升速度。
+      const radius = PLANET_R + alt;
+      const radialSpeed = (flight.pos.x * flight.vel.x + radialY * flight.vel.y) / radius;
+      const targetAlt = ATM_HEIGHT + 25;
+      if (flight.autoDemo && flight.autoMode === "ascent" && orbitNow &&
+          orbitNow.a * (1 + orbitNow.e) >= PLANET_R + targetAlt) {
+        flight.autoMode = "circularize";
+        showMsg("预计远地点已达到目标高度，开始转向圆化。");
       }
 
       let pitch;
       if (flight.autoDemo && flight.autoMode === "circularize") {
-        // 沿速度方向推力，用于圆化近地点
-        pitch = Math.atan2(flight.vel.x, flight.vel.y);
+        const tangentSpeed = (radialY * flight.vel.x - flight.pos.x * flight.vel.y) / radius;
+        const gravity = MU / (radius * radius);
+        // 用部分推力控制爬升速度，剩余推力沿切线加速。
+        const desiredClimb = (targetAlt - alt) / 45;
+        const radialAcc = gravity - tangentSpeed * tangentSpeed / radius + (desiredClimb - radialSpeed) / 20;
+        const maxAcc = stage && stage.fuel > 0 ? stage.thrust / flight.mass / 1000 : 0;
+        const fraction = maxAcc > 0 ? Math.max(-1, Math.min(1, radialAcc / maxAcc)) : 0;
+        pitch = Math.atan2(flight.pos.x, radialY) + Math.acos(fraction);
         flight.attitude = pitch;
-      } else if (flight.autoDemo && flight.autoMode === "coast") {
-        pitch = flight.attitude;
       } else {
         const targetPitch = computePitch(alt, flight.vel.y);
         flight.attitude += (targetPitch - flight.attitude) * Math.min(1, h * 1.2);
         pitch = flight.attitude;
       }
 
-      if (stage && stage.fuel > 0 && stage.thrust > 0 && !(flight.autoDemo && flight.autoMode === "coast")) {
+      if (stage && stage.fuel > 0 && stage.thrust > 0 && stage.flow > 0) {
         const fuelUsed = Math.min(stage.fuel, stage.flow * h);
         stage.fuel -= fuelUsed;
         flight.mass -= fuelUsed;
-        thrust = stage.thrust;
+        thrust = stage.thrust * fuelUsed / (stage.flow * h);
       }
+      flight.thrust = stage && stage.fuel > 0 ? thrust : 0;
       const a = thrust > 0 ? thrust / flight.mass / 1000 : 0; // km/s^2
       let ax = a * Math.sin(pitch);
       let ay = a * Math.cos(pitch);
 
-      const r = PLANET_R + alt;
-      const g = MU / (r * r);
-      const radX = flight.pos.x;
-      const radY = PLANET_R + flight.pos.y;
-      ax += g * (-radX / r);
-      ay += g * (-radY / r);
+      const g = MU / (radius * radius);
+      ax -= g * flight.pos.x / radius;
+      ay -= g * radialY / radius;
 
       // 简易大气阻力
       const rho = 1.2 * Math.exp(-alt / ATM_SCALE);
@@ -1221,7 +1214,8 @@
             flight.orbitAchieved = true;
             flight.endReason = "已入轨（继续运行，可手动退出）";
           }
-          // 自动演示保持运行，不自动结束
+          flight.thrust = 0;
+          break;
         } else {
           flight.ended = true;
           flight.endReason = "入轨成功";
@@ -1230,6 +1224,7 @@
       }
     }
 
+    if (flight.ended) flight.thrust = 0;
     if (flight.autoDemo && flight.orbitAchieved && !flight.notified) {
       flight.notified = true;
       showMsg("已入轨，自动演示继续运行，可手动退出。");
@@ -1444,7 +1439,7 @@
       html += "<div class='asm-stat-row'><span>质量</span><b>" + flight.mass.toFixed(2) + " t</b></div>";
       html += "<div class='asm-stat-row'><span>当前级</span><b>" + (flight.activeStage + 1) + " / " + flight.stages.length + "</b></div>";
       html += "<div class='asm-stat-row'><span>当前级燃料</span><b>" + (st.fuel || 0).toFixed(1) + " t</b></div>";
-      html += "<div class='asm-stat-row'><span>当前推力</span><b>" + Math.round(st.thrust || 0) + " kN</b></div>";
+      html += "<div class='asm-stat-row'><span>当前推力</span><b>" + Math.round(flight.thrust) + " kN</b></div>";
       if (orbit) {
         html += "<div class='asm-stat-row'><span>偏心率</span><b>" + (orbit.e === Infinity ? "∞" : orbit.e.toFixed(3)) + "</b></div>";
         html += "<div class='asm-stat-row'><span>近地点</span><b>" + (orbit.periapsis !== null && orbit.periapsis !== undefined ? (orbit.periapsis - PLANET_R).toFixed(1) + " km" : "-") + "</b></div>";
