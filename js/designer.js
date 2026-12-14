@@ -5,7 +5,7 @@
   function stageInfo(cfg, stage) {
     let eng, tanks, hasPod = false;
     if (stage === 1) { eng = cfg.eng1; tanks = cfg.tank1; hasPod = false; }
-    else if (stage === 2) { eng = cfg.eng2; tanks = cfg.tank2; hasPod = true; }
+    else if (stage === 2) { eng = cfg.eng2; tanks = cfg.tank2; hasPod = !cfg.enable3; }
     else { eng = cfg.eng3; tanks = cfg.tank3; hasPod = true; }
     const fuel = tanks * TANK.fuel;
     const dry = (hasPod ? POD.mass : 0) + eng.mass + tanks * TANK.dry;
@@ -29,13 +29,14 @@
     html += "<div>总质量：<b>" + s.total.toFixed(1) + " t</b></div>";
     html += "<div>起飞推重比：<b>" + s.twr.toFixed(2) + "</b></div>";
     html += "<div>理论真空 Δv：<b>" + Math.round(s.dv) + " m/s</b></div>";
-    html += "<div>载具类型：<b>" + ((window.VEHICLE_TYPES && VEHICLE_TYPES[cfg.vehicleType] ? VEHICLE_TYPES[cfg.vehicleType].name : "自定义")) + "</b></div>";
+    html += "<div>载具类型：<b>" + (VEHICLE_TYPES[cfg.vehicleType] || VEHICLE_TYPES.custom).name + "</b></div>";
     html += "<div>载荷：" + (cfg.payloadEnabled ? "卫星载荷（0.5t）" : "无") + "</div>";
     html += "<div>乘员：" + (cfg.crewedEnabled ? "载人" : "无人") + "</div>";
     html += "<div>固体助推器：" + (cfg.boostersEnabled ? "× " + cfg.boosterCount : "无") + "</div>";
     html += "<div>附加部件："
       + (cfg.fairingEnabled ? "整流罩 " : "")
       + (cfg.legsEnabled ? "着陆架 " : "")
+      + (cfg.parachuteEnabled ? "降落伞 " : "")
       + (cfg.solarEnabled ? "太阳能 " : "")
       + (cfg.dockingEnabled ? "对接端口 " : "")
       + (cfg.scienceEnabled ? "🔬科学仪器 " : "")
@@ -70,7 +71,8 @@
 
     html += "<h3 style='margin:10px 0 8px'>仿真评估</h3>";
     html += "<div style='background:#0d1626; border:1px solid #1d3152; border-radius:8px; padding:10px'>";
-    if (s.twr < 1) html += "<div style='color:#ff8080'>⚠️ 起飞推重比不足，无法升空！</div>";
+    if (cfg.tank1 < 1) html += "<div style='color:#ff8080'>⚠️ 第一级至少需要 1 个燃料箱。</div>";
+    else if (s.twr < 1) html += "<div style='color:#ff8080'>⚠️ 起飞推重比不足，无法升空！</div>";
     else html += "<div style='color:#7dff9a'>✅ 可以起飞</div>";
     if (s.dv < 3500) html += "<div style='color:#ffb347'>⚠️ Δv 较低，入轨会比较困难</div>";
     else if (s.dv < 6000) html += "<div style='color:#7dff9a'>✅ Δv 足以完成近地轨道任务</div>";
